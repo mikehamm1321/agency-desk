@@ -2,17 +2,20 @@
 
 Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 
-## Now (2026-11-28, evening)
-- **Merged:** wave 0; AD-010 golden tests; AD-012 form fixtures; AD-013, AD-015, AD-016 research; AD-014 schema and
-  RLS (after a security review); AD-017 2026 form definitions; AD-020 core port; AD-021 form reader (replay only);
-  AD-022 desk data layer; AD-030 public calculator. Check: 381 unit tests, RLS suite, build, browser tests on desktop
-  and phone.
-- **Running:** AD-040 upload links and client page; AD-043 CrossLink data sheet; AD-024 server data access and desk API.
-- **Blocked on Michael:** Supabase projects (K2) for AD-023 login and applying the schema; Anthropic key and evaluation
-  budget (K4) to record real reader replies (`node scripts/eval-extract.mjs --live --max-usd N --samples`); Resend and
-  Turnstile (K5, K6) for AD-031 intake.
-- **BTIS: email tracking only.** The only browser extension is for CrossLink Online.
-- Working branch: `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in use. No real data anywhere.
+## Now (2026-11-28, night)
+- **Merged:** wave 0; AD-010, 012, 013, 014, 015, 016, 017 (wave 1 and the 2026 form definitions); AD-020 core port;
+  AD-021 reader (replay only); AD-022 desk data layer; AD-024 server data access (security reviewed); AD-030 public
+  calculator; AD-031 quote intake; AD-040 upload page; AD-042 tax desk; AD-043 CrossLink data sheet; AD-044 security
+  tests; AD-051 Spanish and accessibility review. Check: 617 unit tests, RLS suite (migrations 0001-0009), build,
+  browser tests on desktop and phone.
+- **Running:** AD-052 Spanish and accessibility fixes.
+- **Blocked on Michael:** Supabase projects (K2): staff login (AD-023), the real transit store and bucket (AD-041),
+  applying migrations, flipping the desk and upload pages from their memory stores. Anthropic key and evaluation budget
+  (K4): record real reader replies (`node scripts/eval-extract.mjs --live --max-usd N --samples`). Resend and Turnstile
+  (K5, K6) and `TRANSIT_KEY` (K7) for the intake in production. Office answers Q1 to Q6. QQCatalyst partner access (K10).
+- **Watch:** one `scripts/check.mjs` run in a fresh worktree failed once and passed on rerun; find the flaky test.
+- **BTIS: email tracking only.** Working branch `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in
+  use. No real data anywhere.
 
 ## Wave 0 (lead)
 | Card | Result |
