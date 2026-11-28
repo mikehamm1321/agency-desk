@@ -8,3 +8,5 @@ export { DeskError, deskErrorFrom, type DeskErrorCode } from "./errors.ts";
 export {
   addChecklistItem, createWork, getWork, listWork, officeForDetails, patchWork, type DetailsRef, type DetailsTarget,
 } from "./work.ts";
+export * from "./transit.ts";
+export * from "./intake.ts";
