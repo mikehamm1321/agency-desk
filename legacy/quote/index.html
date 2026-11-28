@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Insurance Quote Calculator Demo</title>
+<meta name="description" content="Demo of a quote calculator for an insurance agency website: pick a type of insurance, answer a few questions, see a sample estimate from three sample carriers. Nothing is sent or saved.">
+<style>
+:root{
+  --ink:#0f2238;--ink-2:#34475f;--muted:#66778c;--line:#dce3ea;--bg:#f3f6f9;--card:#fff;--soft:#f8fafc;
+  --brand:#0d5c8c;--brand-2:#e6f1f8;--gold:#c98a12;--good:#1d7a4f;--good-bg:#e8f5ee;--warn:#8a5a00;--warn-bg:#fff5e0;--focus:#2a5bd7;
+  --radius:14px;--shadow:0 1px 2px rgba(15,34,56,.06),0 10px 28px rgba(15,34,56,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.banner{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+.banner b{color:#ffd77a}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.mark{width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.mark svg{width:20px;height:20px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--ink-2);font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(15,34,56,.15)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(25px,4.2vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing:-.4px}
+.lede{margin:0;color:var(--ink-2);max-width:64ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px}
+.steps li span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:700;font-size:12px}
+.steps li.on{color:var(--ink);border-color:var(--brand)}
+.steps li.on span{background:var(--brand);color:#fff}
+.steps li.done span{background:var(--brand-2);color:var(--brand)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.panel h2{font-size:21px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.group{margin:0 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.types{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.type{border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:14px;text-align:left;display:grid;gap:6px;color:var(--ink)}
+.type:hover{border-color:var(--brand);background:#fff}
+.type .ic{width:38px;height:38px;border-radius:10px;background:var(--brand-2);color:var(--brand);display:grid;place-items:center}
+.type .ic svg{width:22px;height:22px}
+.type b{font-size:16px}
+.type small{color:var(--muted);font-size:13px;line-height:1.35}
+.form{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.form{grid-template-columns:1fr}}
+.field{display:grid;gap:6px}
+.field.wide{grid-column:1/-1}
+.field label,.field legend{font-weight:650;font-size:15px}
+.field .hint{font-size:13px;color:var(--muted)}
+select,input[type=number],input[type=text],input[type=email],input[type=tel]{width:100%;border:1px solid #c7d1dc;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink)}
+select:focus,input:focus{border-color:var(--focus)}
+fieldset{border:0;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label:has(input:checked){border-color:var(--brand);background:var(--brand-2);color:var(--brand)}
+.chips label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;background:var(--brand);color:#fff;text-decoration:none}
+.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold)}
+.note{font-size:13px;color:var(--muted)}
+.est{display:grid;gap:18px;grid-template-columns:1.25fr 1fr}
+@media (max-width:820px){.est{grid-template-columns:1fr}}
+.range{background:linear-gradient(135deg,var(--brand),#0a476c);color:#fff;border-radius:14px;padding:20px}
+.range .lbl{font-size:14px;opacity:.85}
+.range .big{font-size:clamp(30px,6vw,42px);font-weight:800;letter-spacing:-.6px;line-height:1.1;margin:4px 0}
+.range .yr{font-size:15px;opacity:.9}
+.offers{display:grid;gap:10px;margin-top:14px}
+.offer{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
+.offer[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-2)}
+.offer b{font-size:16px}
+.offer .p{font-weight:800;font-size:18px;text-align:right}
+.offer small{color:var(--muted);grid-column:1/-1;font-size:13px}
+.offer .tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--good);background:var(--good-bg);padding:2px 8px;border-radius:999px;vertical-align:2px}
+.why{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.why h3{margin:0 0 8px;font-size:15px}
+.why ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+.why li{margin:3px 0}
+.disc{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.done{display:grid;gap:14px;text-align:left}
+.ticket{border:1px dashed #9fb3c8;border-radius:12px;padding:14px 16px;background:var(--soft);font-size:14px}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0}
+.ticket dt{color:var(--muted)}
+.ticket dd{margin:0;font-weight:600}
+.hidden{display:none!important}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
+footer a{color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="banner" data-t="banner"></div>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div><div>Sample Agency<small data-t="tagline"></small></div></div>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 data-t="h1"></h1>
+  <p class="lede" data-t="lede"></p>
+  <ol class="steps" id="steps"></ol>
+
+  <section class="panel" id="s-type">
+    <h2 data-t="typeH"></h2>
+    <p class="sub" data-t="typeSub"></p>
+    <p class="group" data-t="personal"></p>
+    <div class="types" id="types-personal"></div>
+    <p class="group" data-t="business"></p>
+    <div class="types" id="types-business"></div>
+  </section>
+
+  <section class="panel hidden" id="s-info">
+    <h2 id="info-h"></h2>
+    <p class="sub" data-t="infoSub"></p>
+    <form class="form" id="info-form" novalidate></form>
+    <div class="row">
+      <button class="btn" type="button" id="go-quote" data-t="seeQuote"></button>
+      <button class="btn secondary" type="button" id="back-type" data-t="changeType"></button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="s-quote">
+    <div class="est">
+      <div>
+        <div class="range">
+          <div class="lbl" id="q-lbl"></div>
+          <div class="big" id="q-big"></div>
+          <div class="yr" id="q-yr"></div>
+        </div>
+        <h3 style="margin:18px 0 0;font-size:16px" data-t="compare"></h3>
+        <div class="offers" id="offers"></div>
+        <div class="disc" data-t="disc"></div>
+      </div>
+      <div>
+        <div class="why"><h3 data-t="whyH"></h3><ul id="why"></ul></div>
+        <div class="row">
+          <button class="btn gold" type="button" id="go-contact" data-t="request"></button>
+          <button class="btn secondary" type="button" id="back-info" data-t="changeAnswers"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="s-contact">
+    <h2 data-t="contactH"></h2>
+    <p class="sub" data-t="contactSub"></p>
+    <div class="form">
+      <div class="field"><label for="c-name" data-t="cName"></label><input id="c-name" type="text" autocomplete="off" placeholder="Alex Sample"></div>
+      <div class="field"><label for="c-phone" data-t="cPhone"></label><input id="c-phone" type="tel" autocomplete="off" placeholder="(555) 010-0100"></div>
+      <div class="field wide"><fieldset><legend data-t="cBest"></legend><div class="chips" id="c-best"></div></fieldset></div>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="send" data-t="send"></button>
+      <button class="btn secondary" type="button" id="back-quote" data-t="back"></button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="s-done">
+    <div class="done">
+      <h2 data-t="doneH"></h2>
+      <p style="margin:0" data-t="doneP"></p>
+      <div class="ticket"><b data-t="ticketH"></b><dl id="ticket"></dl></div>
+      <p style="margin:0" data-t="deskP"></p>
+      <div class="row" style="margin-top:4px">
+        <a class="btn" href="https://agency-office-desk.vercel.app/" target="_blank" rel="noopener" data-t="openDesk"></a>
+        <button class="btn secondary" type="button" id="again" data-t="again"></button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer data-t="footer"></footer>
+
+<script>
+(function () {
+  "use strict";
+  // ------------------------------------------------------------------ sample rates
+  // Baselines from published 2026 averages (national and California), used only to make the sample estimates
+  // realistic. Not a carrier rate filing and not a real quote.
+  //  Auto: full coverage ~$2,300-$3,100/yr in CA, minimum ~$750-$1,300 (Bankrate, Experian, NerdWallet, Insurify 2026).
+  //        SR-22 adds roughly $1,500/yr plus a ~$25 filing fee (Insurance.com).
+  //  Home: ~$2,490/yr for $400k dwelling (NerdWallet 2026); renters ~$151-$182/yr (NerdWallet, Bankrate, MoneyGeek).
+  //  Life: $500k 20-year term ~$18-32/mo at 30, ~$26-59 at 40, ~$53-102 at 50; smokers far more (NerdWallet, MoneyGeek).
+  //  Business: general liability ~$42-55/mo, BOP ~$52-141/mo, workers' comp ~$45-122/mo, commercial auto
+  //        ~$143-147/mo per vehicle (Insureon, Simply Business, Progressive, The Hartford 2026).
+  //  Special event: one day ~$115-$340 by size, liquor liability ~$275 (Thimble, Insureon, Insurance Canopy).
+  var RATES = {
+    auto: { base: { min: 900, mid: 1500, full: 2600 }, age: { "16": 2.1, "21": 1.45, "25": 1, "65": 1.1 },
+            record: { clean: 1, ticket: 1.2, accident: 1.4, dui: 2 }, miles: { low: .92, mid: 1, high: 1.08 }, sr22Fee: 25 },
+    home: { per100k: 620, ded: { "500": 1.1, "1000": 1, "2500": .88 }, age: { new: .9, mid: 1, old: 1.15 },
+            claims: { "0": 1, "1": 1.2, "2": 1.45 }, brush: 1.35 },
+    renters: { baseMonthly: 13, per10k: 2.5, liab300: 1.5 },
+    life: { m500k20: { 25: 22, 30: 25, 35: 30, 40: 45, 45: 70, 50: 105, 55: 165, 60: 260 }, term: { "10": .75, "20": 1, "30": 1.5 },
+            smoker: 3.5, female: .85 },
+    gl: { monthly: { office: 30, retail: 45, food: 70, landscaping: 60, cleaning: 55, construction: 95, auto: 85 },
+          revenue: { a: .85, b: 1, c: 1.3, d: 1.7 }, bop: 1.6 },
+    wc: { per100: { office: .25, retail: 1.4, food: 1.8, landscaping: 4.5, cleaning: 3.5, construction: 6.5, auto: 3.2 }, min: 750 },
+    cauto: { perVehicle: { car: 1500, pickup: 1800, box: 3200, tow: 7500 }, radius: { local: 1, regional: 1.25 },
+             record: { clean: 1, ticket: 1.2, accident: 1.4, dui: 2 } },
+    event: { guests: { a: 115, b: 180, c: 260, d: 340 }, liquor: 275, extraDay: .6 }
+  };
+  // Three sample carriers: an independent agency's point is comparing several. Factors spread the estimate.
+  var CARRIERS = [
+    { name: "Carrier A", f: .93, en: "Lowest price, standard service", es: "Precio más bajo, servicio estándar", tag: true },
+    { name: "Carrier B", f: 1.0, en: "Accident forgiveness included", es: "Incluye perdón de accidentes" },
+    { name: "Carrier C", f: 1.08, en: "Higher limits, 24/7 claims line", es: "Límites más altos, reclamos 24/7" }
+  ];
+
+  // ------------------------------------------------------------------ types and questions
+  var ICON = {
+    auto: '<path d="M5 16h14M6 16l1.5-5h9L18 16M7 19v-3m10 3v-3"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    renters: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2"/>',
+    life: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    gl: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
+    wc: '<circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><path d="M8 4l4-2 4 2"/>',
+    cauto: '<path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+    event: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/>'
+  };
+  var TYPES = [
+    { id: "auto", g: "personal" }, { id: "home", g: "personal" }, { id: "renters", g: "personal" }, { id: "life", g: "personal" },
+    { id: "gl", g: "business" }, { id: "wc", g: "business" }, { id: "cauto", g: "business" }, { id: "event", g: "business" }
+  ];
+  var BIZ = { office: ["Office or consulting", "Oficina o consultoría"], retail: ["Retail shop", "Tienda"], food: ["Restaurant or food truck", "Restaurante o food truck"],
+              landscaping: ["Landscaping", "Jardinería"], cleaning: ["Cleaning", "Limpieza"], construction: ["Contractor", "Contratista"], auto: ["Auto repair", "Taller mecánico"] };
+  var RECORD = { clean: ["Clean", "Limpio"], ticket: ["1 ticket", "1 multa"], accident: ["1 at-fault accident", "1 accidente con culpa"], dui: ["DUI or suspension (SR-22)", "DUI o suspensión (SR-22)"] };
+  var Q = {
+    auto: [
+      { k: "zip", t: "zip" },
+      { k: "cars", t: "num", min: 1, max: 6, v: 1, en: "Vehicles", es: "Vehículos" },
+      { k: "age", t: "chips", v: "25", en: "Youngest driver's age", es: "Edad del conductor más joven", o: { "16": ["16 to 20", "16 a 20"], "21": ["21 to 24", "21 a 24"], "25": ["25 to 64", "25 a 64"], "65": ["65+", "65+"] } },
+      { k: "record", t: "chips", v: "clean", en: "Driving record (3 years)", es: "Historial de manejo (3 años)", o: RECORD, wide: true },
+      { k: "cov", t: "chips", v: "full", en: "Coverage", es: "Cobertura", wide: true, o: { min: ["State minimum", "Mínimo estatal"], mid: ["Liability 100/300", "Responsabilidad 100/300"], full: ["Full coverage", "Cobertura completa"] } },
+      { k: "miles", t: "chips", v: "mid", en: "Miles a year", es: "Millas al año", wide: true, o: { low: ["Under 7,500", "Menos de 7,500"], mid: ["7,500 to 15,000", "7,500 a 15,000"], high: ["Over 15,000", "Más de 15,000"] } }
+    ],
+    home: [
+      { k: "zip", t: "zip" },
+      { k: "dwell", t: "num", min: 100, max: 2000, step: 25, v: 400, en: "Cost to rebuild (thousands)", es: "Costo de reconstrucción (miles)", hint: ["400 = $400,000", "400 = $400,000"] },
+      { k: "hage", t: "chips", v: "mid", en: "Age of the home", es: "Antigüedad de la casa", o: { new: ["Under 15 years", "Menos de 15 años"], mid: ["15 to 40 years", "15 a 40 años"], old: ["Over 40 years", "Más de 40 años"] } },
+      { k: "ded", t: "chips", v: "1000", en: "Deductible", es: "Deducible", o: { "500": ["$500", "$500"], "1000": ["$1,000", "$1,000"], "2500": ["$2,500", "$2,500"] } },
+      { k: "claims", t: "chips", v: "0", en: "Claims in the last 5 years", es: "Reclamos en los últimos 5 años", o: { "0": ["None", "Ninguno"], "1": ["One", "Uno"], "2": ["Two or more", "Dos o más"] } },
+      { k: "brush", t: "chips", v: "no", en: "Near brush or wildland?", es: "¿Cerca de maleza o zona silvestre?", o: { no: ["No", "No"], yes: ["Yes", "Sí"] } }
+    ],
+    renters: [
+      { k: "zip", t: "zip" },
+      { k: "stuff", t: "chips", v: "20", en: "Belongs to cover", es: "Pertenencias a cubrir", wide: true, o: { "15": ["$15,000", "$15,000"], "20": ["$20,000", "$20,000"], "30": ["$30,000", "$30,000"], "50": ["$50,000", "$50,000"] } },
+      { k: "liab", t: "chips", v: "100", en: "Liability", es: "Responsabilidad civil", o: { "100": ["$100,000", "$100,000"], "300": ["$300,000", "$300,000"] } }
+    ],
+    life: [
+      { k: "lage", t: "num", min: 18, max: 65, v: 35, en: "Age", es: "Edad" },
+      { k: "sex", t: "chips", v: "m", en: "Sex", es: "Sexo", o: { m: ["Male", "Hombre"], f: ["Female", "Mujer"] } },
+      { k: "amt", t: "chips", v: "500", en: "Coverage amount", es: "Monto de cobertura", wide: true, o: { "250": ["$250,000", "$250,000"], "500": ["$500,000", "$500,000"], "750": ["$750,000", "$750,000"], "1000": ["$1,000,000", "$1,000,000"] } },
+      { k: "term", t: "chips", v: "20", en: "Term", es: "Plazo", o: { "10": ["10 years", "10 años"], "20": ["20 years", "20 años"], "30": ["30 years", "30 años"] } },
+      { k: "smoke", t: "chips", v: "no", en: "Tobacco in the last 12 months?", es: "¿Tabaco en los últimos 12 meses?", o: { no: ["No", "No"], yes: ["Yes", "Sí"] } }
+    ],
+    gl: [
+      { k: "zip", t: "zip" },
+      { k: "biz", t: "select", v: "construction", en: "Type of business", es: "Tipo de negocio", o: BIZ },
+      { k: "rev", t: "chips", v: "b", en: "Yearly revenue", es: "Ingresos anuales", wide: true, o: { a: ["Under $100k", "Menos de $100k"], b: ["$100k to $500k", "$100k a $500k"], c: ["$500k to $1M", "$500k a $1M"], d: ["Over $1M", "Más de $1M"] } },
+      { k: "emp", t: "num", min: 0, max: 50, v: 3, en: "Employees", es: "Empleados" },
+      { k: "bop", t: "chips", v: "no", en: "Add business property (BOP)?", es: "¿Agregar propiedad del negocio (BOP)?", o: { no: ["No", "No"], yes: ["Yes", "Sí"] } }
+    ],
+    wc: [
+      { k: "zip", t: "zip" },
+      { k: "biz", t: "select", v: "landscaping", en: "Type of work", es: "Tipo de trabajo", o: BIZ },
+      { k: "emp", t: "num", min: 1, max: 50, v: 3, en: "Employees", es: "Empleados" },
+      { k: "pay", t: "num", min: 20, max: 5000, step: 5, v: 100, en: "Yearly payroll (thousands)", es: "Nómina anual (miles)", hint: ["100 = $100,000", "100 = $100,000"] }
+    ],
+    cauto: [
+      { k: "zip", t: "zip" },
+      { k: "veh", t: "chips", v: "pickup", en: "Type of vehicle", es: "Tipo de vehículo", wide: true, o: { car: ["Car or SUV", "Auto o SUV"], pickup: ["Pickup or van", "Pickup o van"], box: ["Box truck", "Camión de caja"], tow: ["Tow truck", "Grúa"] } },
+      { k: "n", t: "num", min: 1, max: 20, v: 2, en: "How many", es: "Cuántos" },
+      { k: "radius", t: "chips", v: "local", en: "How far they drive", es: "Distancia de manejo", o: { local: ["Local (under 50 mi)", "Local (menos de 50 mi)"], regional: ["Regional", "Regional"] } },
+      { k: "record", t: "chips", v: "clean", en: "Drivers' records", es: "Historial de los conductores", o: RECORD, wide: true }
+    ],
+    event: [
+      { k: "zip", t: "zip" },
+      { k: "guests", t: "chips", v: "b", en: "Guests", es: "Invitados", wide: true, o: { a: ["Under 100", "Menos de 100"], b: ["100 to 250", "100 a 250"], c: ["250 to 500", "250 a 500"], d: ["500 to 1,000", "500 a 1,000"] } },
+      { k: "days", t: "num", min: 1, max: 5, v: 1, en: "Days", es: "Días" },
+      { k: "alc", t: "chips", v: "no", en: "Alcohol served?", es: "¿Se sirve alcohol?", o: { no: ["No", "No"], yes: ["Yes", "Sí"] } }
+    ]
+  };
+
+  // ------------------------------------------------------------------ text
+  var T = {
+    en: {
+      banner: "Demo with <b>sample prices</b>. Use made-up details. Nothing is sent or saved, and no coverage is created.",
+      tagline: "Quote calculator demo",
+      h1: "Get a ballpark price in a minute.",
+      lede: "Pick a type of insurance, answer a few questions, and see a sample estimate from three carriers side by side. Then send it to the agency, and an agent confirms the real price.",
+      s1: "Type", s2: "A few questions", s3: "Estimate", s4: "Sent",
+      typeH: "What would you like to insure?", typeSub: "Pick one to start. You can come back for another.",
+      personal: "For you and your family", business: "For your business",
+      infoSub: "These are the questions an agent asks first. Estimates use sample rates.",
+      zip: "ZIP code", zipHint: "Used to show where you are; sample rates don't change by ZIP.",
+      seeQuote: "See my estimate", changeType: "Change type",
+      estLbl: function (n) { return "Sample estimate · " + n; }, perMonth: "a month", perYear: "a year",
+      perEvent: function (d) { return d > 1 ? "for " + d + " days" : "for one day"; },
+      compare: "Three sample carriers", disc: "A sample estimate for a demo, not a quote or an offer of coverage. Real prices come from the carriers through a licensed agent, after they confirm your details.",
+      whyH: "What moves this price", request: "Send to an agent", changeAnswers: "Change answers",
+      contactH: "Where should the agent reach you?", contactSub: "Use made-up details: this demo sends nothing.",
+      cName: "Name", cPhone: "Phone", cBest: "Best time to call", best: { am: "Morning", pm: "Afternoon", text: "Text me" },
+      send: "Send request", back: "Back",
+      doneH: "Request sent to Sample Agency", doneP: "An agent checks the details, gets the real prices from the carriers and calls you back. Nothing was actually sent in this demo.",
+      ticketH: "What the agency receives", deskP: "On the agency side, the request lands in the Office Desk with everything needed to quote it, next to renewals and carrier replies.",
+      openDesk: "See the Office Desk demo", again: "Start another estimate",
+      tk: { type: "Type", est: "Estimate", carrier: "Chosen", name: "Name", phone: "Phone", best: "Call", answers: "Answers" },
+      footer: "A demo by <a href=\"https://michaelhammillconsulting.com/\">Michael Hammill Consulting</a>. Sample Agency, the carriers and the prices are made up; baselines come from published 2026 averages.",
+      types: {
+        auto: ["Auto", "Cars and trucks you drive"], home: ["Home", "The house and what's in it"], renters: ["Renters", "Your things and liability"], life: ["Life", "Term life for your family"],
+        gl: ["General liability", "Injuries and damage at work"], wc: ["Workers' comp", "Required with employees"], cauto: ["Commercial auto", "Work trucks and vans"], event: ["Special event", "Weddings, quinceañeras, fairs"]
+      },
+      why: {
+        auto: ["Youngest driver's age and the driving record move it the most", "Full coverage adds collision and comprehensive", "A DUI needs an SR-22 filing, which raises the price"],
+        home: ["Cost to rebuild, not the market price, sets the base", "Homes near brush or wildland cost more in California", "A higher deductible lowers the price"],
+        renters: ["Mostly how much your things are worth", "Liability covers someone hurt in your home"],
+        life: ["Age and tobacco matter most", "Longer terms cost more each month", "A medical exam can change the final price"],
+        gl: ["Type of work sets the base: contractors pay more than offices", "Revenue and employees raise it", "A BOP adds your building and equipment"],
+        wc: ["Payroll and the type of work set the price", "There is a minimum yearly premium", "Required in California with even one employee"],
+        cauto: ["Vehicle size matters most", "Longer routes and driver records raise it"],
+        event: ["The number of guests sets the base", "Serving alcohol adds liquor liability"]
+      }
+    },
+    es: {
+      banner: "Demostración con <b>precios de muestra</b>. Use datos ficticios. No se envía ni guarda nada, y no se crea ninguna cobertura.",
+      tagline: "Demostración de cotizador",
+      h1: "Un precio aproximado en un minuto.",
+      lede: "Elija un tipo de seguro, conteste unas preguntas y vea un estimado de muestra de tres aseguradoras lado a lado. Luego envíelo a la agencia y un agente confirma el precio real.",
+      s1: "Tipo", s2: "Unas preguntas", s3: "Estimado", s4: "Enviado",
+      typeH: "¿Qué desea asegurar?", typeSub: "Elija uno para empezar. Puede regresar por otro.",
+      personal: "Para usted y su familia", business: "Para su negocio",
+      infoSub: "Son las preguntas que un agente hace primero. Los estimados usan tarifas de muestra.",
+      zip: "Código postal", zipHint: "Solo muestra dónde está; las tarifas de muestra no cambian por código postal.",
+      seeQuote: "Ver mi estimado", changeType: "Cambiar tipo",
+      estLbl: function (n) { return "Estimado de muestra · " + n; }, perMonth: "al mes", perYear: "al año",
+      perEvent: function (d) { return d > 1 ? "por " + d + " días" : "por un día"; },
+      compare: "Tres aseguradoras de muestra", disc: "Un estimado de muestra para una demostración, no una cotización ni una oferta de cobertura. Los precios reales vienen de las aseguradoras a través de un agente con licencia, después de confirmar sus datos.",
+      whyH: "Qué mueve este precio", request: "Enviar a un agente", changeAnswers: "Cambiar respuestas",
+      contactH: "¿Dónde le contacta el agente?", contactSub: "Use datos ficticios: esta demostración no envía nada.",
+      cName: "Nombre", cPhone: "Teléfono", cBest: "Mejor hora para llamar", best: { am: "Mañana", pm: "Tarde", text: "Mándeme texto" },
+      send: "Enviar solicitud", back: "Atrás",
+      doneH: "Solicitud enviada a Sample Agency", doneP: "Un agente revisa los datos, obtiene los precios reales de las aseguradoras y le llama. En esta demostración no se envió nada.",
+      ticketH: "Lo que recibe la agencia", deskP: "Del lado de la agencia, la solicitud llega al Office Desk con todo lo necesario para cotizar, junto a renovaciones y respuestas de aseguradoras.",
+      openDesk: "Ver la demostración del Office Desk", again: "Hacer otro estimado",
+      tk: { type: "Tipo", est: "Estimado", carrier: "Elegida", name: "Nombre", phone: "Teléfono", best: "Llamar", answers: "Respuestas" },
+      footer: "Una demostración de <a href=\"https://michaelhammillconsulting.com/\">Michael Hammill Consulting</a>. Sample Agency, las aseguradoras y los precios son ficticios; las bases vienen de promedios publicados de 2026.",
+      types: {
+        auto: ["Auto", "Autos y camionetas que maneja"], home: ["Casa", "La casa y lo que tiene"], renters: ["Inquilinos", "Sus cosas y responsabilidad"], life: ["Vida", "Vida a plazo para su familia"],
+        gl: ["Responsabilidad general", "Lesiones y daños en el trabajo"], wc: ["Compensación laboral", "Obligatorio con empleados"], cauto: ["Auto comercial", "Camionetas y vans de trabajo"], event: ["Evento especial", "Bodas, quinceañeras, ferias"]
+      },
+      why: {
+        auto: ["La edad del conductor más joven y el historial pesan más", "Cobertura completa agrega choque y daños", "Un DUI requiere SR-22, lo que sube el precio"],
+        home: ["El costo de reconstruir, no el valor de mercado, fija la base", "En California, cerca de maleza cuesta más", "Un deducible más alto baja el precio"],
+        renters: ["Sobre todo cuánto valen sus cosas", "La responsabilidad cubre si alguien se lastima en su casa"],
+        life: ["La edad y el tabaco pesan más", "Plazos más largos cuestan más al mes", "Un examen médico puede cambiar el precio final"],
+        gl: ["El tipo de trabajo fija la base: contratistas pagan más que oficinas", "Ingresos y empleados lo suben", "Un BOP agrega su local y equipo"],
+        wc: ["La nómina y el tipo de trabajo fijan el precio", "Hay una prima anual mínima", "Obligatorio en California con un solo empleado"],
+        cauto: ["El tamaño del vehículo pesa más", "Rutas más largas e historiales lo suben"],
+        event: ["El número de invitados fija la base", "Servir alcohol agrega responsabilidad por licor"]
+      }
+    }
+  };
+
+  // ------------------------------------------------------------------ pricing (annual dollars; event = per event)
+  function price(type, a) {
+    var R = RATES, n = function (k, d) { var v = Number(a[k]); return isFinite(v) && v > 0 ? v : d; };
+    switch (type) {
+      case "auto": {
+        var cars = Math.min(n("cars", 1), 6);
+        var y = R.auto.base[a.cov] * R.auto.age[a.age] * R.auto.record[a.record] * R.auto.miles[a.miles] * (1 + .85 * (cars - 1));
+        return { yearly: y + (a.record === "dui" ? R.auto.sr22Fee : 0) };
+      }
+      case "home": {
+        var d = Math.min(Math.max(n("dwell", 400), 100), 2000);
+        return { yearly: d / 100 * R.home.per100k * R.home.ded[a.ded] * R.home.age[a.hage] * R.home.claims[a.claims] * (a.brush === "yes" ? R.home.brush : 1) };
+      }
+      case "renters": {
+        var m = R.renters.baseMonthly + (Number(a.stuff) - 20) / 10 * R.renters.per10k + (a.liab === "300" ? R.renters.liab300 : 0);
+        return { yearly: Math.max(m, 9) * 12 };
+      }
+      case "life": {
+        var age = Math.min(Math.max(n("lage", 35), 18), 65), ages = Object.keys(R.life.m500k20).map(Number);
+        var lo = ages.filter(function (x) { return x <= age; }).pop() || ages[0], hi = ages.filter(function (x) { return x >= age; })[0] || ages[ages.length - 1];
+        var mLo = R.life.m500k20[lo], mHi = R.life.m500k20[hi], base = lo === hi ? mLo : mLo + (mHi - mLo) * (age - lo) / (hi - lo);
+        var amt = Number(a.amt) / 500, scale = amt <= 1 ? amt * 1.1 : 1 + (amt - 1) * .9;
+        var mo = base * scale * R.life.term[a.term] * (a.smoke === "yes" ? R.life.smoker : 1) * (a.sex === "f" ? R.life.female : 1);
+        return { yearly: Math.max(mo, 12) * 12 };
+      }
+      case "gl": {
+        var emp = Math.min(n("emp", 0) || 0, 50);
+        var mo2 = R.gl.monthly[a.biz] * R.gl.revenue[a.rev] * (1 + .03 * emp) * (a.bop === "yes" ? R.gl.bop : 1);
+        return { yearly: mo2 * 12 };
+      }
+      case "wc": {
+        var pay = Math.min(Math.max(n("pay", 160), 20), 5000) * 1000;
+        return { yearly: Math.max(pay / 100 * R.wc.per100[a.biz], R.wc.min) };
+      }
+      case "cauto": {
+        var nv = Math.min(n("n", 1), 20);
+        return { yearly: R.cauto.perVehicle[a.veh] * nv * R.cauto.radius[a.radius] * R.cauto.record[a.record] };
+      }
+      case "event": {
+        var days = Math.min(n("days", 1), 5);
+        return { event: (R.event.guests[a.guests] + (a.alc === "yes" ? R.event.liquor : 0)) * (1 + R.event.extraDay * (days - 1)), days: days };
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ state + rendering
+  var lang = "en", step = 1, type = null, answers = {}, chosen = 0, best = "pm";
+  var $ = function (id) { return document.getElementById(id); };
+  var t = function (k) { return T[lang][k]; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var L = function (pair) { return pair[lang === "es" ? 1 : 0]; };
+  var money = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+  var round5 = function (v) { return Math.round(v / 5) * 5; };
+
+  function renderSteps() {
+    $("steps").innerHTML = ["s1", "s2", "s3", "s4"].map(function (k, i) {
+      var n = i + 1, cls = n === step ? "on" : n < step ? "done" : "";
+      return '<li class="' + cls + '"><span>' + (n < step ? "✓" : n) + "</span>" + esc(t(k)) + "</li>";
+    }).join("");
+  }
+  function renderTypes() {
+    ["personal", "business"].forEach(function (g) {
+      $("types-" + g).innerHTML = TYPES.filter(function (x) { return x.g === g; }).map(function (x) {
+        var d = t("types")[x.id];
+        return '<button class="type" type="button" data-type="' + x.id + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[x.id] + "</svg></span><b>" + esc(d[0]) + "</b><small>" + esc(d[1]) + "</small></button>";
+      }).join("");
+    });
+  }
+  function fieldHTML(q) {
+    var id = "q-" + q.k, v = answers[q.k] != null ? answers[q.k] : q.v;
+    if (q.t === "zip") return '<div class="field"><label for="' + id + '">' + esc(t("zip")) + '</label><input id="' + id + '" data-k="zip" type="text" inputmode="numeric" maxlength="5" value="' + esc(answers.zip || "95076") + '"><span class="hint">' + esc(t("zipHint")) + "</span></div>";
+    var label = q[lang] || q.en;
+    if (q.t === "num") return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" data-k="' + q.k + '" type="number" min="' + q.min + '" max="' + q.max + '" step="' + (q.step || 1) + '" value="' + esc(v) + '">' + (q.hint ? '<span class="hint">' + esc(L(q.hint)) + "</span>" : "") + "</div>";
+    if (q.t === "select") return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '" data-k="' + q.k + '">' + Object.keys(q.o).map(function (o) { return '<option value="' + o + '"' + (o === v ? " selected" : "") + ">" + esc(L(q.o[o])) + "</option>"; }).join("") + "</select></div>";
+    return '<div class="field' + (q.wide ? " wide" : "") + '"><fieldset><legend>' + esc(label) + '</legend><div class="chips">' + Object.keys(q.o).map(function (o) {
+      return '<label><input type="radio" name="' + id + '" data-k="' + q.k + '" value="' + o + '"' + (o === String(v) ? " checked" : "") + ">" + esc(L(q.o[o])) + "</label>";
+    }).join("") + "</div></fieldset></div>";
+  }
+  function renderInfo() {
+    $("info-h").textContent = t("types")[type][0];
+    $("info-form").innerHTML = Q[type].map(fieldHTML).join("");
+  }
+  function readAnswers() {
+    var a = {};
+    Q[type].forEach(function (q) { a[q.k] = q.v; });
+    $("info-form").querySelectorAll("[data-k]").forEach(function (el) {
+      if (el.type === "radio") { if (el.checked) a[el.getAttribute("data-k")] = el.value; }
+      else a[el.getAttribute("data-k")] = el.value;
+    });
+    answers = a;
+  }
+  function renderQuote() {
+    var p = price(type, answers), ev = p.event != null;
+    var unitTxt = ev ? t("perEvent")(p.days) : t("perMonth");
+    var monthly = ev ? p.event : p.yearly / 12;
+    var low = round5(monthly * CARRIERS[0].f), high = round5(monthly * CARRIERS[2].f);
+    $("q-lbl").textContent = t("estLbl")(t("types")[type][0]);
+    $("q-big").textContent = money(low) + " – " + money(high);
+    $("q-yr").textContent = unitTxt + (ev ? "" : " · " + money(round5(p.yearly * CARRIERS[0].f)) + " – " + money(round5(p.yearly * CARRIERS[2].f)) + " " + t("perYear"));
+    $("offers").innerHTML = CARRIERS.map(function (c, i) {
+      var v = round5(monthly * c.f);
+      return '<button class="offer" type="button" data-offer="' + i + '" aria-pressed="' + (i === chosen) + '"><b>' + esc(c.name) + (c.tag ? '<span class="tag">' + (lang === "es" ? "Más bajo" : "Lowest") + "</span>" : "") + '</b><span class="p">' + money(v) + '<small style="display:block;font-weight:500;text-align:right;grid-column:auto">' + esc(unitTxt) + "</small></span><small>" + esc(c[lang]) + "</small></button>";
+    }).join("");
+    $("why").innerHTML = t("why")[type].map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+    return { monthly: monthly, unitTxt: unitTxt };
+  }
+  function answerSummary() {
+    return Q[type].filter(function (q) { return q.t !== "zip"; }).map(function (q) {
+      var v = answers[q.k];
+      return (q[lang] || q.en) + ": " + (q.o ? L(q.o[v] || [v, v]) : v);
+    }).concat(["ZIP " + (answers.zip || "")]).join(" · ");
+  }
+  function renderDone() {
+    var q = renderQuote(), c = CARRIERS[chosen], tk = t("tk");
+    var rows = [[tk.type, t("types")[type][0]], [tk.est, money(round5(q.monthly * c.f)) + " " + q.unitTxt], [tk.carrier, c.name],
+                [tk.name, $("c-name").value || "Alex Sample"], [tk.phone, $("c-phone").value || "(555) 010-0100"], [tk.best, t("best")[best]], [tk.answers, answerSummary()]];
+    $("ticket").innerHTML = rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+  }
+  function renderBest() {
+    $("c-best").innerHTML = Object.keys(t("best")).map(function (k) {
+      return '<label><input type="radio" name="best" value="' + k + '"' + (k === best ? " checked" : "") + ">" + esc(t("best")[k]) + "</label>";
+    }).join("");
+  }
+  var SECTIONS = ["s-type", "s-info", "s-quote", "s-contact", "s-done"];
+  function go(section, n) {
+    SECTIONS.forEach(function (s) { $(s).classList.toggle("hidden", s !== section); });
+    step = n; renderSteps();
+    var h = $(section).querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function applyText() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { var v = T[lang][el.getAttribute("data-t")]; if (typeof v === "string") el.innerHTML = v; });
+    renderSteps(); renderTypes(); renderBest();
+    if (type) { var keep = answers; renderInfo(); answers = keep; }
+    if (type && step >= 3) { renderQuote(); if (step === 5) renderDone(); }
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-lang")) {
+      if (type && step === 2) readAnswers();
+      lang = b.getAttribute("data-lang");
+      document.querySelectorAll("[data-lang]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      return applyText();
+    }
+    if (b.hasAttribute("data-type")) { type = b.getAttribute("data-type"); answers = {}; chosen = 0; renderInfo(); return go("s-info", 2); }
+    if (b.hasAttribute("data-offer")) { chosen = Number(b.getAttribute("data-offer")); return renderQuote(); }
+    switch (b.id) {
+      case "go-quote": readAnswers(); renderQuote(); return go("s-quote", 3);
+      case "back-type": return go("s-type", 1);
+      case "back-info": renderInfo(); return go("s-info", 2);
+      case "go-contact": return go("s-contact", 3);
+      case "back-quote": return go("s-quote", 3);
+      case "send": renderDone(); return go("s-done", 4);
+      case "again": type = null; answers = {}; chosen = 0; $("c-name").value = ""; $("c-phone").value = ""; return go("s-type", 1);
+    }
+  });
+  document.addEventListener("change", function (e) { if (e.target.name === "best") best = e.target.value; });
+
+  var params = new URLSearchParams(location.search);
+  if (params.get("lang") === "es") { lang = "es"; document.querySelectorAll("[data-lang]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-lang") === "es")); }); }
+  applyText();
+  var start = params.get("type");
+  if (start && Q[start]) { type = start; renderInfo(); go("s-info", 2); }
+  window.__quoteDemo = { price: price, RATES: RATES, Q: Q }; // for tests
+})();
+</script>
+</body>
+</html>

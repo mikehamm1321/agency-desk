@@ -1,0 +1,26 @@
+# Runs the full check on every push to the working branch and every night. No AI involved.
+# The nightly result is the morning read: act only on failures.
+name: check
+on:
+  push:
+    branches: [main, "claude/**"]
+  schedule:
+    - cron: "17 10 * * *" # 2:17 am Pacific
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/check.mjs --full
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: logs, path: .logs/, retention-days: 7 }

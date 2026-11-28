@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tax Document Reader Demo</title>
+<meta name="description" content="Demo with sample documents: a photo of a W-2 or 1099 is read and the numbers are filled into the tax software. Nothing is uploaded, saved or sent.">
+<style>
+:root{
+  --ink:#14213d;--ink-2:#3a4663;--muted:#6b7590;--line:#dfe3ec;--paper:#fbfaf7;--bg:#f2f4f8;--card:#ffffff;
+  --accent:#1f6f5c;--accent-2:#e7f3ef;--warn:#9a5b00;--warn-bg:#fff4e0;--hi:#ffe58a;--focus:#2c5be0;
+  --form-ink:#7a1f1f;--form-line:#c9a7a7;--radius:14px;--shadow:0 1px 2px rgba(20,33,61,.06),0 8px 24px rgba(20,33,61,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.banner{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+.banner b{color:var(--hi)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:0}
+.spacer{flex:1}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--ink-2);font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(20,33,61,.15)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+.intro{display:grid;gap:6px;margin-bottom:18px}
+.intro h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0;letter-spacing:-.3px}
+.intro p{margin:0;color:var(--ink-2);max-width:62ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px}
+.steps li span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:700;font-size:12px}
+.steps li.on{color:var(--ink);border-color:var(--accent)}
+.steps li.on span{background:var(--accent);color:#fff}
+.steps li.done span{background:var(--accent-2);color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.panel h2{font-size:20px;margin:0 0 4px}
+.panel .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.doc-card{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.doc-card:hover{border-color:var(--accent)}
+.doc-card h3{margin:0;font-size:16px}
+.doc-card p{margin:0;font-size:14px;color:var(--muted)}
+.thumb{height:120px;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fff;position:relative}
+.thumb .form{transform:scale(.42);transform-origin:top left;width:238%;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-weight:650;font-size:15px;background:var(--accent);color:#fff}
+.btn.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+.split{display:grid;gap:18px;grid-template-columns:1.1fr 1fr}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+/* the document "photo" */
+.photo{position:relative;background:#e9e4da;border-radius:12px;padding:18px;overflow:hidden}
+.photo .form{transform:rotate(-1.2deg);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scan{position:absolute;left:0;right:0;height:46px;top:-60px;background:linear-gradient(180deg,rgba(31,111,92,0),rgba(31,111,92,.28),rgba(31,111,92,0));pointer-events:none}
+.scanning .scan{animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%{top:-60px}100%{top:100%}}
+/* tax form look */
+.form{background:#fff;color:var(--form-ink);font:11px/1.25 "Helvetica Neue",Arial,sans-serif;border:1.5px solid var(--form-ink);display:grid;grid-template-columns:repeat(6,1fr)}
+.form .f{border:1px solid var(--form-line);padding:5px 6px;min-height:40px;position:relative;transition:background .25s}
+.form .f .l{display:block;font-size:9px;text-transform:none;letter-spacing:.1px}
+.form .f .v{display:block;font:600 13px/1.3 "Courier New",Courier,monospace;color:#111;margin-top:3px;white-space:pre-line}
+.form .title{grid-column:span 6;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid var(--form-ink);padding:6px 8px}
+.form .title b{font-size:16px;letter-spacing:.5px}
+.form .s1{grid-column:span 1}.form .s2{grid-column:span 2}.form .s3{grid-column:span 3}.form .s4{grid-column:span 4}.form .s6{grid-column:span 6}
+.form .f.hi{background:var(--hi)}
+.form .f.got{background:#eaf6f1}
+.form .stamp{grid-column:span 6;text-align:right;font-size:9px;padding:4px 8px;color:#a67}
+/* extracted fields */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+td.box{color:var(--muted);white-space:nowrap;font-size:13px}
+td input{width:100%;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--ink);background:#fff}
+td input:focus{border-color:var(--focus)}
+.ok{color:var(--accent);font-weight:700}
+.chk{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:14px 0}
+.chk input{margin-top:3px;width:18px;height:18px}
+/* tax software mock */
+.sw{border:1px solid #b9c0cf;border-radius:10px;overflow:hidden;background:#eef1f6;font-size:13px}
+.sw-top{background:linear-gradient(#5b6b8c,#46557a);color:#fff;padding:7px 12px;display:flex;gap:8px;align-items:center;font-weight:600}
+.sw-top i{width:10px;height:10px;border-radius:50%;background:#ffffff55;display:inline-block}
+.sw-body{padding:14px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media (max-width:520px){.sw-body{grid-template-columns:1fr}}
+.sw label{display:grid;gap:3px;color:#3b4560;font-size:12px}
+.sw label span.inp{background:#fff;border:1px solid #b9c0cf;border-radius:4px;padding:6px 8px;font:600 13px ui-monospace,Menlo,Consolas,monospace;color:#111;min-height:31px;transition:background .3s}
+.sw label span.inp.fill{background:#fff9d6}
+.sw .wide{grid-column:1/-1}
+.toast{margin-top:14px;background:var(--accent-2);color:var(--accent);border-radius:10px;padding:12px 14px;font-weight:600}
+/* phone frame for client view */
+.phone{max-width:390px;margin:0 auto;border:10px solid #1b2236;border-radius:34px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)}
+.phone .ph-top{background:var(--accent);color:#fff;padding:14px 16px}
+.phone .ph-top b{display:block;font-size:17px}
+.phone .ph-body{padding:16px;display:grid;gap:12px}
+.phone .doc-card{padding:12px}
+.queue{display:grid;gap:10px}
+.qi{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)}
+.qi .tag{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.qi .grow{flex:1;min-width:0}
+.qi .grow b{display:block}
+.qi .grow small{color:var(--muted)}
+.hidden{display:none!important}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
+footer a{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.scanning .scan{animation:none;top:40%}.form .f{transition:none}}
+</style>
+</head>
+<body>
+<div class="banner" data-t="banner"></div>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="mark" aria-hidden="true">ST</div><div>Sample Tax Office<small data-t="tagline"></small></div></div>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="desk" aria-pressed="true" data-t="viewDesk"></button>
+      <button type="button" data-view="client" aria-pressed="false" data-t="viewClient"></button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1 data-t="h1"></h1>
+    <p data-t="lede"></p>
+  </div>
+  <ol class="steps" id="steps"></ol>
+
+  <!-- front desk -->
+  <section id="desk">
+    <div class="panel" id="d-pick">
+      <h2 data-t="deskPickH"></h2>
+      <p class="sub" data-t="deskPickSub"></p>
+      <div class="queue" id="queue"></div>
+      <h3 style="margin:18px 0 10px;font-size:16px" data-t="deskScanH"></h3>
+      <div class="grid" id="d-docs"></div>
+    </div>
+    <div class="panel hidden" id="d-read">
+      <div class="split">
+        <div><div class="photo" id="d-photo"><div class="scan"></div></div></div>
+        <div>
+          <h2 data-t="readH"></h2>
+          <p class="sub" id="d-readSub"></p>
+          <table><thead><tr><th data-t="colField"></th><th data-t="colBox"></th><th data-t="colValue"></th></tr></thead><tbody id="d-rows"></tbody></table>
+          <label class="chk hidden" id="d-chk"><input type="checkbox" id="d-review"><span data-t="reviewChk"></span></label>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="d-send" disabled data-t="sendSw"></button>
+            <button class="btn secondary" id="d-back" data-t="back"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel hidden" id="d-done">
+      <h2 data-t="swH"></h2>
+      <p class="sub" data-t="swSub"></p>
+      <div class="sw"><div class="sw-top"><i></i><i></i><i></i><span id="sw-title"></span></div><div class="sw-body" id="sw-body"></div></div>
+      <div class="toast" id="sw-toast"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="d-again" data-t="another"></button></div>
+    </div>
+  </section>
+
+  <!-- client phone -->
+  <section id="client" class="hidden">
+    <div class="phone">
+      <div class="ph-top"><b>Sample Tax Office</b><span data-t="phHello"></span></div>
+      <div class="ph-body" id="c-pick">
+        <p style="margin:0" data-t="phPick"></p>
+        <div id="c-docs" style="display:grid;gap:10px"></div>
+        <p class="note" data-t="phNoReal"></p>
+      </div>
+      <div class="ph-body hidden" id="c-read">
+        <div class="photo" id="c-photo" style="padding:10px"><div class="scan"></div></div>
+        <p style="margin:0;font-weight:600" id="c-status"></p>
+        <table><tbody id="c-rows"></tbody></table>
+        <button class="btn" id="c-send" disabled data-t="phSend"></button>
+        <button class="btn secondary" id="c-back" data-t="back"></button>
+      </div>
+      <div class="ph-body hidden" id="c-done">
+        <p style="margin:0;font-size:18px;font-weight:700" data-t="phDoneH"></p>
+        <p style="margin:0" data-t="phDoneP"></p>
+        <button class="btn" id="c-see" data-t="phSee"></button>
+        <button class="btn secondary" id="c-again" data-t="another"></button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer data-t="footer"></footer>
+
+<script>
+(function () {
+  "use strict";
+  var T = {
+    en: {
+      banner: "Demo with <b>sample documents only</b>. Nothing is uploaded, saved or sent. The tax software screen is a mock-up.",
+      tagline: "Tax document reader demo",
+      viewDesk: "Front desk", viewClient: "Client phone",
+      h1: "Snap a W-2. The numbers fill themselves in.",
+      lede: "Take a photo of a W-2 or 1099, at the front desk or from a client's phone. The reader picks out the numbers, your preparer checks them, and they go into the tax software you already use. Nobody retypes them.",
+      s1: "Photo", s2: "Read and check", s3: "In the tax software",
+      deskPickH: "Today's documents", deskPickSub: "Photos sent from client phones wait here. Or scan one at the desk.",
+      deskScanH: "Scan a sample at the desk",
+      queueFrom: "From a client phone", queueOpen: "Open",
+      readH: "What the reader found", readingSub: "Reading the photo…", readDone: "Done. Check each number against the photo, fix anything, then send.",
+      colField: "Field", colBox: "Box", colValue: "Value",
+      reviewChk: "A preparer checked these numbers against the document.",
+      sendSw: "Send to tax software", back: "Back",
+      swH: "Filled in the tax software", swSub: "The same numbers, in the input screen your office already uses (mock-up).",
+      toast: function (n) { return "Filled " + n + " fields from one photo. Nothing was retyped."; },
+      another: "Try another document",
+      phHello: "Hi Jordan · Your documents", phPick: "Take a photo of a tax form you received. Try one of these samples:",
+      phNoReal: "This demo only reads the sample forms. Please don't use a real document here.",
+      phTake: "Take photo (sample)", phSend: "Send to my tax office",
+      phReading: "Reading your photo…", phRead: "Here's what we read. Your preparer will check it.",
+      phDoneH: "Sent to Sample Tax Office", phDoneP: "Your preparer will review the numbers before anything is filed. You don't need to bring this form in.",
+      phSee: "See what the office sees", deskTake: "Scan at the desk",
+      footer: "A demo by <a href=\"https://michaelhammillconsulting.com/\">Michael Hammill Consulting</a>. Sample Tax Office, the people and the numbers are made up.",
+      docs: { w2: ["W-2", "Wage and tax statement from an employer"], nec: ["1099-NEC", "Pay for contract or freelance work"], int: ["1099-INT", "Interest from a bank account"] }
+    },
+    es: {
+      banner: "Demostración con <b>documentos de muestra</b>. No se sube, guarda ni envía nada. La pantalla del software de impuestos es una maqueta.",
+      tagline: "Demostración del lector de documentos",
+      viewDesk: "Recepción", viewClient: "Teléfono del cliente",
+      h1: "Tome una foto del W-2. Los números se llenan solos.",
+      lede: "Tome una foto de un W-2 o 1099, en la oficina o desde el teléfono del cliente. El lector encuentra los números, su preparador los revisa y pasan al software de impuestos que ya usa. Nadie los vuelve a escribir.",
+      s1: "Foto", s2: "Leer y revisar", s3: "En el software",
+      deskPickH: "Documentos de hoy", deskPickSub: "Las fotos enviadas desde el teléfono de los clientes esperan aquí. O escanee una en la oficina.",
+      deskScanH: "Escanear una muestra en la oficina",
+      queueFrom: "Desde el teléfono de un cliente", queueOpen: "Abrir",
+      readH: "Lo que encontró el lector", readingSub: "Leyendo la foto…", readDone: "Listo. Compare cada número con la foto, corrija lo que haga falta y envíe.",
+      colField: "Campo", colBox: "Casilla", colValue: "Valor",
+      reviewChk: "Un preparador revisó estos números con el documento.",
+      sendSw: "Enviar al software", back: "Atrás",
+      swH: "Llenado en el software de impuestos", swSub: "Los mismos números, en la pantalla que su oficina ya usa (maqueta).",
+      toast: function (n) { return n + " campos llenados con una foto. Nada se volvió a escribir."; },
+      another: "Probar otro documento",
+      phHello: "Hola Jordan · Sus documentos", phPick: "Tome una foto de un formulario de impuestos que recibió. Pruebe con una muestra:",
+      phNoReal: "Esta demostración solo lee los formularios de muestra. No use un documento real aquí.",
+      phTake: "Tomar foto (muestra)", phSend: "Enviar a mi oficina de impuestos",
+      phReading: "Leyendo su foto…", phRead: "Esto es lo que leímos. Su preparador lo revisará.",
+      phDoneH: "Enviado a Sample Tax Office", phDoneP: "Su preparador revisará los números antes de presentar nada. No necesita traer este formulario.",
+      phSee: "Ver lo que ve la oficina", deskTake: "Escanear en la oficina",
+      footer: "Una demostración de <a href=\"https://michaelhammillconsulting.com/\">Michael Hammill Consulting</a>. Sample Tax Office, las personas y los números son ficticios.",
+      docs: { w2: ["W-2", "Comprobante de salarios de un empleador"], nec: ["1099-NEC", "Pago por trabajo independiente"], int: ["1099-INT", "Intereses de una cuenta bancaria"] }
+    }
+  };
+
+  // Sample documents. Every name and number is made up.
+  var DOCS = {
+    w2: {
+      title: "W-2", year: "2025", sub: "Wage and Tax Statement", sw: "W-2 Input",
+      fields: [
+        ["ssn", "Employee's SSN", "a", "XXX-XX-4821", "s2"],
+        ["ein", "Employer ID number (EIN)", "b", "00-0012345", "s2"],
+        ["w1", "Wages, tips, other comp.", "1", "41,250.00", "s1"],
+        ["w2", "Federal income tax withheld", "2", "3,412.50", "s1"],
+        ["emp", "Employer's name and address", "c", "Valley Fresh Produce LLC\n120 Sample Rd, Fresno CA", "s4"],
+        ["w3", "Social security wages", "3", "41,250.00", "s1"],
+        ["w4", "Social security tax withheld", "4", "2,557.50", "s1"],
+        ["name", "Employee's name", "e", "Jordan Rivera", "s4"],
+        ["w5", "Medicare wages and tips", "5", "41,250.00", "s1"],
+        ["w6", "Medicare tax withheld", "6", "598.13", "s1"],
+        ["st", "State", "15", "CA", "s1"],
+        ["w16", "State wages", "16", "41,250.00", "s1"],
+        ["w17", "State income tax", "17", "912.40", "s2"]
+      ]
+    },
+    nec: {
+      title: "1099-NEC", year: "2025", sub: "Nonemployee Compensation", sw: "1099-NEC Input",
+      fields: [
+        ["payer", "Payer's name and address", "", "Coastal Landscape Services\n45 Example Ave, Salinas CA", "s4"],
+        ["ptin", "Payer's TIN", "", "00-0067890", "s2"],
+        ["rtin", "Recipient's TIN", "", "XXX-XX-4821", "s2"],
+        ["rname", "Recipient's name", "", "Jordan Rivera", "s4"],
+        ["n1", "Nonemployee compensation", "1", "8,600.00", "s3"],
+        ["n4", "Federal income tax withheld", "4", "0.00", "s3"],
+        ["n7", "State income", "7", "8,600.00", "s3"],
+        ["nst", "State", "6", "CA", "s3"]
+      ]
+    },
+    int: {
+      title: "1099-INT", year: "2025", sub: "Interest Income", sw: "1099-INT Input",
+      fields: [
+        ["bank", "Payer's name", "", "Harbor Sample Bank\n9 Demo Plaza, Monterey CA", "s4"],
+        ["btin", "Payer's TIN", "", "00-0024680", "s2"],
+        ["irname", "Recipient's name", "", "Jordan Rivera", "s4"],
+        ["irtin", "Recipient's TIN", "", "XXX-XX-4821", "s2"],
+        ["i1", "Interest income", "1", "112.37", "s3"],
+        ["i4", "Federal income tax withheld", "4", "0.00", "s3"]
+      ]
+    }
+  };
+
+  var lang = "en", view = "desk", step = 1, current = null, fromPhone = false;
+  var sentFromPhone = [];
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var t = function (k) { return T[lang][k]; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  function formHTML(key) {
+    var d = DOCS[key];
+    var cells = d.fields.map(function (f) {
+      return '<div class="f ' + f[4] + '" data-f="' + f[0] + '"><span class="l">' + (f[2] ? "<b>" + esc(f[2]) + "</b> " : "") + esc(f[1]) + '</span><span class="v">' + esc(f[3]) + "</span></div>";
+    }).join("");
+    return '<div class="form" aria-hidden="true"><div class="title"><span>Form <b>' + esc(d.title) + "</b> · " + esc(d.sub) + "</span><span>" + d.year + "</span></div>" + cells + '<div class="stamp">SAMPLE · NOT A REAL TAX DOCUMENT</div></div>';
+  }
+
+  function applyText() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var v = T[lang][el.getAttribute("data-t")];
+      if (typeof v === "string") el.innerHTML = v;
+    });
+    renderSteps(); renderDocs(); renderQueue();
+    if (current && step >= 2) { $(view === "desk" ? "d-readSub" : "c-status").textContent = t(view === "desk" ? "readDone" : "phRead"); }
+  }
+
+  function renderSteps() {
+    $("steps").innerHTML = ["s1", "s2", "s3"].map(function (k, i) {
+      var n = i + 1, cls = n === step ? "on" : n < step ? "done" : "";
+      return '<li class="' + cls + '"><span>' + (n < step ? "✓" : n) + "</span>" + esc(t(k)) + "</li>";
+    }).join("");
+  }
+
+  function docCard(key, label) {
+    var d = T[lang].docs[key];
+    return '<div class="doc-card"><div class="thumb">' + formHTML(key) + "</div><h3>" + esc(d[0]) + "</h3><p>" + esc(d[1]) + '</p><button class="btn" type="button" data-doc="' + key + '">' + esc(label) + "</button></div>";
+  }
+
+  function renderDocs() {
+    $("d-docs").innerHTML = Object.keys(DOCS).map(function (k) { return docCard(k, t("deskTake")); }).join("");
+    $("c-docs").innerHTML = Object.keys(DOCS).map(function (k) { return docCard(k, t("phTake")); }).join("");
+  }
+
+  function renderQueue() {
+    var items = sentFromPhone.length ? sentFromPhone : ["w2"];
+    $("queue").innerHTML = items.map(function (k) {
+      return '<div class="qi"><span class="tag">' + esc(DOCS[k].title) + '</span><div class="grow"><b>Jordan Rivera</b><small>' + esc(t("queueFrom")) + '</small></div><button class="btn secondary" type="button" data-open="' + k + '">' + esc(t("queueOpen")) + "</button></div>";
+    }).join("");
+  }
+
+  function show(ids, on) { ids.forEach(function (id) { $(id).classList.toggle("hidden", !on); }); }
+
+  function setStep(n) { step = n; renderSteps(); }
+
+  function startRead(key, where) {
+    current = key;
+    setStep(2);
+    var desk = where === "desk";
+    show(desk ? ["d-pick", "d-done"] : ["c-pick", "c-done"], false);
+    show([desk ? "d-read" : "c-read"], true);
+    var photo = $(desk ? "d-photo" : "c-photo");
+    photo.innerHTML = '<div class="scan"></div>' + formHTML(key);
+    photo.classList.add("scanning");
+    var rows = $(desk ? "d-rows" : "c-rows");
+    rows.innerHTML = "";
+    var send = $(desk ? "d-send" : "c-send");
+    send.disabled = true;
+    if (desk) { $("d-chk").classList.add("hidden"); $("d-review").checked = false; $("d-readSub").textContent = t("readingSub"); }
+    else $("c-status").textContent = t("phReading");
+    var fields = DOCS[key].fields, i = 0, delay = reduce ? 0 : 260;
+    (function next() {
+      if (i > 0) { var prev = photo.querySelector('[data-f="' + fields[i - 1][0] + '"]'); if (prev) { prev.classList.remove("hi"); prev.classList.add("got"); } }
+      if (i >= fields.length) {
+        photo.classList.remove("scanning");
+        if (desk) { $("d-readSub").textContent = t("readDone"); $("d-chk").classList.remove("hidden"); }
+        else { $("c-status").textContent = t("phRead"); send.disabled = false; }
+        return;
+      }
+      var f = fields[i];
+      var cell = photo.querySelector('[data-f="' + f[0] + '"]');
+      if (cell) cell.classList.add("hi");
+      var tr = document.createElement("tr");
+      tr.innerHTML = desk
+        ? "<td>" + esc(f[1]) + '</td><td class="box">' + esc(f[2] || "") + '</td><td><input type="text" aria-label="' + esc(f[1]) + '" data-k="' + f[0] + '" value="' + esc(f[3].replace(/\n/g, ", ")) + '"></td>'
+        : "<td>" + esc(f[1]) + '</td><td style="text-align:right;font-weight:600">' + esc(f[3].split("\n")[0]) + "</td>";
+      rows.appendChild(tr);
+      i++;
+      setTimeout(next, delay);
+    })();
+  }
+
+  function fillSoftware() {
+    setStep(3);
+    show(["d-read"], false); show(["d-done"], true);
+    var d = DOCS[current];
+    $("sw-title").textContent = "Tax software · " + d.sw + " · Jordan Rivera (2025)";
+    var vals = {};
+    document.querySelectorAll("#d-rows input").forEach(function (inp) { vals[inp.getAttribute("data-k")] = inp.value; });
+    $("sw-body").innerHTML = d.fields.map(function (f) {
+      var wide = f[4] === "s4" ? " wide" : "";
+      return '<label class="' + wide + '">' + (f[2] ? "Box " + esc(f[2]) + " · " : "") + esc(f[1]) + '<span class="inp" data-k="' + f[0] + '"></span></label>';
+    }).join("");
+    $("sw-toast").textContent = "";
+    var spans = Array.prototype.slice.call(document.querySelectorAll("#sw-body .inp")), i = 0;
+    (function next() {
+      if (i >= spans.length) { $("sw-toast").textContent = t("toast")(spans.length); return; }
+      var s = spans[i];
+      s.textContent = vals[s.getAttribute("data-k")] || "";
+      s.classList.add("fill");
+      i++;
+      setTimeout(next, reduce ? 0 : 120);
+    })();
+  }
+
+  function resetDesk() { current = null; setStep(1); show(["d-read", "d-done"], false); show(["d-pick"], true); renderQueue(); }
+  function resetClient() { current = null; setStep(1); show(["c-read", "c-done"], false); show(["c-pick"], true); }
+
+  function setView(v) {
+    view = v;
+    document.querySelectorAll("[data-view]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v)); });
+    show(["desk"], v === "desk"); show(["client"], v === "client");
+    if (v === "desk") resetDesk(); else resetClient();
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-view")) return setView(b.getAttribute("data-view"));
+    if (b.hasAttribute("data-lang")) {
+      lang = b.getAttribute("data-lang");
+      document.querySelectorAll("[data-lang]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      return applyText();
+    }
+    if (b.hasAttribute("data-doc")) return startRead(b.getAttribute("data-doc"), b.closest("#client") ? "client" : "desk");
+    if (b.hasAttribute("data-open")) return startRead(b.getAttribute("data-open"), "desk");
+    switch (b.id) {
+      case "d-send": return fillSoftware();
+      case "d-back": case "d-again": return resetDesk();
+      case "c-back": case "c-again": return resetClient();
+      case "c-send":
+        if (sentFromPhone.indexOf(current) < 0) sentFromPhone.unshift(current);
+        show(["c-read"], false); show(["c-done"], true); setStep(3); return;
+      case "c-see": return setView("desk");
+    }
+  });
+  $("d-review").addEventListener("change", function () { $("d-send").disabled = !this.checked; });
+
+  var params = new URLSearchParams(location.search);
+  if (params.get("lang") === "es") { lang = "es"; document.querySelectorAll("[data-lang]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-lang") === "es")); }); }
+  applyText();
+  if (params.get("view") === "client") setView("client");
+})();
+</script>
+</body>
+</html>

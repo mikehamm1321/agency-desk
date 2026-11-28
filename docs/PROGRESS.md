@@ -1,0 +1,41 @@
+# Progress
+
+Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
+
+## Now
+- **Wave 0 done (2026-11-28).** Wave 1 cards are written and ready: AD-010, AD-012, AD-013, AD-014 (`docs/tasks/`).
+  Not started: waiting for Michael's "go" on wave 1.
+- Working branch: `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in use. No real data anywhere.
+
+## Wave 0 (lead)
+| Card | Result |
+|---|---|
+| AD-001 Scaffold | pnpm workspace (`apps/web` Next.js 16.4.6 + React 19.3 + Tailwind 4; `packages/core`, `extract`, `crosslink`; `tools/formgen` deps for AD-012). Versions match citadel/profitplus. Lean `CLAUDE.md`, `docs/WORKER_BRIEF.md`, card template, GitHub Actions `check.yml` (push + nightly, no AI) |
+| AD-002 Legacy | `legacy/` holds the desk (from the Vercel deployment, sha256 610f86f5…), quote and tax demos (identical to the live sites), and the old Cloudflare worker's pages and API (transcribed reference). `scripts/split-desk.mjs` splits the desk into `shell`, `renewals`, `service`, `bills`; the parts rebuild the original byte for byte (checked by `scripts/check.mjs`) |
+| AD-003 Scripts | `check` (compact, `--full` under the lock), `verify`, `lock`, `review-pack` (refuses files outside a card's paths), `merge-card` (merge, full check, commit or abort), `new-card`, `pg-test`. Lock refusal tested; pg-test tested with a passing and a deliberately failing SQL test |
+| AD-004 Feasibility | See numbers below. No blockers |
+| AD-005 Contracts | `packages/core/src/contracts/`: common, quote (answers match the legacy calculator exactly), tax forms as data (14 forms, box lists from the IRS 2025 layouts; `readSchemaFor(type)` gives the reader's strict schema), tax views and upload, desk summary and records. `money.ts`: `parseMoneyToCents` refuses ambiguous text. 51 unit tests |
+
+## Feasibility numbers (AD-004, this container: 4 CPUs, 15 GB)
+| Step | Time |
+|---|---|
+| `pnpm install` (cold) | 8 s |
+| typecheck / lint / unit | 4 s / 3 s / 1 s |
+| `next build` | 4 to 5 s (placeholder app) |
+| Playwright smoke, desktop + phone, against `next start` | 3 s |
+| `scripts/check.mjs --full` total | 15 s |
+| Local PostgreSQL 16 start (no Docker; `/var/lib/postgresql/agency-desk-test`, port 54329) | 2 s |
+| IRS fillable PDFs (fw2, f1099*, f1098*, f1095a) | reachable from the container |
+Worktree builds not yet exercised (first worker card will).
+
+## Decisions waiting (Michael)
+- **Go for wave 1** (3 workers + 1 researcher). Recommended: yes; none of it needs keys or spends money.
+- Office questions Q1 to Q4 (`docs/PLAN.md`), most urgently CrossLink Desktop or Online.
+- K2/K4 spending approvals (Supabase Pro about $25/month; reader evaluation budget about $25) before wave 2.
+
+## Notes for the lead
+- Contracts note: tax form box lists follow the IRS 2025 forms; AD-021 must check them against the tax-year-2026 forms.
+- Structured outputs may not accept every Zod constraint (array `max`, regex); AD-021 validates the parsed result
+  with the same schema in code either way.
+- Commits are authored as Claude (`noreply@anthropic.com`). If Vercel later blocks deploys from unknown authors (it
+  does for ProfitPlus), set the author before the first deploy (K3).

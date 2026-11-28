@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// One build-and-test lock for this machine: whoever runs next build or Playwright takes it first.
+//   node scripts/lock.mjs take <owner> <card>   exit 1 if held by someone else and not stale
+//   node scripts/lock.mjs release
+//   node scripts/lock.mjs status
+//   node scripts/lock.mjs clear-stale           only clears a lock older than STALE_MIN; logs it
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ROOT } from "./lib/run.mjs";
+
+const DIR = join(ROOT, ".lock");
+const FILE = join(DIR, "build.json");
+const STALE_MIN = 20;
+
+export function status() {
+  if (!existsSync(FILE)) return { held: false };
+  const lock = JSON.parse(readFileSync(FILE, "utf8"));
+  const ageMin = (Date.now() - Date.parse(lock.since)) / 60000;
+  return { held: true, lock, ageMin, stale: ageMin > STALE_MIN };
+}
+
+export function take(owner, card) {
+  const s = status();
+  if (s.held && s.lock.pid !== process.pid) {
+    return { ok: false, message: `lock held by ${s.lock.owner} (${s.lock.card}) for ${s.ageMin.toFixed(0)} min${s.stale ? ", STALE: check nothing is running, then clear-stale" : ""}` };
+  }
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(FILE, JSON.stringify({ owner, card, since: new Date().toISOString(), pid: process.pid }));
+  return { ok: true, message: "lock taken" };
+}
+
+export function release() {
+  if (existsSync(FILE)) rmSync(FILE);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const [cmd, owner = "unknown", card = "-"] = process.argv.slice(2);
+  if (cmd === "take") {
+    const r = take(owner, card);
+    console.log(r.message);
+    process.exit(r.ok ? 0 : 1);
+  } else if (cmd === "release") {
+    release();
+    console.log("lock released");
+  } else if (cmd === "clear-stale") {
+    const s = status();
+    if (!s.held) console.log("no lock");
+    else if (!s.stale) { console.log(`lock is ${s.ageMin.toFixed(0)} min old, not stale; not cleared`); process.exit(1); }
+    else {
+      release();
+      mkdirSync(DIR, { recursive: true });
+      appendFileSync(join(DIR, "cleared.log"), `${new Date().toISOString()} cleared stale lock ${JSON.stringify(s.lock)}\n`);
+      console.log("stale lock cleared and logged in .lock/cleared.log");
+    }
+  } else {
+    const s = status();
+    console.log(s.held ? `held by ${s.lock.owner} (${s.lock.card}) for ${s.ageMin.toFixed(0)} min${s.stale ? ", STALE" : ""}` : "free");
+  }
+}

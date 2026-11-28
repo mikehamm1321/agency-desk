@@ -1,0 +1,25 @@
+{
+  "name": "agency-desk",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:full": "node scripts/check.mjs --full",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm -C apps/web exec tsc --noEmit",
+    "lint": "pnpm -C apps/web exec eslint . --max-warnings 0 && eslint --no-warn-ignored --no-error-on-unmatched-pattern --max-warnings 0 packages scripts tests tools",
+    "dev": "pnpm -C apps/web dev",
+    "build": "pnpm -C apps/web build",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.19.2",
+    "eslint": "^9",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5.0.4"
+  }
+}

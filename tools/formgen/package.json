@@ -1,0 +1,12 @@
+{
+  "name": "@agency/formgen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "gen": "node src/cli.ts" },
+  "dependencies": {
+    "@agency/core": "workspace:*",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.5"
+  }
+}
