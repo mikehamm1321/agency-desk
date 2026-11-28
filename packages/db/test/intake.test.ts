@@ -33,9 +33,14 @@ describe("refExternalId", () => {
     expect(looksLikeTaxId("123-45-6789")).toBe(true);
     expect(looksLikeTaxId("12-3456789")).toBe(true);
     expect(looksLikeTaxId("123456789")).toBe(true);
-    const shaped = "0b5f3c2a-4d1e-4f6a-8b12-3456789abcde";
+    // An exact UUID is never a tax ID (migration 0009), so it is stored as it is.
+    const uuid = "0b5f3c2a-4d1e-4f6a-8b12-3456789abcde";
+    expect(looksLikeTaxId(uuid)).toBe(false);
+    expect(refExternalId(uuid)).toBe(uuid);
+    // A provider id that is not a UUID and contains an SSN shape is still spelled with letters.
+    const shaped = "msg-123-45-6789@mail";
     expect(looksLikeTaxId(shaped)).toBe(true);
-    expect(refExternalId(shaped)).toBe("gblfjcia-kdhe-kfma-obhi-jklmnopabcde");
+    expect(refExternalId(shaped)).toBe("msg-hij-kl-mnop@mail");
     expect(looksLikeTaxId(refExternalId(shaped))).toBe(false);
   });
 });
@@ -126,7 +131,7 @@ describe.skipIf(!pgAvailable())("quote intake (local PostgreSQL)", () => {
   it("delivery records the message id and deletes the transit copy; a repeat then has nothing left to send", async () => {
     const q = intake();
     const r = await acceptQuoteRequest(A, q, ESTIMATES, { key: KEY });
-    const messageId = "4f8a1c2e-12ab-4cde-8f00-a123456789bc";
+    const messageId = "msg-123-45-6789@mail"; // not a UUID, shaped like an SSN: stored spelled with letters
     expect(looksLikeTaxId(messageId)).toBe(true);
     expect(await markDelivered(B, r.transitId!, messageId)).toBe(false);
     expect(t.psql(`select count(*) from public.transit_records where id = '${r.transitId}'`)).toBe("1");

@@ -23,6 +23,8 @@ export const NEXT_STEP_NOT_DELIVERED = "Not delivered, call back from the desk";
  * an EIN (9 digits on their own, 3-2-4 or 2-7 digit groups). Reference columns refuse such text.
  */
 export function looksLikeTaxId(text: string): boolean {
+  // Mirrors app.no_tax_id (migration 0009): a value that is exactly a UUID is never a tax ID.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)) return false;
   return /(^|[^0-9])[0-9]{3}[^0-9]?[0-9]{2}[^0-9]?[0-9]{4}([^0-9]|$)/.test(text)
     || /(^|[^0-9])[0-9]{2}[^0-9][0-9]{7}([^0-9]|$)/.test(text);
 }
