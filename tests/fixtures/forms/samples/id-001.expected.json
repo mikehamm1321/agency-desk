@@ -1,0 +1,47 @@
+{
+  "formType": "ID",
+  "taxYear": null,
+  "corrected": false,
+  "boxes": {
+    "fullName": "AMARA NAKASHIMA",
+    "address": "9740 CAMINO LUCERO CT\nSANTA CRUZ, CA 95060",
+    "state": "CA"
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "id-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "drawn",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "ID",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "id-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 6.84,
+        "perspective": 0.049,
+        "shadow": 0.3,
+        "blur": 0.78,
+        "quality": 66,
+        "width": 976,
+        "height": 514,
+        "filledBox": [
+          90,
+          13,
+          734,
+          414
+        ]
+      }
+    ]
+  }
+}

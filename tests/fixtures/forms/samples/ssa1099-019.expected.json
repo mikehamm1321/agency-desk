@@ -1,0 +1,57 @@
+{
+  "formType": "SSA-1099",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "recipientName": "IVY B NGUYEN",
+    "recipientTin": "911-36-4847",
+    "box3": "32,568.12",
+    "box4": "NONE",
+    "box5": "32,319.48",
+    "box6": "NONE",
+    "recipientAddress": "6537 HARTSELL RD\nKING CITY, CA 93930",
+    "claimNumber": "911-36-4847D",
+    "medicarePartB": null,
+    "medicarePartD": "989.88"
+  },
+  "groups": {},
+  "unreadable": [],
+  "trap": "ssa_box5_not_3_minus_4",
+  "meta": {
+    "id": "ssa1099-019",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "drawn",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "SSA-1099",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "ssa_none_text"
+    ],
+    "photos": [
+      {
+        "file": "ssa1099-019.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -1.26,
+        "perspective": 0.044,
+        "shadow": 0.18,
+        "blur": 0.7,
+        "quality": 68,
+        "width": 1780,
+        "height": 1023,
+        "filledBox": [
+          157,
+          18,
+          1666,
+          883
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "formType": "1099-DIV",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Mirasol Wealth Management Inc.\n5720 Vista Encantada Way Apt 37\nBoise, ID 83702",
+    "issuerTin": "07-1347975",
+    "recipientName": "Oksana T Whitcombe",
+    "recipientAddress": "271 Willowmere Rd\nBoise, ID 83702",
+    "recipientTin": "076-00-2680",
+    "accountNumber": null,
+    "box1a": "731.33",
+    "box1b": "614.32",
+    "box2a": null,
+    "box2b": null,
+    "box2c": null,
+    "box2d": null,
+    "box2e": null,
+    "box2f": null,
+    "box3": "179.20",
+    "box4": null,
+    "box5": "51.19",
+    "box6": null,
+    "box7": null,
+    "box8": null,
+    "box9": null,
+    "box10": null,
+    "box11": false,
+    "box12": null,
+    "box13": null
+  },
+  "groups": {
+    "states": [
+      {
+        "state": "ID",
+        "stateId": "ID0026529",
+        "box16": null
+      },
+      {
+        "state": "CA",
+        "stateId": "908-8783-6",
+        "box16": "21.95"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099div-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-DIV",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099div-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 2.11,
+        "perspective": 0.025,
+        "shadow": 0.14,
+        "blur": 0.52,
+        "quality": 77,
+        "width": 1671,
+        "height": 1148,
+        "filledBox": [
+          135,
+          118,
+          1363,
+          977
+        ]
+      }
+    ]
+  }
+}

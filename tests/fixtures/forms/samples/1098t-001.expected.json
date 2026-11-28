@@ -1,0 +1,60 @@
+{
+  "formType": "1098-T",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Bluefern Community College (SAMPLE)\n7617 Orvella Blvd\nSoledad, CA 93960\n(650) 555-0120",
+    "issuerTin": "09-6487110",
+    "recipientName": "Ronan Nakashima",
+    "recipientAddress": "9710 Larkmoor Ct Unit 287\nGreenfield, CA 93927",
+    "recipientTin": "952-40-9388",
+    "accountNumber": null,
+    "box1": "6,519",
+    "box4": null,
+    "box5": "5,932",
+    "box6": null,
+    "box7": false,
+    "box8": false,
+    "box9": false,
+    "box10": null
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098t-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098-T",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "whole_dollars"
+    ],
+    "photos": [
+      {
+        "file": "1098t-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -1.79,
+        "perspective": 0.017,
+        "shadow": 0.33,
+        "blur": 0.64,
+        "quality": 67,
+        "width": 1524,
+        "height": 790,
+        "filledBox": [
+          169,
+          104,
+          1428,
+          629
+        ]
+      }
+    ]
+  }
+}

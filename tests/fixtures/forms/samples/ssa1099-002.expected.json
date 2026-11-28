@@ -1,0 +1,56 @@
+{
+  "formType": "SSA-1099",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "recipientName": "LUCÍA NÚÑEZ AVENDAÑO",
+    "recipientTin": "911-15-9030",
+    "box3": "28,946.52",
+    "box4": "0.00",
+    "box5": "28,946.52",
+    "box6": "0.00",
+    "recipientAddress": "747 PASEO BRISA BLVD\nFRESNO, CA 93721",
+    "claimNumber": "911-15-9030A",
+    "medicarePartB": "2,434.80",
+    "medicarePartD": null
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "ssa1099-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "drawn",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "SSA-1099",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name"
+    ],
+    "photos": [
+      {
+        "file": "ssa1099-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -7.56,
+        "perspective": 0.016,
+        "shadow": 0.22,
+        "blur": 0.51,
+        "quality": 69,
+        "width": 1610,
+        "height": 1066,
+        "filledBox": [
+          40,
+          12,
+          1537,
+          992
+        ]
+      }
+    ]
+  }
+}

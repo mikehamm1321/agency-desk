@@ -1,0 +1,66 @@
+{
+  "formType": "1099-NEC",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Granite Arch Transport Co.\n7815 Vista Encantada Blvd\nSanta Cruz, CA 95060",
+    "issuerTin": "09-9159922",
+    "recipientName": "Raúl Ibáñez Rodríguez",
+    "recipientAddress": "3533 Paseo Brisa Rd\nSalinas, CA 93906",
+    "recipientTin": "999-47-1409",
+    "accountNumber": null,
+    "box1": "4,544.63",
+    "box2": false,
+    "box3": null,
+    "box4": null
+  },
+  "groups": {
+    "states": [
+      {
+        "box5": null,
+        "state": "CA",
+        "stateId": "997-5883-2",
+        "box7": "4,544.63"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099nec-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-NEC",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name",
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099nec-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -2.85,
+        "perspective": 0.011,
+        "shadow": 0.28,
+        "blur": 0.41,
+        "quality": 81,
+        "width": 1735,
+        "height": 1068,
+        "filledBox": [
+          184,
+          96,
+          1614,
+          977
+        ]
+      }
+    ]
+  }
+}

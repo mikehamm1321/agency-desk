@@ -1,0 +1,110 @@
+[
+  {
+    "form": "1098",
+    "file": "f1098",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1098.pdf",
+    "sha256": "304da9c0f67a46ff04ba831359185dc13dde335199cbf7c413dc879e5410dd87",
+    "bytes": 501143,
+    "revision": "Rev. April 2025",
+    "recipientCopyPage": 3
+  },
+  {
+    "form": "W-2",
+    "file": "fw2",
+    "url": "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
+    "sha256": "61eca7c81f16d3965819fe1f31be4fe68c1b2887a81f51172f1d2ed2b2b9f087",
+    "bytes": 2150352,
+    "revision": "2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-NEC",
+    "file": "f1099nec",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099nec.pdf",
+    "sha256": "68a8f00078be6dd6a4912cc4209df317b31840d5fe19560222d39df9f2f7ff49",
+    "bytes": 537467,
+    "revision": "Rev. December 2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-INT",
+    "file": "f1099int",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099int.pdf",
+    "sha256": "ee7697c9b29374596fd9645b157b7312d121ae3c2f76bebf68908c3fc2b739e6",
+    "bytes": 538774,
+    "revision": "Rev. January 2024",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-DIV",
+    "file": "f1099div",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099div.pdf",
+    "sha256": "4ea1de804ff1db921753bd6319beeccfe4647299e03d79816e04d852a9cd1435",
+    "bytes": 542425,
+    "revision": "Rev. January 2024",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-MISC",
+    "file": "f1099msc",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099msc.pdf",
+    "sha256": "38051fe1cdce8fac5183a7e7b182b1a0de590dcfec3e4f66a156eba3f98943fa",
+    "bytes": 561788,
+    "revision": "Rev. December 2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-R",
+    "file": "f1099r",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099r.pdf",
+    "sha256": "d3de9319bed344f02621f97760a50bd19093de22f7d1e3352bd8ff10f61a4c44",
+    "bytes": 621604,
+    "revision": "2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-G",
+    "file": "f1099g",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099g.pdf",
+    "sha256": "65a416c52508d8a3d77ee1734194767d1e1c8a607c778fd1914dd1a62da569a2",
+    "bytes": 542657,
+    "revision": "Rev. December 2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1099-K",
+    "file": "f1099k",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1099k.pdf",
+    "sha256": "fa3a2b659f7ee13d59ea6c66ad992a5ab55afa0060db275ad1ee122478189b89",
+    "bytes": 580107,
+    "revision": "Rev. December 2026",
+    "recipientCopyPage": 4
+  },
+  {
+    "form": "1098-T",
+    "file": "f1098t",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1098t.pdf",
+    "sha256": "f461d17ce14de4efb4d95936c8639434861dbf174da250ac777f50cd1883c692",
+    "bytes": 511215,
+    "revision": "2026",
+    "recipientCopyPage": 3
+  },
+  {
+    "form": "1098-E",
+    "file": "f1098e",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1098e.pdf",
+    "sha256": "bffb9b5ec4f06d47391a5fa7b773d1c4197c587428ace03a96914a9038389602",
+    "bytes": 495874,
+    "revision": "2026",
+    "recipientCopyPage": 3
+  },
+  {
+    "form": "1095-A",
+    "file": "f1095a",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1095a.pdf",
+    "sha256": "161686f5866e18c350c0b4397a72441b26091a2962bc4bab149433762c4efca1",
+    "bytes": 80877,
+    "revision": "2026",
+    "recipientCopyPage": 1
+  }
+]

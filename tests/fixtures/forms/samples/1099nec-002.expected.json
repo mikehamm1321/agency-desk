@@ -1,0 +1,72 @@
+{
+  "formType": "1099-NEC",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Tamsin Ridge Transport Co.\n2128 Ralston Glen Ave\nLos Angeles, CA 90012",
+    "issuerTin": "09-3085592",
+    "recipientName": "Tariq G Vandermeer",
+    "recipientAddress": "4848 Hartsell St Apt 19\nReno, NV 89501",
+    "recipientTin": "901-35-8066",
+    "accountNumber": "46129",
+    "box1": "13,294",
+    "box2": false,
+    "box3": null,
+    "box4": "3,191"
+  },
+  "groups": {
+    "states": [
+      {
+        "box5": null,
+        "state": "CA",
+        "stateId": "412-3579-4",
+        "box7": "5,451"
+      },
+      {
+        "box5": null,
+        "state": "OR",
+        "stateId": "4621180-8",
+        "box7": "7,843"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099nec-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-NEC",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines",
+      "whole_dollars"
+    ],
+    "photos": [
+      {
+        "file": "1099nec-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 7.36,
+        "perspective": 0.018,
+        "shadow": 0.37,
+        "blur": 0.72,
+        "quality": 79,
+        "width": 1639,
+        "height": 1218,
+        "filledBox": [
+          17,
+          113,
+          1558,
+          1137
+        ]
+      }
+    ]
+  }
+}

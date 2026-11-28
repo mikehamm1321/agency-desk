@@ -1,0 +1,80 @@
+{
+  "formType": "1099-INT",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Sundrift Credit Union\n2387 Camino Lucero Pl Suite 859\nPhoenix, AZ 85004\n(707) 555-0161",
+    "issuerTin": "09-2388939",
+    "recipientName": "Felix N Pemberton",
+    "recipientAddress": "1433 Thornapple Pl\nFreedom, CA 95019",
+    "recipientTin": "519-00-5665",
+    "accountNumber": "XXXX7542",
+    "box1": "1,613",
+    "box2": null,
+    "box3": null,
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": null,
+    "box8": null,
+    "box9": null,
+    "box10": null,
+    "box11": null,
+    "box12": null,
+    "box13": null,
+    "box14": null
+  },
+  "groups": {
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "815-5617-9",
+        "box17": "39"
+      },
+      {
+        "state": "OR",
+        "stateId": "3356750-3",
+        "box17": "21"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099int-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-INT",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines",
+      "whole_dollars"
+    ],
+    "photos": [
+      {
+        "file": "1099int-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -7.96,
+        "perspective": 0.026,
+        "shadow": 0.19,
+        "blur": 0.55,
+        "quality": 85,
+        "width": 1761,
+        "height": 1153,
+        "filledBox": [
+          44,
+          30,
+          1611,
+          1088
+        ]
+      }
+    ]
+  }
+}

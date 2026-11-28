@@ -1,0 +1,71 @@
+{
+  "formType": "1099-K",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Granite Arch Marketplace Inc.\n192 Ralston Glen Ln\nAlbuquerque, NM 87102\n(503) 555-0118",
+    "issuerTin": "07-8947153",
+    "recipientName": "Germán K Velázquez",
+    "recipientAddress": "9098 Kestrel Point Ave\nDenver, CO 80202",
+    "recipientTin": "995-47-4856",
+    "accountNumber": "ACCT-77381977",
+    "box1a": "35,096.69",
+    "box1b": "10,879.97",
+    "box2": "7230",
+    "box3": "535",
+    "box4": null,
+    "box5a": "1,653.77",
+    "box5b": "2,700.31",
+    "box5c": "345.10",
+    "box5d": "510.93",
+    "box5e": "10,321.38",
+    "box5f": "7,856.83",
+    "box5g": "691.52",
+    "box5h": "697.09",
+    "box5i": "512.45",
+    "box5j": null,
+    "box5k": "9,807.31",
+    "box5l": null
+  },
+  "groups": {
+    "states": []
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099k-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-K",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name"
+    ],
+    "photos": [
+      {
+        "file": "1099k-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 1.86,
+        "perspective": 0.035,
+        "shadow": 0.14,
+        "blur": 0.37,
+        "quality": 70,
+        "width": 1779,
+        "height": 1218,
+        "filledBox": [
+          130,
+          170,
+          1371,
+          1086
+        ]
+      }
+    ]
+  }
+}

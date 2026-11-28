@@ -1,0 +1,82 @@
+{
+  "formType": "1099-MISC",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Bluefern Design Studio\n9191 Camino Lucero St\nFreedom, CA 95019\n(503) 555-0195",
+    "issuerTin": "07-2035590",
+    "recipientName": "Oksana Lindqvist",
+    "recipientAddress": "6450 Tansley Ct\nDenver, CO 80202",
+    "recipientTin": "924-48-1504",
+    "accountNumber": "5793",
+    "box1": null,
+    "box2": null,
+    "box3": null,
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": false,
+    "box8": null,
+    "box9": "29,569.45",
+    "box10": null,
+    "box11": null,
+    "box12": null,
+    "box13": false,
+    "box14": null,
+    "box15": null
+  },
+  "groups": {
+    "states": [
+      {
+        "box16": null,
+        "state": "CO",
+        "stateId": "CO0159659",
+        "box18": "13,601.95"
+      },
+      {
+        "box16": "303.38",
+        "state": "AZ",
+        "stateId": "15043614",
+        "box18": "15,967.50"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099misc-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-MISC",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099misc-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 6.13,
+        "perspective": 0.013,
+        "shadow": 0.29,
+        "blur": 0.97,
+        "quality": 71,
+        "width": 1805,
+        "height": 1133,
+        "filledBox": [
+          180,
+          34,
+          1640,
+          1016
+        ]
+      }
+    ]
+  }
+}

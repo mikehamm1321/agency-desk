@@ -1,0 +1,52 @@
+{
+  "formType": "1098-E",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Ashgrove Education Finance Corp.\n4089 Avenida Solano Norte Ln\nSalinas, CA 93901",
+    "issuerTin": "09-0956288",
+    "recipientName": "Megan L Marchetti",
+    "recipientAddress": "4978 Brindlewood Rd Unit 259\nHollister, CA 95023",
+    "recipientTin": "939-29-3263",
+    "accountNumber": "XXXX8451035",
+    "box1": "59.09",
+    "box2": false
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098e-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098-E",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "1098e-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -7.24,
+        "perspective": 0.024,
+        "shadow": 0.33,
+        "blur": 0.36,
+        "quality": 71,
+        "width": 1805,
+        "height": 751,
+        "filledBox": [
+          148,
+          47,
+          1402,
+          745
+        ]
+      }
+    ]
+  }
+}

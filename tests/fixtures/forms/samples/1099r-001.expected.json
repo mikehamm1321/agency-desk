@@ -1,0 +1,98 @@
+{
+  "formType": "1099-R",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Harborlight IRA Custodial Services LLC\n938 Thornapple Dr\nSalinas, CA 93906",
+    "issuerTin": "00-9544064",
+    "recipientName": "Priya V Tran Jr.",
+    "recipientAddress": "61 Calle Verde Alta St Unit 413\nSalinas, CA 93906",
+    "recipientTin": "906-15-9063",
+    "accountNumber": "ACCT-291216",
+    "box1": "6,519.93",
+    "box2a": "0.00",
+    "box2bNotDetermined": false,
+    "box2bTotal": false,
+    "box3": null,
+    "box4": "1,303.99",
+    "box5": null,
+    "box6": null,
+    "box7": "B",
+    "box7Ira": false,
+    "box8": null,
+    "box9a": null,
+    "box9b": null,
+    "box10": null,
+    "box11": "2020",
+    "box12": false,
+    "box13": null
+  },
+  "groups": {
+    "states": [
+      {
+        "box14": "371.64",
+        "state": "CA",
+        "stateId": "760-8162-2",
+        "box16": "6,519.93",
+        "box17": null,
+        "locality": null,
+        "box19": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099r-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-R",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099r-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -5.18,
+        "perspective": 0.015,
+        "shadow": 0.12,
+        "blur": 0.42,
+        "quality": 60,
+        "width": 1746,
+        "height": 1213,
+        "filledBox": [
+          130,
+          65,
+          1718,
+          1113
+        ]
+      },
+      {
+        "file": "1099r-001.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": 1.81,
+        "perspective": 0.013,
+        "shadow": 0.2,
+        "blur": 0.86,
+        "quality": 77,
+        "width": 1799,
+        "height": 990,
+        "filledBox": [
+          165,
+          58,
+          1596,
+          942
+        ]
+      }
+    ]
+  }
+}

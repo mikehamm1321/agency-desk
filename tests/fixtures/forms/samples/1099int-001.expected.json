@@ -1,0 +1,80 @@
+{
+  "formType": "1099-INT",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Juniper Hollow Community Bank\n5391 Sundrift Pl\nSanta Cruz, CA 95060",
+    "issuerTin": "00-7854982",
+    "recipientName": "Noemí M Hernández Martínez",
+    "recipientAddress": "2481 Sundrift Rd\nLos Angeles, CA 90012",
+    "recipientTin": "903-28-9793",
+    "accountNumber": "XXXX771248561",
+    "box1": "175.49",
+    "box2": null,
+    "box3": null,
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": null,
+    "box8": null,
+    "box9": null,
+    "box10": "6.86",
+    "box11": null,
+    "box12": null,
+    "box13": null,
+    "box14": null
+  },
+  "groups": {
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "710-2188-4",
+        "box17": "3.53"
+      },
+      {
+        "state": "AZ",
+        "stateId": "74863832",
+        "box17": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099int-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-INT",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name",
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099int-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 5.46,
+        "perspective": 0.046,
+        "shadow": 0.33,
+        "blur": 0.8,
+        "quality": 85,
+        "width": 1765,
+        "height": 1207,
+        "filledBox": [
+          76,
+          138,
+          1537,
+          1094
+        ]
+      }
+    ]
+  }
+}

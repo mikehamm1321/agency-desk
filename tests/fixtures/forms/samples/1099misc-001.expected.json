@@ -1,0 +1,82 @@
+{
+  "formType": "1099-MISC",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Juniper Hollow Transport Co.\n2750 Corvallen St\nGilroy, CA 95020\n(707) 555-0126",
+    "issuerTin": "00-1369591",
+    "recipientName": "Felix K Fairbanks",
+    "recipientAddress": "4779 Larkmoor Pl\nAptos, CA 95003",
+    "recipientTin": "972-41-2522",
+    "accountNumber": null,
+    "box1": null,
+    "box2": null,
+    "box3": null,
+    "box4": "2,580.00",
+    "box5": null,
+    "box6": "10,749.98",
+    "box7": false,
+    "box8": null,
+    "box9": null,
+    "box10": null,
+    "box11": null,
+    "box12": null,
+    "box13": false,
+    "box14": null,
+    "box15": null
+  },
+  "groups": {
+    "states": [
+      {
+        "box16": null,
+        "state": "CA",
+        "stateId": "480-1779-5",
+        "box18": "7,739.99"
+      },
+      {
+        "box16": null,
+        "state": "OR",
+        "stateId": "3864893-1",
+        "box18": "3,009.99"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099misc-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-MISC",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099misc-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -3.15,
+        "perspective": 0.032,
+        "shadow": 0.2,
+        "blur": 0.85,
+        "quality": 76,
+        "width": 1802,
+        "height": 1092,
+        "filledBox": [
+          160,
+          22,
+          1698,
+          1010
+        ]
+      }
+    ]
+  }
+}

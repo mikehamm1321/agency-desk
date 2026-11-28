@@ -1,0 +1,109 @@
+{
+  "formType": "1099-R",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Juniper Hollow IRA Custodial Services LLC\n997 Pellham Crest Way\nPortland, OR 97205\n(408) 555-0158",
+    "issuerTin": "09-6590578",
+    "recipientName": "María K Ramírez",
+    "recipientAddress": "9458 Paseo Brisa St Apt 36\nSalinas, CA 93906",
+    "recipientTin": "905-30-2364",
+    "accountNumber": null,
+    "box1": "11,708",
+    "box2a": "11,708",
+    "box2bNotDetermined": false,
+    "box2bTotal": false,
+    "box3": null,
+    "box4": "1,405",
+    "box5": null,
+    "box6": null,
+    "box7": "1",
+    "box7Ira": true,
+    "box8": null,
+    "box9a": null,
+    "box9b": null,
+    "box10": null,
+    "box11": null,
+    "box12": false,
+    "box13": null
+  },
+  "groups": {
+    "states": [
+      {
+        "box14": "667",
+        "state": "CA",
+        "stateId": "870-3056-3",
+        "box16": "8,781",
+        "box17": null,
+        "locality": null,
+        "box19": null
+      },
+      {
+        "box14": "141",
+        "state": "ID",
+        "stateId": "ID9240012",
+        "box16": "2,927",
+        "box17": null,
+        "locality": null,
+        "box19": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099r-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-R",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name",
+      "state_lines",
+      "whole_dollars"
+    ],
+    "photos": [
+      {
+        "file": "1099r-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 5.28,
+        "perspective": 0.044,
+        "shadow": 0.3,
+        "blur": 0.93,
+        "quality": 81,
+        "width": 1724,
+        "height": 1218,
+        "filledBox": [
+          123,
+          71,
+          1672,
+          998
+        ]
+      },
+      {
+        "file": "1099r-002.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": -6.3,
+        "perspective": 0.021,
+        "shadow": 0.28,
+        "blur": 0.99,
+        "quality": 82,
+        "width": 1751,
+        "height": 1218,
+        "filledBox": [
+          97,
+          66,
+          1683,
+          1038
+        ]
+      }
+    ]
+  }
+}

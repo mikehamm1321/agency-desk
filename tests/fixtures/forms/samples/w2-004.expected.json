@@ -1,0 +1,95 @@
+{
+  "formType": "W-2",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "employeeTin": "986-19-1904",
+    "employerEin": "07-4665634",
+    "employerName": "Ashgrove Home Health Services Inc.\n4471 Quenby St\nFresno, CA 93721",
+    "controlNumber": "C622201",
+    "employeeName": "Germán Martínez",
+    "employeeAddress": "2620 Pellham Crest Ave\nMarina, CA 93933",
+    "box1": "92,168.29",
+    "box2": "2,765.05",
+    "box3": "92,168.29",
+    "box4": "5,714.43",
+    "box5": "92,168.29",
+    "box6": "1,336.44",
+    "box7": null,
+    "box8": null,
+    "box10": null,
+    "box11": null,
+    "box13Statutory": false,
+    "box13Retirement": false,
+    "box13SickPay": false
+  },
+  "groups": {
+    "box12": [],
+    "box14": [
+      {
+        "label": "CASDI",
+        "amount": "1,198.19"
+      }
+    ],
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "092-7749-9",
+        "box16": "72,812.95",
+        "box17": "1,747.51",
+        "box18": null,
+        "box19": null,
+        "locality": null
+      },
+      {
+        "state": "ID",
+        "stateId": "ID3363191",
+        "box16": "19,355.34",
+        "box17": "1,354.87",
+        "box18": null,
+        "box19": null,
+        "locality": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "w2-004",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "W-2",
+          "copies": 2
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name",
+      "two_state_lines",
+      "two_up"
+    ],
+    "photos": [
+      {
+        "file": "w2-004.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 7.53,
+        "perspective": 0.034,
+        "shadow": 0.15,
+        "blur": 0.86,
+        "quality": 73,
+        "width": 1827,
+        "height": 2487,
+        "filledBox": [
+          10,
+          142,
+          1735,
+          2299
+        ]
+      }
+    ]
+  }
+}

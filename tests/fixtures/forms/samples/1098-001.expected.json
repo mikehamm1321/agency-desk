@@ -1,0 +1,80 @@
+{
+  "formType": "1098",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Orvella Home Lending Inc.\n4681 Pellham Crest Ln\nCastroville, CA 95012\n(707) 555-0188",
+    "issuerTin": "09-1197370",
+    "recipientName": "Lucía K Jiménez Galván Jr.",
+    "recipientAddress": "3003 Calle Verde Alta St\nDenver, CO 80202",
+    "recipientTin": "983-28-5941",
+    "accountNumber": null,
+    "box1": "7678.26",
+    "box2": "219378.88",
+    "box3": "12/19/2026",
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": true,
+    "box8": null,
+    "box9": null,
+    "box10": "PROPERTY TAX 7235.60",
+    "box11": null
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name"
+    ],
+    "photos": [
+      {
+        "file": "1098-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 3.84,
+        "perspective": 0.015,
+        "shadow": 0.36,
+        "blur": 0.89,
+        "quality": 63,
+        "width": 1805,
+        "height": 1053,
+        "filledBox": [
+          124,
+          193,
+          1378,
+          998
+        ]
+      },
+      {
+        "file": "1098-001.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": 3.47,
+        "perspective": 0.049,
+        "shadow": 0.37,
+        "blur": 0.69,
+        "quality": 74,
+        "width": 1805,
+        "height": 991,
+        "filledBox": [
+          75,
+          122,
+          1381,
+          969
+        ]
+      }
+    ]
+  }
+}

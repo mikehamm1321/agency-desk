@@ -1,0 +1,78 @@
+{
+  "formType": "1099-G",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Sierra State Department of Revenue (SAMPLE)\n6758 Sundrift Rd\nPhoenix, AZ 85004\n(408) 555-0117",
+    "issuerTin": "00-9176014",
+    "recipientName": "Avery P Kowalczyk",
+    "recipientAddress": "7186 Orvella Ct\nMorgan Hill, CA 95037",
+    "recipientTin": "920-10-6404",
+    "accountNumber": "XXXX91259",
+    "box1": "944.56",
+    "box2": null,
+    "box3": null,
+    "box4": "94.46",
+    "box5": null,
+    "box6": null,
+    "box7": null,
+    "box8": false,
+    "box9": null
+  },
+  "groups": {
+    "states": []
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099g-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-G",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "1099g-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 7.52,
+        "perspective": 0.05,
+        "shadow": 0.35,
+        "blur": 0.87,
+        "quality": 82,
+        "width": 1762,
+        "height": 799,
+        "filledBox": [
+          35,
+          52,
+          1353,
+          763
+        ]
+      },
+      {
+        "file": "1099g-001.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": -3,
+        "perspective": 0.015,
+        "shadow": 0.34,
+        "blur": 0.71,
+        "quality": 73,
+        "width": 1805,
+        "height": 770,
+        "filledBox": [
+          151,
+          99,
+          1433,
+          744
+        ]
+      }
+    ]
+  }
+}

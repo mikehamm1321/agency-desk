@@ -1,0 +1,64 @@
+{
+  "formType": "ID",
+  "taxYear": null,
+  "corrected": false,
+  "boxes": {
+    "fullName": "HANNAH PEMBERTON",
+    "address": "3793 THORNAPPLE CT\nHOLLISTER, CA 95023",
+    "state": "CA"
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "id-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "drawn",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "ID",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "id-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -5.47,
+        "perspective": 0.018,
+        "shadow": 0.15,
+        "blur": 0.6,
+        "quality": 70,
+        "width": 1195,
+        "height": 805,
+        "filledBox": [
+          75,
+          60,
+          745,
+          480
+        ]
+      },
+      {
+        "file": "id-002.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": 3.18,
+        "perspective": 0.05,
+        "shadow": 0.16,
+        "blur": 0.72,
+        "quality": 63,
+        "width": 772,
+        "height": 484,
+        "filledBox": [
+          127,
+          52,
+          762,
+          431
+        ]
+      }
+    ]
+  }
+}
