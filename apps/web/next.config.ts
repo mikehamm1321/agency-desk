@@ -12,7 +12,7 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Workspace packages ship TypeScript source.
-  transpilePackages: ["@agency/core", "@agency/extract", "@agency/crosslink"],
+  transpilePackages: ["@agency/core", "@agency/extract", "@agency/crosslink", "@agency/db"],
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

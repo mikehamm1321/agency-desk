@@ -1,0 +1,13 @@
+{
+  "name": "@agency/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@agency/core": "workspace:*",
+    "jose": "^6.2.18",
+    "postgres": "^4.1.1",
+    "zod": "^4.6.7"
+  }
+}

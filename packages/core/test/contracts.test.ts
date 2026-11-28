@@ -185,3 +185,19 @@ describe("connections and activity enums", async () => {
     expect(UPLOAD_LINK_MAX_DAYS).toBeLessThanOrEqual(120);
   });
 });
+
+describe("work patch and create", async () => {
+  const { WorkPatch, WorkCreate } = await import("../src/index.ts");
+  it("allows only work-list fields", () => {
+    expect(WorkPatch.safeParse({ status: "done" }).success).toBe(true);
+    expect(WorkPatch.safeParse({ addRefs: [{ system: "email", kind: "payment_confirmation", externalId: "CONF-123" }] }).success).toBe(true);
+    expect(WorkPatch.safeParse({}).success).toBe(false);
+    expect(WorkPatch.safeParse({ label: "x" }).success).toBe(false);
+    expect(WorkPatch.safeParse({ details: { premium: 1 } }).success).toBe(false);
+  });
+  it("creates without ids or copied details", () => {
+    const ok = { type: "renewal", label: "Sample Co", language: "en", dueOn: "2027-02-01", nextStep: null, refs: [], checklist: [] };
+    expect(WorkCreate.safeParse(ok).success).toBe(true);
+    expect(WorkCreate.safeParse({ ...ok, id: "x" }).success).toBe(false);
+  });
+});

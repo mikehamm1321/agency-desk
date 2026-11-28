@@ -77,3 +77,32 @@ export const ActorKind = z.enum(["staff", "system", "client"]);
 
 /** A client's personal upload link lives at most one tax season. Offices may set it shorter, never longer. */
 export const UPLOAD_LINK_MAX_DAYS = 120;
+
+/** What the desk may change on a work item (AD-022, AD-024). Nothing else is patchable. */
+export const WorkPatch = z.object({
+  status: WorkStatus.optional(),
+  dueOn: z.iso.date().nullable().optional(),
+  assignee: z.string().nullable().optional(),
+  nextStep: z.string().max(200).nullable().optional(),
+  /** Agency bills only (the server refuses it on other types): the agency's own money due. */
+  amountDueCents: z.number().int().safe().nonnegative().nullable().optional(),
+  checklist: z.array(ChecklistItem.pick({ id: true, status: true }).strict()).min(1).optional(),
+  /** New references, for example a payment confirmation number. References are never edited, only added. */
+  addRefs: z.array(WorkRef).min(1).max(5).optional(),
+}).strict().refine((p) => Object.keys(p).length > 0, "empty patch");
+export type WorkPatch = z.infer<typeof WorkPatch>;
+
+/** Creating a work item from the desk (a renewal, a service item). Ids and timestamps come from the server. */
+export const WorkCreate = z.object({
+  type: WorkType,
+  label: z.string().min(1).max(120),
+  language: Language,
+  dueOn: z.iso.date().nullable(),
+  nextStep: z.string().max(200).nullable(),
+  refs: z.array(WorkRef).max(20),
+  checklist: z.array(ChecklistItem.pick({ expected: true, from: true, status: true }).strict()).max(60),
+}).strict();
+export type WorkCreate = z.infer<typeof WorkCreate>;
+
+/** Adding one checklist item to an existing work item. */
+export const ChecklistAdd = ChecklistItem.pick({ expected: true, from: true, status: true }).strict();
