@@ -1,0 +1,56 @@
+{
+  "formType": "SSA-1099",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "recipientName": "CALEB OYELARAN",
+    "recipientTin": "966-27-1287",
+    "box3": "40,708.32",
+    "box4": "NONE",
+    "box5": "40,708.32",
+    "box6": "NONE",
+    "recipientAddress": "2488 QUENBY PL\nFRESNO, CA 93721",
+    "claimNumber": "966-27-1287A",
+    "medicarePartB": "2,434.80",
+    "medicarePartD": "727.44"
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "ssa1099-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "drawn",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "SSA-1099",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "ssa_none_text"
+    ],
+    "photos": [
+      {
+        "file": "ssa1099-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -6.56,
+        "perspective": 0.013,
+        "shadow": 0.21,
+        "blur": 0.49,
+        "quality": 85,
+        "width": 1672,
+        "height": 1067,
+        "filledBox": [
+          87,
+          27,
+          1582,
+          971
+        ]
+      }
+    ]
+  }
+}

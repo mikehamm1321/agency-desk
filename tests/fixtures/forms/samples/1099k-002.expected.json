@@ -1,0 +1,82 @@
+{
+  "formType": "1099-K",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Tamsin Ridge Payments Inc.\n532 Corvallen Way\nSanta Cruz, CA 95060\n(559) 555-0137",
+    "issuerTin": "09-0141527",
+    "recipientName": "Wyatt Ashdown",
+    "recipientAddress": "5628 Vista Encantada Way\nSanta Cruz, CA 95060",
+    "recipientTin": "970-29-8316",
+    "accountNumber": null,
+    "box1a": "31,592.20",
+    "box1b": "22,114.54",
+    "box2": "4121",
+    "box3": "4,208",
+    "box4": null,
+    "box5a": "12,460.45",
+    "box5b": "181.24",
+    "box5c": "2,386.61",
+    "box5d": "2,733.41",
+    "box5e": "248.10",
+    "box5f": "100.54",
+    "box5g": "427.51",
+    "box5h": "10,472.80",
+    "box5i": "310.80",
+    "box5j": "735.16",
+    "box5k": "93.66",
+    "box5l": "1,441.92"
+  },
+  "groups": {
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "163-0919-8",
+        "box8": null
+      },
+      {
+        "state": "CO",
+        "stateId": "CO1763586",
+        "box8": "1,195.45"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099k-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-K",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "state_lines"
+    ],
+    "photos": [
+      {
+        "file": "1099k-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -2.76,
+        "perspective": 0.016,
+        "shadow": 0.28,
+        "blur": 0.49,
+        "quality": 65,
+        "width": 1735,
+        "height": 1022,
+        "filledBox": [
+          189,
+          79,
+          1640,
+          994
+        ]
+      }
+    ]
+  }
+}

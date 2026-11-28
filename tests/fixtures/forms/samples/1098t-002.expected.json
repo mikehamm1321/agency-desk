@@ -1,0 +1,60 @@
+{
+  "formType": "1098-T",
+  "taxYear": "2026",
+  "corrected": true,
+  "boxes": {
+    "issuerName": "Brindlewood College (SAMPLE)\n2528 Paseo Brisa Ct\nYuma, AZ 85364\n(775) 555-0151",
+    "issuerTin": "07-7851424",
+    "recipientName": "Tessa Nguyen",
+    "recipientAddress": "2918 Juniper Hollow Blvd Apt 9\nAlbuquerque, NM 87102",
+    "recipientTin": "008-00-0585",
+    "accountNumber": "XXXX24900",
+    "box1": "2,661.31",
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": false,
+    "box8": true,
+    "box9": false,
+    "box10": null
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098t-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098-T",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "corrected"
+    ],
+    "photos": [
+      {
+        "file": "1098t-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 6.55,
+        "perspective": 0.031,
+        "shadow": 0.32,
+        "blur": 0.84,
+        "quality": 60,
+        "width": 1477,
+        "height": 779,
+        "filledBox": [
+          153,
+          10,
+          1280,
+          705
+        ]
+      }
+    ]
+  }
+}

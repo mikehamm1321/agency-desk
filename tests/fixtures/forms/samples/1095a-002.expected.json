@@ -1,0 +1,135 @@
+{
+  "formType": "1095-A",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "marketplaceId": "CA-75*-70501",
+    "policyNumber": "99783992",
+    "issuerName": "Granite Arch Care Plan Inc.",
+    "recipientName": "Itzel Pérez Márquez",
+    "recipientTin": "918-46-3755",
+    "recipientAddress": "4931 Camino Lucero Ln\nGilroy, CA 95020",
+    "policyStart": "01/01/2026",
+    "policyEnd": "12/31/2026"
+  },
+  "groups": {
+    "months": [
+      {
+        "month": "1",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "2",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "3",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "4",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "5",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "6",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "7",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "8",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "9",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "10",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "11",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "12",
+        "premium": "648.78",
+        "slcsp": "756.56",
+        "advancePtc": "498.03"
+      },
+      {
+        "month": "13",
+        "premium": "7,785.36",
+        "slcsp": "9,078.72",
+        "advancePtc": "5,976.36"
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1095a-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1095-A",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name"
+    ],
+    "photos": [
+      {
+        "file": "1095a-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 6.53,
+        "perspective": 0.045,
+        "shadow": 0.34,
+        "blur": 0.57,
+        "quality": 83,
+        "width": 1853,
+        "height": 2399,
+        "filledBox": [
+          9,
+          153,
+          1698,
+          2242
+        ]
+      }
+    ]
+  }
+}

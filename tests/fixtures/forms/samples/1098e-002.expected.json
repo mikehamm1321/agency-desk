@@ -1,0 +1,52 @@
+{
+  "formType": "1098-E",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Granite Arch Loan Servicing Inc.\n3392 Ashgrove Bend Ln Suite 804\nLos Angeles, CA 90012\n(408) 555-0175",
+    "issuerTin": "09-1390383",
+    "recipientName": "Avery Vandermeer",
+    "recipientAddress": "3943 Avenida Solano Norte St\nSalinas, CA 93906",
+    "recipientTin": "949-20-7332",
+    "accountNumber": "4988391",
+    "box1": "63.70",
+    "box2": false
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098e-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098-E",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "1098e-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 3.09,
+        "perspective": 0.039,
+        "shadow": 0.12,
+        "blur": 0.9,
+        "quality": 82,
+        "width": 1719,
+        "height": 700,
+        "filledBox": [
+          25,
+          16,
+          1304,
+          627
+        ]
+      }
+    ]
+  }
+}

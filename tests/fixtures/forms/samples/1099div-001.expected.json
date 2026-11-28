@@ -1,0 +1,71 @@
+{
+  "formType": "1099-DIV",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Larkmoor Wealth Management Inc.\n6750 Camino Lucero Blvd\nGreenfield, CA 93927",
+    "issuerTin": "07-9411023",
+    "recipientName": "Wyatt R Haddad",
+    "recipientAddress": "9064 Sundrift Ct\nSalt Lake City, UT 84111",
+    "recipientTin": "914-34-6648",
+    "accountNumber": "XXXX7922850",
+    "box1a": "26.24",
+    "box1b": "18.89",
+    "box2a": null,
+    "box2b": null,
+    "box2c": null,
+    "box2d": null,
+    "box2e": null,
+    "box2f": null,
+    "box3": null,
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": null,
+    "box8": null,
+    "box9": null,
+    "box10": null,
+    "box11": false,
+    "box12": "90.69",
+    "box13": null
+  },
+  "groups": {
+    "states": []
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "1099div-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1099-DIV",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "1099div-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -3.61,
+        "perspective": 0.035,
+        "shadow": 0.32,
+        "blur": 0.67,
+        "quality": 60,
+        "width": 1805,
+        "height": 1156,
+        "filledBox": [
+          151,
+          124,
+          1283,
+          1046
+        ]
+      }
+    ]
+  }
+}

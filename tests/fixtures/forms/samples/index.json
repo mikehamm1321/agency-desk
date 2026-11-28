@@ -1,0 +1,494 @@
+{
+  "generator": "formgen/1",
+  "seed": 1,
+  "count": 30,
+  "documents": [
+    {
+      "id": "1098-001",
+      "files": [
+        "1098-001.pdf",
+        "1098-001.photo-1.jpg",
+        "1098-001.photo-2.jpg",
+        "1098-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name"
+      ]
+    },
+    {
+      "id": "1098-002",
+      "files": [
+        "1098-002.pdf",
+        "1098-002.photo-1.jpg",
+        "1098-002.photo-2.jpg",
+        "1098-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "w2-001",
+      "files": [
+        "w2-001.pdf",
+        "w2-001.photo-1.jpg",
+        "w2-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "W-2"
+      ],
+      "trap": null,
+      "tags": [
+        "additional_medicare",
+        "box12_four_codes",
+        "spanish_name",
+        "two_state_lines"
+      ]
+    },
+    {
+      "id": "w2-004",
+      "files": [
+        "w2-004.pdf",
+        "w2-004.photo-1.jpg",
+        "w2-004.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "W-2"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name",
+        "two_state_lines",
+        "two_up"
+      ]
+    },
+    {
+      "id": "w2-050",
+      "files": [
+        "w2-050.pdf",
+        "w2-050.photo-1.jpg",
+        "w2-050.photo-2.jpg",
+        "w2-050.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "W-2"
+      ],
+      "trap": "box4_not_6_2_percent",
+      "tags": [
+        "spanish_name",
+        "truncated_tin"
+      ]
+    },
+    {
+      "id": "1099nec-001",
+      "files": [
+        "1099nec-001.pdf",
+        "1099nec-001.photo-1.jpg",
+        "1099nec-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-NEC"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name",
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099nec-002",
+      "files": [
+        "1099nec-002.pdf",
+        "1099nec-002.photo-1.jpg",
+        "1099nec-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-NEC"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines",
+        "whole_dollars"
+      ]
+    },
+    {
+      "id": "1099int-001",
+      "files": [
+        "1099int-001.pdf",
+        "1099int-001.photo-1.jpg",
+        "1099int-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-INT"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name",
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099int-002",
+      "files": [
+        "1099int-002.pdf",
+        "1099int-002.photo-1.jpg",
+        "1099int-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-INT"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines",
+        "whole_dollars"
+      ]
+    },
+    {
+      "id": "1099r-001",
+      "files": [
+        "1099r-001.pdf",
+        "1099r-001.photo-1.jpg",
+        "1099r-001.photo-2.jpg",
+        "1099r-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-R"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099r-002",
+      "files": [
+        "1099r-002.pdf",
+        "1099r-002.photo-1.jpg",
+        "1099r-002.photo-2.jpg",
+        "1099r-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-R"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name",
+        "state_lines",
+        "whole_dollars"
+      ]
+    },
+    {
+      "id": "ssa1099-001",
+      "files": [
+        "ssa1099-001.pdf",
+        "ssa1099-001.photo-1.jpg",
+        "ssa1099-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "SSA-1099"
+      ],
+      "trap": null,
+      "tags": [
+        "ssa_none_text"
+      ]
+    },
+    {
+      "id": "ssa1099-002",
+      "files": [
+        "ssa1099-002.pdf",
+        "ssa1099-002.photo-1.jpg",
+        "ssa1099-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "SSA-1099"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name"
+      ]
+    },
+    {
+      "id": "ssa1099-019",
+      "files": [
+        "ssa1099-019.pdf",
+        "ssa1099-019.photo-1.jpg",
+        "ssa1099-019.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "SSA-1099"
+      ],
+      "trap": "ssa_box5_not_3_minus_4",
+      "tags": [
+        "ssa_none_text"
+      ]
+    },
+    {
+      "id": "1099div-001",
+      "files": [
+        "1099div-001.pdf",
+        "1099div-001.photo-1.jpg",
+        "1099div-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-DIV"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "1099div-002",
+      "files": [
+        "1099div-002.pdf",
+        "1099div-002.photo-1.jpg",
+        "1099div-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-DIV"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099g-001",
+      "files": [
+        "1099g-001.pdf",
+        "1099g-001.photo-1.jpg",
+        "1099g-001.photo-2.jpg",
+        "1099g-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-G"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "1099g-002",
+      "files": [
+        "1099g-002.pdf",
+        "1099g-002.photo-1.jpg",
+        "1099g-002.photo-2.jpg",
+        "1099g-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-G"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines",
+        "truncated_tin"
+      ]
+    },
+    {
+      "id": "1099misc-001",
+      "files": [
+        "1099misc-001.pdf",
+        "1099misc-001.photo-1.jpg",
+        "1099misc-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-MISC"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099misc-002",
+      "files": [
+        "1099misc-002.pdf",
+        "1099misc-002.photo-1.jpg",
+        "1099misc-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-MISC"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1099k-001",
+      "files": [
+        "1099k-001.pdf",
+        "1099k-001.photo-1.jpg",
+        "1099k-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-K"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name"
+      ]
+    },
+    {
+      "id": "1099k-002",
+      "files": [
+        "1099k-002.pdf",
+        "1099k-002.photo-1.jpg",
+        "1099k-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1099-K"
+      ],
+      "trap": null,
+      "tags": [
+        "state_lines"
+      ]
+    },
+    {
+      "id": "1098t-001",
+      "files": [
+        "1098t-001.pdf",
+        "1098t-001.photo-1.jpg",
+        "1098t-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098-T"
+      ],
+      "trap": null,
+      "tags": [
+        "whole_dollars"
+      ]
+    },
+    {
+      "id": "1098t-002",
+      "files": [
+        "1098t-002.pdf",
+        "1098t-002.photo-1.jpg",
+        "1098t-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098-T"
+      ],
+      "trap": null,
+      "tags": [
+        "corrected"
+      ]
+    },
+    {
+      "id": "1098e-001",
+      "files": [
+        "1098e-001.pdf",
+        "1098e-001.photo-1.jpg",
+        "1098e-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098-E"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "1098e-002",
+      "files": [
+        "1098e-002.pdf",
+        "1098e-002.photo-1.jpg",
+        "1098e-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1098-E"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "1095a-001",
+      "files": [
+        "1095a-001.pdf",
+        "1095a-001.photo-1.jpg",
+        "1095a-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1095-A"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name"
+      ]
+    },
+    {
+      "id": "1095a-002",
+      "files": [
+        "1095a-002.pdf",
+        "1095a-002.photo-1.jpg",
+        "1095a-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "1095-A"
+      ],
+      "trap": null,
+      "tags": [
+        "spanish_name"
+      ]
+    },
+    {
+      "id": "id-001",
+      "files": [
+        "id-001.pdf",
+        "id-001.photo-1.jpg",
+        "id-001.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "ID"
+      ],
+      "trap": null,
+      "tags": []
+    },
+    {
+      "id": "id-002",
+      "files": [
+        "id-002.pdf",
+        "id-002.photo-1.jpg",
+        "id-002.photo-2.jpg",
+        "id-002.expected.json"
+      ],
+      "sample": true,
+      "forms": [
+        "ID"
+      ],
+      "trap": null,
+      "tags": []
+    }
+  ]
+}

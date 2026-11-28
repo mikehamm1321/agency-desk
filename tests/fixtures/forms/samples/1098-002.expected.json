@@ -1,0 +1,78 @@
+{
+  "formType": "1098",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "issuerName": "Quillon Home Loans LLC\n8177 Ralston Glen Pl Apt 4B\nSalinas, CA 93906",
+    "issuerTin": "07-4201806",
+    "recipientName": "Grace V Blackwood",
+    "recipientAddress": "8979 Pellham Crest Way\nMarina, CA 93933",
+    "recipientTin": "990-31-0729",
+    "accountNumber": "245709624",
+    "box1": "3,010.36",
+    "box2": "111,494.68",
+    "box3": "10/05/2012",
+    "box4": null,
+    "box5": null,
+    "box6": null,
+    "box7": true,
+    "box8": null,
+    "box9": null,
+    "box10": null,
+    "box11": null
+  },
+  "groups": {},
+  "unreadable": [],
+  "meta": {
+    "id": "1098-002",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "1098",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [],
+    "photos": [
+      {
+        "file": "1098-002.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": 3.46,
+        "perspective": 0.013,
+        "shadow": 0.23,
+        "blur": 0.94,
+        "quality": 61,
+        "width": 1613,
+        "height": 1164,
+        "filledBox": [
+          61,
+          127,
+          1392,
+          1085
+        ]
+      },
+      {
+        "file": "1098-002.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": -4.43,
+        "perspective": 0.018,
+        "shadow": 0.15,
+        "blur": 0.62,
+        "quality": 79,
+        "width": 1645,
+        "height": 1176,
+        "filledBox": [
+          134,
+          207,
+          1392,
+          1109
+        ]
+      }
+    ]
+  }
+}

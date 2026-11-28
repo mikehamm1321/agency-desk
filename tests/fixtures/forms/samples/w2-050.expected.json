@@ -1,0 +1,112 @@
+{
+  "formType": "W-2",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "employeeTin": "***-**-6648",
+    "employerEin": "07-3803796",
+    "employerName": "Brindlewood Bakery & Café\n5656 Quenby Blvd\nReno, NV 89501",
+    "controlNumber": null,
+    "employeeName": "Begoña P Pérez Ramírez",
+    "employeeAddress": "2927 Ralston Glen Way\nWatsonville, CA 95076",
+    "box1": "16,373.27",
+    "box2": "1,473.59",
+    "box3": "17,788.24",
+    "box4": "847.17",
+    "box5": "17,788.24",
+    "box6": "257.93",
+    "box7": null,
+    "box8": null,
+    "box10": null,
+    "box11": null,
+    "box13Statutory": false,
+    "box13Retirement": true,
+    "box13SickPay": false
+  },
+  "groups": {
+    "box12": [
+      {
+        "code": "G",
+        "amount": "1,414.97"
+      },
+      {
+        "code": "DD",
+        "amount": "7,319.44"
+      }
+    ],
+    "box14": [
+      {
+        "label": "CASDI",
+        "amount": "231.25"
+      }
+    ],
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "588-8166-0",
+        "box16": "16,373.27",
+        "box17": "1,047.89",
+        "box18": null,
+        "box19": null,
+        "locality": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "trap": "box4_not_6_2_percent",
+  "meta": {
+    "id": "w2-050",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "W-2",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "spanish_name",
+      "truncated_tin"
+    ],
+    "photos": [
+      {
+        "file": "w2-050.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -3.74,
+        "perspective": 0.045,
+        "shadow": 0.27,
+        "blur": 0.46,
+        "quality": 79,
+        "width": 1726,
+        "height": 1211,
+        "filledBox": [
+          93,
+          73,
+          1674,
+          1071
+        ]
+      },
+      {
+        "file": "w2-050.photo-2.jpg",
+        "page": 1,
+        "tiltDeg": -1.97,
+        "perspective": 0.023,
+        "shadow": 0.31,
+        "blur": 0.84,
+        "quality": 65,
+        "width": 1795,
+        "height": 1152,
+        "filledBox": [
+          163,
+          48,
+          1717,
+          1020
+        ]
+      }
+    ]
+  }
+}

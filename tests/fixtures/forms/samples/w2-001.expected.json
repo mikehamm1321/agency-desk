@@ -1,0 +1,113 @@
+{
+  "formType": "W-2",
+  "taxYear": "2026",
+  "corrected": false,
+  "boxes": {
+    "employeeTin": "949-18-6324",
+    "employerEin": "07-1396663",
+    "employerName": "Harborlight Logistics LLC\n6357 Ashgrove Bend Blvd Suite 768\nSan José, CA 95112",
+    "controlNumber": null,
+    "employeeName": "Begoña Hernández Peña",
+    "employeeAddress": "1398 Paseo Brisa Blvd\nKing City, CA 93930",
+    "box1": "225,679.81",
+    "box2": "9,027.19",
+    "box3": "184,500.00",
+    "box4": "11,439.00",
+    "box5": "230,352.64",
+    "box6": "3,613.28",
+    "box7": null,
+    "box8": null,
+    "box10": null,
+    "box11": null,
+    "box13Statutory": false,
+    "box13Retirement": true,
+    "box13SickPay": false
+  },
+  "groups": {
+    "box12": [
+      {
+        "code": "D",
+        "amount": "4,672.83"
+      },
+      {
+        "code": "W",
+        "amount": "361.76"
+      },
+      {
+        "code": "DD",
+        "amount": "2,957.89"
+      },
+      {
+        "code": "C",
+        "amount": "76.34"
+      }
+    ],
+    "box14": [
+      {
+        "label": "CASDI",
+        "amount": "2,994.58"
+      }
+    ],
+    "states": [
+      {
+        "state": "CA",
+        "stateId": "250-6616-1",
+        "box16": "72,217.54",
+        "box17": "3,105.35",
+        "box18": null,
+        "box19": null,
+        "locality": null
+      },
+      {
+        "state": "OR",
+        "stateId": "9246058-9",
+        "box16": "153,462.27",
+        "box17": "6,752.34",
+        "box18": null,
+        "box19": null,
+        "locality": null
+      }
+    ]
+  },
+  "unreadable": [],
+  "meta": {
+    "id": "w2-001",
+    "seed": 1,
+    "generator": "formgen/1",
+    "source": "irs-fillable",
+    "classification": {
+      "pages": [
+        {
+          "page": 1,
+          "formType": "W-2",
+          "copies": 1
+        }
+      ]
+    },
+    "tags": [
+      "additional_medicare",
+      "box12_four_codes",
+      "spanish_name",
+      "two_state_lines"
+    ],
+    "photos": [
+      {
+        "file": "w2-001.photo-1.jpg",
+        "page": 1,
+        "tiltDeg": -2.28,
+        "perspective": 0.036,
+        "shadow": 0.19,
+        "blur": 0.77,
+        "quality": 72,
+        "width": 1803,
+        "height": 1211,
+        "filledBox": [
+          166,
+          136,
+          1724,
+          1099
+        ]
+      }
+    ]
+  }
+}
