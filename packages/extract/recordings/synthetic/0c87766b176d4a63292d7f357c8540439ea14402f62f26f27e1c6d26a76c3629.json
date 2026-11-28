@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "0c87766b176d4a63292d7f357c8540439ea14402f62f26f27e1c6d26a76c3629",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "779d2922627fe39802741837bff908f9f09922dd40a66e80aa4e7b0f94a3bb1a",
+  "schemaHash": "65ab3cdc44ba294cbf59c0682354687ee8c5ee1816358351c65fc8378b0ba46a",
+  "formType": "1098-T",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_0c87766b176d4a63292d",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1098-T\",\"taxYear\":\"2026\",\"corrected\":true,\"boxes\":{\"issuerName\":\"Brindlewood College (SAMPLE)\\n2528 Paseo Brisa Ct\\nYuma, AZ 85364\\n(775) 555-0151\",\"issuerTin\":\"07-7851424\",\"recipientName\":\"Tessa Nguyen\",\"recipientAddress\":\"2918 Juniper Hollow Blvd Apt 9\\nAlbuquerque, NM 87102\",\"recipientTin\":\"008-00-0585\",\"accountNumber\":\"XXXX24900\",\"box1\":\"2,661.31\",\"box4\":null,\"box5\":null,\"box6\":null,\"box7\":false,\"box8\":true,\"box9\":false,\"box10\":null},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 738,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

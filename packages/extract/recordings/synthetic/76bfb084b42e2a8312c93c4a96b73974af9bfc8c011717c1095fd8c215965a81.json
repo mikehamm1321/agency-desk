@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "76bfb084b42e2a8312c93c4a96b73974af9bfc8c011717c1095fd8c215965a81",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "339869c216aedbfcdb98aabc8af8fe7c364d75b20f8db9b96009f843d1ea5953",
+  "schemaHash": "164bc5f297d580c117426f475ef768d03e6d30e87e72d1a2aae1f33ff3d7dc73",
+  "formType": "1099-NEC",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_76bfb084b42e2a8312c9",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Tamsin Ridge Transport Co.\\n2128 Ralston Glen Ave\\nLos Angeles, CA 90012\",\"issuerTin\":\"09-3085592\",\"recipientName\":\"Tariq G Vandermeer\",\"recipientAddress\":\"4848 Hartsell St Apt 19\\nReno, NV 89501\",\"recipientTin\":\"901-35-8066\",\"accountNumber\":\"46129\",\"box1a\":\"13,294\",\"box1b\":\"2,195\",\"box1d\":null,\"box2\":false,\"box3\":null,\"box4\":\"3,191\"},\"groups\":{\"box1c\":[{\"code\":\"102\"},{\"code\":\"108\"}],\"states\":[{\"box5\":\"146\",\"state\":\"CA\",\"stateId\":\"794-2946-2\",\"box7\":\"7,312\"},{\"box5\":null,\"state\":\"OR\",\"stateId\":\"8085788-6\",\"box7\":\"5,982\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 779,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}
