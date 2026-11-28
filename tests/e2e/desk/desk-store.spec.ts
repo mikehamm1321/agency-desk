@@ -1,0 +1,122 @@
+// AD-022: the desk store without a browser: the patch rules, the mock server and each desk's work-list mapping.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { WorkItem } from "../../../packages/core/src/contracts/work.ts";
+import { cleanPatch, codecs, createDeskStore, createMockBackend, demoWork, type WorkItem as Item } from "../../../apps/web/src/lib/desk-store/index.mjs";
+import { WorkPatch } from "./contract.ts";
+
+// eslint-disable-next-line no-empty-pattern
+test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "no browser needed: run once"));
+
+const ROOT = join(__dirname, "../../..");
+
+test("the desk pages use a byte-identical copy of the desk-store module", () => {
+  const src = join(ROOT, "apps/web/src/lib/desk-store"), pub = join(ROOT, "apps/web/public/desk/desk-store");
+  expect(readdirSync(pub).sort()).toEqual(readdirSync(src).sort());
+  for (const f of readdirSync(src)) expect(readFileSync(join(pub, f), "utf8"), f).toBe(readFileSync(join(src, f), "utf8"));
+});
+
+test("no desk page keeps state in localStorage", () => {
+  for (const f of ["shell.html", "renewals.html", "service.html", "bills.html"]) {
+    const html = readFileSync(join(ROOT, "apps/web/public/desk", f), "utf8");
+    expect(html, f).not.toContain("localStorage");
+    expect(html, f).not.toContain("universal-intake-v1");
+  }
+  for (const f of readdirSync(join(ROOT, "apps/web/src/lib/desk-store"))) {
+    expect(readFileSync(join(ROOT, "apps/web/src/lib/desk-store", f), "utf8"), f).not.toContain("localStorage");
+  }
+});
+
+test("updateWork accepts work-list fields only", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  expect(cleanPatch({ status: "done", nextStep: null, checklist: [{ id, status: "checked" }] })).toEqual({ status: "done", nextStep: null, checklist: [{ id, status: "checked" }] });
+  for (const bad of [{ label: "x" }, { amountDueCents: 100 }, { details: {} }, { refs: [] }, { status: "paid" }, { dueOn: "Oct 1" },
+    { nextStep: "x".repeat(201) }, { checklist: [{ id, status: "checked", expected: "W-2" }] }, { checklist: [{ id: "c1", status: "checked" }] }, {}]) {
+    expect(() => cleanPatch(bad), JSON.stringify(bad).slice(0, 60)).toThrow();
+  }
+});
+
+test("the mock server starts with a contract-valid work list and refuses anything but work-list fields", async () => {
+  for (const item of demoWork()) WorkItem.parse(item);
+  const mock = createMockBackend();
+  const store = createDeskStore({ fetch: mock.fetch as typeof fetch });
+  const [first] = await store.listWork({ type: "agency_bill" });
+  const res = await mock.fetch(`/api/desk/work/${first!.id}`, { method: "PATCH", body: JSON.stringify({ details: { premium: "$1.00" } }) });
+  expect(res.status).toBe(400);
+  const done = await store.updateWork(first!.id, { status: "done", nextStep: "Paid $1.00 on 2026-10-21, confirmation X1, approved by Owner" });
+  WorkItem.parse(done);
+  expect(done.closedAt).toMatch(/^2026-10-21T/);
+  expect(JSON.stringify(mock.state())).not.toContain("premium");
+});
+
+/** Every desk mapping survives the trip: project a record, store it on a work item, apply it back. */
+function roundTrip(item: Item, want: Parameters<typeof codecs.diffPatch>[1]) {
+  const patch = codecs.diffPatch(item, want);
+  if (Object.keys(patch).length) WorkPatch.parse(patch);
+  const next = structuredClone(item);
+  Object.assign(next, { ...patch, checklist: next.checklist.map((c) => { const p = patch.checklist?.find((x) => x.id === c.id); return p ? { ...c, status: p.status, updatedAt: "2026-10-21T18:00:00.000Z" } : c; }) });
+  if (patch.status === "done" || patch.status === "closed") next.closedAt = "2026-10-21T18:00:00.000Z";
+  return { patch, next };
+}
+
+test("bills: review, approval, payment, rejection and filing map to the work list and back", () => {
+  const item = demoWork().find((x) => x.type === "agency_bill")!;
+  const bill = codecs.bill as unknown as { project(w: object): never; apply(i: Item): Record<string, unknown> };
+  const cases = [
+    { reviewed: true },
+    { reviewed: true, approval: { by: "Owner", netCents: 518167, ack: [] } },
+    { reviewed: true, approval: { by: "Owner", netCents: 518167, ack: [] }, payment: { ref: "EPP-1, A", date: "2026-10-21", by: "Secretary", approvedBy: "Owner", amountCents: 518167 } },
+    { rejected: { reason: "Already paid", note: "", by: "Owner", at: "2026-10-21" } },
+    { filed: { by: "Owner" } },
+  ];
+  for (const w of cases) {
+    const { next } = roundTrip(item, bill.project(w));
+    const back = bill.apply(next);
+    if ("payment" in w) expect(back.payment).toMatchObject({ ref: "EPP-1, A", date: "2026-10-21", amountCents: 518167, approvedBy: "Owner", by: "Secretary" });
+    if ("approval" in w) expect(back.approval).toMatchObject({ by: "Owner", netCents: 518167 });
+    if ("rejected" in w) expect(back.rejected).toMatchObject({ reason: "Already paid", by: "Owner" });
+    if ("filed" in w) expect(back.filed).toEqual({ by: "Owner" });
+    expect(back.reviewed).toBe(!("rejected" in w) && !("filed" in w));
+  }
+  expect(codecs.parseCents(codecs.formatCents(123456789))).toBe(123456789);
+});
+
+test("service: a change's status and dates, a notice's steps, a certificate sent", () => {
+  const items = demoWork().filter((x) => x.type === "service");
+  const change = codecs.change as unknown as { project(e: object): never; apply(e: object, i: Item): Record<string, unknown> };
+  const e3 = items.find((x) => x.refs[0]!.externalId === "e3")!;
+  const { patch, next } = roundTrip(e3, change.project({ status: "done", sentOn: "2026-10-15", receivedOn: "2026-10-20", doneOn: "2026-10-21" }));
+  expect(patch.status).toBe("done");
+  expect(change.apply({}, next)).toMatchObject({ status: "done", sentOn: "2026-10-15", receivedOn: "2026-10-20", doneOn: "2026-10-21" });
+  // A follow-up on a later day is stamped again.
+  const e2 = items.find((x) => x.refs[0]!.externalId === "e2")!;
+  const again = roundTrip(e2, change.project({ status: "sent", sentOn: "2026-10-14", lastContactOn: "2026-10-21" }));
+  expect(change.apply({}, again.next)).toMatchObject({ status: "sent", lastContactOn: "2026-10-21" });
+
+  const notice = codecs.notice as unknown as { project(n: object): never; apply(n: object, i: Item): Record<string, unknown> };
+  const n4 = items.find((x) => x.refs[0]!.externalId === "n4")!;
+  const sent = roundTrip(n4, notice.project({ steps: [{ step: "first", on: "2026-10-21", how: "text" }], closed: "saved" }));
+  expect(notice.apply({ steps: [] }, sent.next)).toMatchObject({ closed: "saved", closedOn: "2026-10-21", steps: [{ step: "first", on: "2026-10-21" }] });
+
+  const cert = codecs.cert as unknown as { project(k: object): never; apply(k: object, i: Item): Record<string, unknown> };
+  const k1 = items.find((x) => x.refs[0]!.externalId === "k1")!;
+  expect(cert.apply({}, roundTrip(k1, cert.project({ issuedOn: "2026-10-21" })).next)).toMatchObject({ issuedOn: "2026-10-21" });
+});
+
+test("renewals: the decision and each task's status; website requests", () => {
+  const items = demoWork();
+  const renewal = codecs.renewal as unknown as { project(c: object): never; apply(c: object, i: Item, q?: (t: object) => unknown): { decision: string | null; tasks: Record<string, unknown>[] } };
+  const c3 = items.find((x) => x.refs[0]!.externalId === "c3")!;
+  const tasks = () => [{ id: "t31", type: "loss_run", status: "waiting" }, { id: "t32", type: "client_info", status: "not_started" }, { id: "t33", type: "submission", status: "not_started" }, { id: "t34", type: "submission", status: "not_started" }];
+  const want = { decision: "renew", tasks: tasks().map((t, i) => (i === 0 ? { ...t, status: "done", result: "received" } : i > 1 ? { ...t, status: "done", result: "skipped" } : t)) };
+  const { next } = roundTrip(c3, renewal.project(want));
+  const back = renewal.apply({ tasks: tasks() }, next);
+  expect(back.decision).toBe("renew");
+  expect(back.tasks.map((t) => [t.status, t.result])).toEqual([["done", "received"], ["not_started", undefined], ["done", "skipped"], ["done", "skipped"]]);
+
+  const lead = codecs.lead as unknown as { project(s: object | undefined): never; apply(i: Item): unknown };
+  const l1 = items.find((x) => x.type === "quote_request")!;
+  expect(lead.apply(roundTrip(l1, lead.project({ status: "contacted", on: "2026-10-21" })).next)).toEqual({ status: "contacted", on: "2026-10-21" });
+  expect(lead.apply(l1)).toBeUndefined();
+});

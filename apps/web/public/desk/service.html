@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service desk (sample data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#142850; --gold:#A97F1E; --gold-soft:#F3E7C6;
+  --bg:#F6F8FB; --surface:#FFFFFF; --paper:#FFFFFF; --rule:#D6DBE4; --rule-soft:#E8EBF1;
+  --text:#1B2333; --muted:#5A6478; --on-ink:#FFFFFF;
+  --block:#A8261B; --block-soft:#FBEAE8; --warn:#8F5600; --warn-soft:#FDF1DC; --ok:#1D6B45; --ok-soft:#E3F2EA;
+  --hl:#FFF3B8;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#0E1C3A; --gold:#D8B455; --gold-soft:#3A3220;
+    --bg:#0B1426; --surface:#12203D; --paper:#EEF0F4; --rule:#2A3A5E; --rule-soft:#1D2C4D;
+    --text:#E6EAF2; --muted:#9AA6BD; --on-ink:#FFFFFF;
+    --block:#F08A80; --block-soft:#3A1C1D; --warn:#F2B860; --warn-soft:#3A2C14; --ok:#7FD1A4; --ok-soft:#173326;
+    --hl:#5A4D12; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#0E1C3A; --gold:#D8B455; --gold-soft:#3A3220;
+  --bg:#0B1426; --surface:#12203D; --paper:#EEF0F4; --rule:#2A3A5E; --rule-soft:#1D2C4D;
+  --text:#E6EAF2; --muted:#9AA6BD; --on-ink:#FFFFFF;
+  --block:#F08A80; --block-soft:#3A1C1D; --warn:#F2B860; --warn-soft:#3A2C14; --ok:#7FD1A4; --ok-soft:#173326;
+  --hl:#5A4D12; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);font-feature-settings:"tnum" 1}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--on-ink)}
+.top-inner{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 20px}
+.brand{font-weight:700;font-size:16px;letter-spacing:.01em;white-space:nowrap}
+.brand span{font-weight:400;opacity:.75}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{background:none;border:0;color:var(--on-ink);opacity:.72;padding:6px 12px;border-radius:6px;cursor:pointer}
+.tab[aria-current="page"]{opacity:1;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 var(--gold)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sample{background:var(--gold);color:#1B1300;font-weight:600;font-size:12.5px;padding:3px 10px;border-radius:999px}
+.role{display:flex;align-items:center;gap:6px;font-size:13.5px;opacity:.9}
+.role select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 6px;color:#fff}
+.role select option{color:#111}
+.ghost{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px}
+
+/* Layout */
+main{padding:20px;max-width:1500px;margin:0 auto}
+.desk{display:grid;grid-template-columns:290px minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media (max-width:1180px){.desk{grid-template-columns:260px minmax(0,1fr)}.work{grid-column:1/-1}}
+@media (max-width:760px){.desk{grid-template-columns:1fr}main{padding:14px}.top{position:static}.work{order:2}.paper-wrap{order:3}.queue{order:1}}
+
+/* Queue */
+.queue h2,.panel h2{font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.group{margin-bottom:18px}
+.item{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--rule-soft);border-left:4px solid var(--rule);border-radius:6px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.item[aria-current="true"]{border-color:var(--ink);border-left-color:var(--gold);box-shadow:0 0 0 1px var(--ink)}
+.item.s-blocked{border-left-color:var(--block)} .item.s-needs_attention{border-left-color:var(--warn)}
+.item.s-ready{border-left-color:var(--ok)} .item.s-approved{border-left-color:var(--gold)} .item.s-paid,.item.s-filed{border-left-color:var(--rule);opacity:.75}
+.item .name{font-weight:600;display:block}
+.item .meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.item .amt{font-weight:600;color:var(--text)}
+.empty{color:var(--muted);font-size:13.5px;padding:4px 0 8px}
+
+/* Statement (paper) */
+.paper-wrap{min-width:0}
+.email-meta{font-size:13px;color:var(--muted);margin-bottom:8px;overflow-wrap:anywhere}
+.paper{background:var(--paper);color:#1d2230;border:1px solid var(--rule);border-radius:3px;padding:32px 36px;font-family:var(--serif);font-size:15px;line-height:1.55;position:relative;box-shadow:0 1px 0 var(--rule),0 12px 24px -18px rgba(20,40,80,.35)}
+.paper::after{content:"Sample statement";position:absolute;top:14px;right:18px;font:600 11.5px var(--sans);color:#8a6a17;background:#f6ecd0;padding:2px 8px;border-radius:4px}
+.paper .from{font-weight:600;font-size:19px}
+.paper .addr{color:#5b6070;font-size:13.5px}
+.paper .doc-title{margin:22px 0 4px;font-size:22px;font-weight:600}
+.paper .doc-meta{color:#5b6070;font-size:13.5px;margin-bottom:18px}
+.paper table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.paper td{padding:6px 4px;border-bottom:1px solid #e3e5ea;vertical-align:top}
+.paper td:last-child{text-align:right;white-space:nowrap}
+.paper tr.hl td{background:#FFF0A8;transition:background .25s}
+.paper .foot{margin-top:18px;font-size:13.5px;color:#5b6070;overflow-wrap:anywhere}
+@media (max-width:760px){.paper{padding:22px 18px}}
+
+/* Work panel */
+.work{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;padding:16px}
+.fields{display:grid;grid-template-columns:1fr;gap:10px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);margin-bottom:3px;gap:8px}
+.field input,.field select{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 9px}
+.field input.edited,.field select.edited{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.src{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:2px;font-size:12px;cursor:pointer}
+:root[data-theme="dark"] .src{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .src{color:var(--gold)}}
+.was{font-size:12px;color:var(--muted);margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* The tape */
+.tape{background:var(--paper);color:#1d2230;border-radius:4px;padding:18px 18px 14px;font-variant-numeric:tabular-nums;position:relative;
+  -webkit-mask:radial-gradient(circle 6px at 6px 100%,transparent 6px,#000 6.5px) -6px 0/12px 100% repeat-x;
+          mask:radial-gradient(circle 6px at 6px 100%,transparent 6px,#000 6.5px) -6px 0/12px 100% repeat-x;
+  padding-bottom:22px;border:1px solid var(--rule)}
+.tape .row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15.5px}
+.tape .row .op{color:#5b6070;width:16px;display:inline-block}
+.tape .row.sub{color:#5b6070;font-size:13px;padding-top:0}
+.tape .total{border-top:2px solid #1d2230;margin-top:8px;padding-top:8px;font-size:20px;font-weight:700}
+.tape .total .lbl{font-size:15px;font-weight:600;align-self:center}
+.tape .total .val{border-bottom:3px double var(--gold);padding-bottom:1px}
+.tape .formula{font:12.5px var(--sans);color:#5b6070;margin-top:10px}
+
+.flags{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.flag{border-radius:6px;padding:8px 10px;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
+.flag.block{background:var(--block-soft);color:var(--block)}
+.flag.warn{background:var(--warn-soft);color:var(--warn)}
+.flag.ok{background:var(--ok-soft);color:var(--ok)}
+.flag b{font-weight:600}
+.flag input{margin-top:3px;accent-color:var(--warn)}
+.flag .text{color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:#1B1300;border-color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* Checklist */
+.check-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule-soft)}
+.check-row:last-of-type{border-bottom:0}
+.check-row .k{font-size:13px;color:var(--muted)}
+.check-row .v{font-weight:600;overflow-wrap:anywhere}
+.copy{border:1px solid var(--rule);background:var(--bg);border-radius:5px;padding:3px 9px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.paybox{border-radius:8px;padding:12px;margin-top:10px}
+.paybox.trusted{background:var(--ok-soft)} .paybox.untrusted{background:var(--block-soft);color:var(--block)}
+.paybox .host{font-weight:700;overflow-wrap:anywhere}
+.paybox a.btn{display:inline-block;text-decoration:none;margin-top:8px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.err{color:var(--block);font-size:13px;margin-top:6px}
+.stamp{display:inline-block;border:2px solid var(--ok);color:var(--ok);font-weight:700;padding:2px 10px;border-radius:4px;transform:rotate(-2deg)}
+
+/* Tables (rates, payments, activity) */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--rule)}
+table.data td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+table.data td.num{text-align:right;white-space:nowrap}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.page-head h1{font-size:22px;margin:0}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.addrule{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:end;margin-top:14px}
+@media (max-width:900px){.addrule{grid-template-columns:1fr 1fr}}
+.addrule input{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px}
+.addrule label{font-size:12px;color:var(--muted)}
+textarea.csv{width:100%;min-height:120px;margin-top:10px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.toast{border:1px solid var(--gold);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.pill.paid{background:var(--ok-soft);color:var(--ok)} .pill.rejected{background:var(--block-soft);color:var(--block)} .pill.filed{background:var(--rule-soft);color:var(--muted)}
+.item.s-rejected{border-left-color:var(--block);opacity:.75}
+.reject-form{margin-top:12px;border-top:1px solid var(--rule-soft);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.reject-form select,.reject-form input{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 9px}
+.btn.danger{background:var(--surface);color:var(--block);border-color:var(--block)}
+.btn.danger.solid{background:var(--block);color:#fff}
+.portal{border-radius:8px;padding:12px;margin-top:12px;font-size:14px;border:1px dashed var(--rule)}
+.portal .host{font-weight:700;overflow-wrap:anywhere}
+.search{width:min(360px,100%);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:7px 10px}
+.calc{font:12.5px var(--sans);color:#5b6070;padding:0 0 4px 16px}
+.calc.ok{color:#1D6B45} .calc.bad{color:#A8261B}
+.section-gap{margin-top:28px}
+table.verify{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.verify th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:0 6px 6px}
+table.verify th.r,table.verify td.r{text-align:right}
+table.verify td{padding:8px 6px;border-top:1px solid var(--rule-soft);vertical-align:top}
+table.verify td.vitem{font-weight:600}
+table.verify td .mark{display:block;font-size:12.5px;margin-top:2px}
+table.verify .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.mark{font-weight:700;white-space:nowrap} .mark.ok{color:var(--ok)} .mark.bad{color:var(--block)} .mark.na{color:var(--muted);font-weight:500}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.unpaid{background:var(--warn-soft);color:var(--warn)}
+.modal{position:fixed;inset:0;background:rgba(10,18,36,.55);z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:calc(30px + env(safe-area-inset-top,0px)) 14px 30px;overflow:auto}
+.modal-inner{width:min(760px,100%)}
+.modal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:#fff}
+.modal-bar .btn{background:#fff;color:#142850}
+.paper .status-stamp{position:absolute;top:44px;right:18px;font:700 15px var(--sans);padding:3px 12px;border:2px solid;border-radius:4px;transform:rotate(-4deg)}
+.status-stamp.paid{color:#1D6B45} .status-stamp.unpaid{color:#8F5600} .status-stamp.rejected{color:#A8261B} .status-stamp.filed{color:#5A6478}
+
+/* Renewals desk: bigger, calmer, fewer choices per screen */
+body{font-size:17px;line-height:1.55}
+main{max-width:1180px}
+.today-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.sec h1{font-size:22px;margin:0 0 4px}
+.sec .lead{color:var(--muted);margin:0 0 12px;font-size:15.5px}
+.card{background:var(--surface);border:1px solid var(--rule-soft);border-left:5px solid var(--rule);border-radius:8px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.card.k-follow_up{border-left-color:var(--warn)} .card.k-you_owe{border-left-color:var(--block)} .card.k-reply{border-left-color:var(--ok)} .card.k-unsorted{border-left-color:var(--gold)}
+.card .who{font-weight:700;font-size:17.5px}
+.card .what{color:var(--text)}
+.card .when{color:var(--muted);font-size:15px}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){.card{grid-template-columns:1fr}.card .btns{justify-content:flex-start}}
+.btn{font-size:15.5px;padding:9px 16px}
+.count{display:inline-block;min-width:28px;text-align:center;background:var(--ink);color:#fff;border-radius:999px;font-size:14px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.alldone{background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:14px 16px;font-weight:600}
+.drafter{grid-column:1/-1;border-top:1px solid var(--rule-soft);margin-top:8px;padding-top:12px}
+.drafter label{display:block;font-size:13.5px;color:var(--muted);margin:8px 0 3px}
+.drafter input,.drafter textarea,.drafter select{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:inherit;font-size:15.5px}
+.drafter textarea{min-height:190px;line-height:1.5}
+.langs{display:flex;gap:6px;margin-top:6px}
+.acct-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.acct{background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.acct:hover{border-color:var(--ink)}
+.acct .name{font-weight:700;font-size:18px}
+.bar{height:10px;background:var(--rule-soft);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.acct-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.acct-head h1{margin:0;font-size:26px}
+.group-title{font-size:15px;font-weight:700;color:var(--muted);margin:22px 0 8px}
+.row{background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.row .t{font-weight:600}
+.status{font-size:14.5px}
+.status.done{color:var(--ok)} .status.follow_up{color:var(--warn);font-weight:600} .status.you_owe{color:var(--block);font-weight:600} .status.waiting,.status.not_started{color:var(--muted)}
+.quote-form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px}
+.quote-form input{width:150px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;font:inherit}
+.quote-form label{font-size:13px;color:var(--muted);display:block}
+.back{background:none;border:0;color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme="dark"] .back{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .back{color:var(--gold)}}
+.assign{display:flex;gap:8px;flex-wrap:wrap}
+.undobar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border:1px solid var(--gold);border-radius:8px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;z-index:25;font-size:16px;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.undobar[hidden]{display:none}
+.undobar .btn{background:#fff;color:#142850;border-color:#fff}
+.assign select{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;font:inherit;font-size:15.5px}
+/* Upgrade: leads, renew-or-re-shop, add forms */
+.card.k-lead{border-left-color:#2F7FBF} .card.k-decide{border-left-color:var(--gold)}
+.triage{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;padding:14px 16px;margin-bottom:8px}
+.triage .k{font-size:13.5px;color:var(--muted)} .triage .v{font-weight:700;font-size:20px}
+.up{color:var(--block);font-weight:700} .mid{color:var(--warn);font-weight:700} .flat{color:var(--ok);font-weight:700}
+.flag.note{background:var(--rule-soft)} .flag .btn{color:var(--text)} .flag .src{color:inherit;font-size:inherit}
+.addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.addform label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.addform input,.addform select{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:inherit}
+.langs{flex-wrap:wrap}
+/* Dark mode: the main button and the counters were navy on navy */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{background:var(--gold);color:#1B1300;border-color:var(--gold)} :root:not([data-theme="light"]) .count{background:var(--rule)}}
+:root[data-theme="dark"] .btn.primary{background:var(--gold);color:#1B1300;border-color:var(--gold)} :root[data-theme="dark"] .count{background:var(--rule)}
+.card.k-waiting{border-left-color:var(--rule)} .card.k-done{border-left-color:var(--ok);opacity:.8}
+.pill{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <button class="ghost" style="font-size:15px;padding:5px 12px" onclick="parent.postMessage('agr-home','*')">← Home</button><div class="brand">Sample Agency <span>Service desk</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-view="today">Today</button>
+      <button class="tab" data-view="certs">Certificates</button>
+      <button class="tab" data-view="notices">Payments at risk</button>
+      <button class="tab" data-view="changes">Policy changes</button>
+      <button class="tab" data-view="activity">Activity</button>
+    </nav>
+    <div class="top-right">
+      <span class="sample" title="The sample accounts are frozen on this day so the clocks always read the same.">Sample day: Wed, Oct 21</span>
+      <button class="ghost" id="reset" title="Put the sample data back the way it started">Reset demo</button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="undobar" id="undobar" hidden><span id="undotext"></span><button class="btn" id="undobtn">Undo</button></div>
+<script type="module">
+import { openDesk, codecs } from "./desk-store/index.mjs";
+{ const r = history.replaceState.bind(history); history.replaceState = (...a) => { try { r(...a); } catch (e) {} }; }
+
+/* ===== Shared modules (same code the Renewals and Bills desks use) ===== */
+// ---- agencybill/money.js ----
+// All money is integer cents. Rates are integer basis points (15% = 1500).
+// Never use floating point for amounts that get paid.
+
+// "$1,234.56", "1234.5", "(450.00)", 450 -> cents (number) | null if unreadable
+function toCents(v) {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? Math.round(v * 100) : null;
+  let s = String(v).trim();
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  s = s.replace(/[$,\s]/g, "");
+  if (s.startsWith("-")) { neg = !neg; s = s.slice(1); }
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const [dollars, frac = ""] = s.split(".");
+  const cents = Number(dollars) * 100 + Number((frac + "00").slice(0, 2));
+  return neg ? -cents : cents;
+}
+
+function formatCents(c) {
+  if (c === null || c === undefined) return "—";
+  const neg = c < 0;
+  const abs = Math.abs(c);
+  const dollars = Math.floor(abs / 100).toLocaleString("en-US");
+  const cents = String(abs % 100).padStart(2, "0");
+  return `${neg ? "-" : ""}$${dollars}.${cents}`;
+}
+
+// "15%", "12.5", 15 -> basis points | null
+function toBps(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const s = String(v).replace(/[%\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const [whole, frac = ""] = s.split(".");
+  return Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+}
+
+function formatBps(bps) {
+  if (bps === null || bps === undefined) return "—";
+  const whole = Math.floor(bps / 100);
+  const frac = bps % 100;
+  return frac ? `${whole}.${String(frac).padStart(2, "0").replace(/0$/, "")}%` : `${whole}%`;
+}
+
+// Commission on a base at a rate, rounded half-up to the cent. Integer math only.
+function commissionFromRate(baseCents, bps) {
+  if (baseCents === null || bps === null || baseCents < 0) return null;
+  return Math.floor((baseCents * bps + 5000) / 10000);
+}
+
+// ---- renewals/followups.js ----
+// Who's waiting on whom, and when to follow up. Dates are "YYYY-MM-DD" strings.
+// Business days skip Saturday and Sunday (holidays can be added to HOLIDAYS).
+
+const HOLIDAYS = new Set(["2026-11-26", "2026-11-27", "2026-12-25", "2027-01-01"]);
+
+const toDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toStr = (d) => d.toISOString().slice(0, 10);
+const isWorkday = (d) => d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && !HOLIDAYS.has(toStr(d));
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const pretty = (s) => { const [, m, d] = s.split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
+
+function addDays(s, n) { const d = toDate(s); d.setUTCDate(d.getUTCDate() + n); return toStr(d); }
+function daysBetween(a, b) { return Math.round((toDate(b) - toDate(a)) / 86400000); }
+
+function addBusinessDays(s, n) {
+  const d = toDate(s);
+  let left = n;
+  while (left > 0) { d.setUTCDate(d.getUTCDate() + 1); if (isWorkday(d)) left--; }
+  return toStr(d);
+}
+function businessDaysBetween(a, b) {
+  if (b <= a) return 0;
+  let n = 0; const d = toDate(a);
+  while (toStr(d) < b) { d.setUTCDate(d.getUTCDate() + 1); if (isWorkday(d)) n++; }
+  return n;
+}
+
+// ---- outlook/sendguard.js ----
+// Checks run before the desk sends an email for her. She always sees the email first;
+// these catch the mistakes that are easy to miss.
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailDomain = (e) => String(e || "").toLowerCase().split("@").pop();
+
+// msg: { to: [..], subject, body, taskId, kind }
+// ctx: { knownEmails: [..], recentSends: [{ taskId, kind, at: ms }], now: ms }
+// returns { ok, blocks: [..], warnings: [{ code, message }] }  warnings need a checkbox
+function checkSend(msg, ctx) {
+  const blocks = [], warnings = [];
+  const to = (msg.to || []).map((x) => String(x).trim()).filter(Boolean);
+  if (!to.length) blocks.push("Add who it's going to.");
+  for (const t of to) if (!EMAIL_RE.test(t)) blocks.push(`"${t}" isn't a valid email address.`);
+  if (!String(msg.subject || "").trim()) blocks.push("Add a subject.");
+  if (String(msg.body || "").trim().length < 20) blocks.push("The message is empty or too short.");
+  if (/\[[^\]\n]{3,}\]/.test(String(msg.body || ""))) blocks.push("Fill in the part in [brackets] before sending.");
+
+  const known = new Set((ctx.knownEmails || []).map((e) => e.toLowerCase()));
+  const knownDomains = new Set([...known].map(emailDomain));
+  for (const t of to.filter((x) => EMAIL_RE.test(x))) {
+    if (!known.has(t.toLowerCase())) {
+      warnings.push(knownDomains.has(emailDomain(t))
+        ? { code: "new_address", message: `${t} is new, but from a company you already email.` }
+        : { code: "unknown_address", message: `${t} isn't in your contacts. Make sure the address is right.` });
+    }
+  }
+  const DAY = 86400000;
+  const dup = (ctx.recentSends || []).find((s) => s.taskId === msg.taskId && s.kind === msg.kind && ctx.now - s.at < DAY);
+  if (dup) warnings.push({ code: "sent_recently", message: "You already sent this same email in the last 24 hours." });
+
+  return { ok: blocks.length === 0, blocks, warnings };
+}
+
+
+/* ===== Sample data (fictional people, businesses and numbers; .example addresses) ===== */
+const TODAY = "2026-10-21";
+const AGENCY = { name: "Sample Insurance Agency", phone: "(555) 010-0100" };
+const sig = () => `\n\nThank you,\nAlex\n${AGENCY.name}\n${AGENCY.phone}`;
+const sigEs = () => `\n\nGracias,\nAlex\n${AGENCY.name}\n${AGENCY.phone}`;
+
+// The book: what each policy actually says. A certificate can only show what is written here.
+const WORDING = { ai_ongoing: "Additional insured, ongoing operations", ai_completed: "Additional insured, completed operations", waiver: "Waiver of subrogation", primary: "Primary and non-contributory" };
+// The records are read live through the desk store (AD-022): policies from the management system, requests from the
+// mailbox, notices from the carriers. Held in this page's memory only and never written anywhere.
+const DESK = await openDesk("service", { types: ["service"] });
+const POLICIES = Object.fromEntries(DESK.allOf("policy").map(({ id, details }) => [id, details]));
+const SEED_CERTS = DESK.records("certificate_request").map(({ id, item, details }) => codecs.cert.apply({ id, ...details }, item));
+const SEED_NOTICES = DESK.records("cancellation_notice").map(({ id, item, details }) => codecs.notice.apply({ id, ...details }, item));
+const SEED_CHANGES = DESK.records("policy_change").map(({ id, item, details }) => codecs.change.apply({ id, ...details }, item));
+
+/* ===== State ===== */
+// Work-list fields (issued, notice steps, kept or lost, change status and dates) go to the work list through
+// updateWork. UI state sits in sessionStorage. Everything else stays in this page's memory only.
+const UI_KEYS = ["view", "openCert", "openNotice", "openChange", "recentSends"];
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const fresh = () => ({ view: "today", openCert: null, openNotice: null, openChange: null, compose: null, calling: null,
+  certs: clone(SEED_CERTS), notices: clone(SEED_NOTICES), changes: clone(SEED_CHANGES), policyPatch: {}, audit: [], recentSends: [] });
+let S = { ...fresh(), ...DESK.ui.load() };
+const save = () => { DESK.ui.save(S, UI_KEYS);
+  for (const k of S.certs) DESK.sync(k.id, codecs.cert.project(k));
+  for (const n of S.notices) DESK.sync(n.id, codecs.notice.project(n));
+  for (const e of S.changes) DESK.sync(e.id, codecs.change.project(e)); };
+const log = (action, ref) => S.audit.unshift({ at: `Oct 21, ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`, action, ref });
+
+/* ===== Helpers ===== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+const fmtDate = (d) => (d ? pretty(d) : "");
+const fmtDateL = (d, lang) => { if (!d) return ""; const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric" }); };
+const usd = (n) => "$" + Number(n).toLocaleString("en-US");
+const LINE_ES = { "General Liability": "Responsabilidad General", "Commercial Auto": "Auto Comercial", "Workers Comp": "Compensación de Trabajadores", "Personal Auto": "Auto Personal", "Garage Liability": "Responsabilidad de Taller" };
+const lineL = (line, lang) => (lang === "es" ? LINE_ES[line] || line : line);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const byId = (list, id) => list.find((x) => x.id === id);
+function policyOf(id) { const p = POLICIES[id], patch = S.policyPatch[id] || {}; return { ...p, limits: { ...p.limits, ...(patch.limits || {}) }, has: { ...p.has, ...(patch.has || {}) } }; }
+
+function knownEmails() {
+  const set = new Set();
+  for (const p of Object.values(POLICIES)) set.add(p.service);
+  for (const k of S.certs) { set.add(k.holderEmail); set.add(k.from); }
+  for (const n of S.notices) set.add(n.email);
+  for (const e of S.changes) { set.add(e.email); set.add(e.service); }
+  return [...set].filter(Boolean);
+}
+let pending = null;
+function queueSend(label, commit) {
+  if (pending) { clearTimeout(pending.timer); pending.commit(); }
+  const bar = $("#undobar"); let left = 8;
+  $("#undotext").textContent = `Sending ${label} in ${left}s`; bar.hidden = false;
+  const tick = setInterval(() => { left--; if (left > 0) $("#undotext").textContent = `Sending ${label} in ${left}s`; }, 1000);
+  pending = { commit: () => { clearInterval(tick); bar.hidden = true; pending = null; commit(); toast(`Sent ${label}`); },
+    timer: setTimeout(() => pending && pending.commit(), 8000), tick };
+  $("#undobtn").onclick = () => { clearTimeout(pending.timer); clearInterval(tick); bar.hidden = true; pending = null; toast("Not sent"); };
+}
+function precheck(msg) {
+  const r = checkSend(msg, { knownEmails: knownEmails(), recentSends: S.recentSends || [], now: Date.now() });
+  const box = $("#send-check");
+  if (!r.ok) { box.innerHTML = r.blocks.map((b) => `<div class="flag block"><b>Fix</b><span class="text">${esc(b)}</span></div>`).join(""); return false; }
+  if (r.warnings.length && !($("#send-ack") && $("#send-ack").checked)) {
+    box.innerHTML = r.warnings.map((w) => `<div class="flag warn"><b>Check</b><span class="text">${esc(w.message)}</span></div>`).join("") +
+      `<label style="display:block;margin-top:6px"><input type="checkbox" id="send-ack"> I checked it. Send anyway.</label>`;
+    return false;
+  }
+  return true;
+}
+
+/* ===== Certificates: every request is checked against the policy before anything can be sent ===== */
+function checkCert(k) {
+  const lines = [], problems = [], notes = [];
+  for (const need of k.needs) {
+    const p = policyOf(need.policy), rows = [];
+    if (p.to < TODAY) problems.push({ key: `${need.policy}:expired`, fixable: false, message: `The ${p.line} policy ${p.number} expired on ${fmtDate(p.to)}. A certificate can't go out on an expired policy.` });
+    else if (daysBetween(TODAY, p.to) <= 30) notes.push(`${p.line} expires ${fmtDate(p.to)}. ${k.holder} will need a new certificate after the renewal.`);
+    for (const [name, asked] of Object.entries(need.limits || {})) {
+      const have = p.limits[name], ok = have !== undefined && have >= asked;
+      rows.push({ label: name, asked: usd(asked), have: have === undefined ? "Not on the policy" : usd(have), ok });
+      if (!ok) problems.push({ key: `${need.policy}:limit:${name}`, policy: need.policy, kind: "limit", name, value: asked, short: `${usd(asked)} ${name.toLowerCase()}`,
+        message: have === undefined ? `They ask for ${name.toLowerCase()} on ${p.line}. The policy doesn't have it.` : `They ask for ${usd(asked)} ${name.toLowerCase()}. The policy has ${usd(have)}.` });
+    }
+    for (const w of need.wording || []) {
+      const have = p.has[w];
+      rows.push({ label: WORDING[w], asked: "Required", have: have || "Not on the policy", ok: !!have });
+      if (!have) problems.push({ key: `${need.policy}:wording:${w}`, policy: need.policy, kind: "wording", name: w, short: `${WORDING[w].toLowerCase()} on ${p.line}`,
+        message: `They ask for ${WORDING[w].toLowerCase()} on ${p.line}. The policy doesn't have that endorsement.` });
+    }
+    lines.push({ p, rows });
+  }
+  return { lines, problems, notes };
+}
+function certStatus(k) {
+  if (k.issuedOn) return "issued";
+  const { problems } = checkCert(k), res = k.res || {};
+  if (problems.some((p) => p.fixable === false)) return "stop";
+  if (problems.some((p) => !res[p.key])) return "decide";
+  if (problems.some((p) => res[p.key] === "ask")) return "waiting";
+  return "ready";
+}
+const CERT_LABEL = { decide: "Asks for more than the policy has", ready: "Ready to send", waiting: "Waiting on the carrier", stop: "Can't be issued", issued: "Sent" };
+const CERT_TONE = { decide: "you_owe", ready: "reply", waiting: "follow_up", stop: "you_owe", issued: "done" };
+const certDue = (k) => addBusinessDays(k.receivedOn, 1); // office standard: certificates go out within one business day
+function certAge(k) { const d = businessDaysBetween(k.receivedOn, TODAY); return d === 0 ? "Asked today" : `Asked ${plural(d, "business day")} ago`; }
+
+function certMessage(k) {
+  const { problems } = checkCert(k), res = k.res || {};
+  const without = problems.filter((p) => res[p.key] === "without").map((p) => `• ${p.short[0].toUpperCase()}${p.short.slice(1)}`);
+  return { to: k.holderEmail, subject: `Certificate of insurance – ${k.insured}${k.job ? ` – ${k.job}` : ""}`,
+    body: `Hello,\n\nAttached is the certificate of insurance for ${k.insured}${k.job ? `, for: ${k.job}` : ""}.\n\n${without.length ? `Please note what the certificate does not show, because the policy does not include it:\n${without.join("\n")}\n\nThe certificate reflects the policy as it is written.\n\n` : ""}Please reply if you need anything else.${sig()}` };
+}
+
+function certPaper(k) {
+  const { lines, problems } = checkCert(k), res = k.res || {};
+  const without = problems.filter((p) => res[p.key] === "without");
+  const wording = lines.flatMap(({ p, rows }) => rows.filter((r) => r.ok && r.asked === "Required").map((r) => `${p.line}: ${r.label.toLowerCase()}`));
+  return `<div class="paper" style="margin-top:12px"><div class="from">Certificate of insurance</div><div class="addr">Summary of what will be printed. Sample layout, not the ACORD form.</div>
+    <table style="margin-top:14px"><tr><td>Insured</td><td>${esc(k.insured)}</td></tr><tr><td>Certificate holder</td><td>${esc(k.holder)}<br>${esc(k.holderAddr)}</td></tr>${k.job ? `<tr><td>Description</td><td>${esc(k.job)}</td></tr>` : ""}
+    ${lines.map(({ p }) => `<tr><td>${esc(p.line)}<br><span style="color:#5b6070;font-size:13.5px">${esc(p.carrier)} · ${esc(p.number)}<br>${fmtDate(p.from)}, ${p.from.slice(0, 4)} to ${fmtDate(p.to)}, ${p.to.slice(0, 4)}</span></td><td>${Object.entries(p.limits).map(([n, v]) => `${esc(n)} ${usd(v)}`).join("<br>")}</td></tr>`).join("")}
+    <tr><td>Wording shown</td><td>${wording.length ? wording.map(esc).join("<br>") : "None"}</td></tr>
+    ${without.length ? `<tr><td>Not shown</td><td>${without.map((p) => esc(p.short)).join("<br>")}</td></tr>` : ""}</table>
+    <div class="foot">For information only. A certificate does not change what the policy covers.</div></div>`;
+}
+
+function certCard(k) {
+  const st = certStatus(k), open = S.openCert === k.id, p0 = policyOf(k.needs[0].policy);
+  const when = st === "issued" ? `Sent ${fmtDate(k.issuedOn)} to ${k.holderEmail}` : `${certAge(k)}${k.why ? ` · ${k.why}` : ""}`;
+  const head = `<div><div class="who">${esc(k.insured)} <span style="font-weight:400;color:var(--muted)">for</span> ${esc(k.holder)}</div><div class="what">${esc(k.job || p0.line)}</div>
+    <div class="when"><span class="status ${CERT_TONE[st] === "reply" ? "done" : CERT_TONE[st]}">${CERT_LABEL[st]}</span> · ${esc(when)}</div></div>
+    <div class="btns"><button class="btn ${open ? "" : st === "issued" ? "" : "primary"}" data-cert="${k.id}">${open ? "Close" : st === "issued" ? "View" : st === "ready" ? "Review and send" : "Open"}</button></div>`;
+  return `<div class="card k-${CERT_TONE[st]}">${head}${open ? certDetail(k, st) : ""}</div>`;
+}
+
+function certDetail(k, st) {
+  const { lines, problems, notes } = checkCert(k), res = k.res || {};
+  const table = lines.map(({ p, rows }) => `<div class="group-title" style="margin-top:14px">${esc(p.line)} · ${esc(p.carrier)} ${esc(p.number)} · ${fmtDate(p.from)}, ${p.from.slice(0, 4)} to ${fmtDate(p.to)}, ${p.to.slice(0, 4)}</div>
+    <div class="tablewrap"><table class="data"><thead><tr><th>What they ask for</th><th>Asked</th><th>The policy has</th><th></th></tr></thead><tbody>
+    ${rows.map((r) => `<tr${r.ok ? "" : ' style="background:var(--block-soft)"'}><td style="font-weight:600">${esc(r.label)}</td><td>${esc(r.asked)}</td><td>${esc(r.have)}</td><td><span class="mark ${r.ok ? "ok" : "bad"}">${r.ok ? "✓ covered" : "✗ not covered"}</span></td></tr>`).join("")}</tbody></table></div>`).join("");
+  const fixes = problems.map((p) => { const r = res[p.key], pol = p.policy ? policyOf(p.policy) : null;
+    if (p.fixable === false) return `<div class="flag block"><b>Stop</b><span class="text">${esc(p.message)}</span></div>`;
+    if (r === "ask") return `<div class="flag warn"><span class="text"><b>Asked ${esc(pol.carrier)} to add it.</b> ${esc(p.message)} It is in Policy changes with a follow-up clock. <button class="src" data-res="${k.id}|${esc(p.key)}|without">Send the certificate without it instead</button></span></div>`;
+    if (r === "without") return `<div class="flag note"><span class="text"><b>Going out without it.</b> ${esc(p.message)} The email tells the holder plainly. <button class="src" data-res="${k.id}|${esc(p.key)}|">Undo</button></span></div>`;
+    return `<div class="flag block" style="flex-wrap:wrap"><b>Decide</b><span class="text">${esc(p.message)}</span>
+      <span style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-res="${k.id}|${esc(p.key)}|ask">Ask ${esc(pol.carrier)} to add it</button><button class="btn" data-res="${k.id}|${esc(p.key)}|without">Send without it</button></span></div>`; }).join("");
+  const composing = S.compose && S.compose.kind === "cert" && S.compose.id === k.id;
+  let foot = "";
+  if (st === "issued") foot = `${certPaper(k)}<div class="actions"><button class="btn" data-reissue="${k.id}">Issue a new one to this holder</button></div>`;
+  else if (st === "ready") foot = composing ? `${certPaper(k)}${composer()}` : `<div class="actions"><button class="btn primary" data-compose="cert:${k.id}">Review and send</button></div>`;
+  else if (st === "waiting") foot = `<p class="hint">It will be ready to send as soon as the carrier's endorsement is checked in Policy changes.</p>`;
+  else if (st === "decide") foot = `<p class="hint">The desk only prints what the policy says. Adding wording or a higher limit usually changes the premium, so get ${esc(k.contactName)}'s OK before asking the carrier.</p>`;
+  return `<div class="drafter">
+    <div style="color:var(--muted);font-size:15px">Asked by ${esc(k.from)} on ${fmtDate(k.receivedOn)} · holder: ${esc(k.holder)}, ${esc(k.holderAddr)}</div>
+    ${table}
+    ${fixes || notes.length ? `<div class="flags" style="margin-top:12px">${fixes}${notes.map((n) => `<div class="flag warn"><b>Heads up</b><span class="text">${esc(n)}</span></div>`).join("")}</div>` : ""}
+    ${!problems.length && st !== "issued" ? `<div class="flags" style="margin-top:12px"><div class="flag ok"><b>Checks out</b><span class="text">Everything they ask for is on the policy.</span></div></div>` : ""}
+    ${foot}</div>`;
+}
+
+function certsView() {
+  const order = ["decide", "stop", "ready", "waiting", "issued"];
+  const rank = (k) => order.indexOf(certStatus(k));
+  const open = S.certs.filter((k) => !k.issuedOn).sort((a, b) => a.receivedOn.localeCompare(b.receivedOn) || rank(a) - rank(b));
+  const sent = S.certs.filter((k) => k.issuedOn).sort((a, b) => b.issuedOn.localeCompare(a.issuedOn));
+  return `<div class="page-head"><div><h1>Certificates</h1><p>Every request is checked against the policy first. Oldest request on top. The office standard is one business day.</p></div></div>
+    ${open.length ? open.map(certCard).join("") : `<div class="alldone">No certificate requests waiting.</div>`}
+    <div class="group-title">Sent, and who holds them</div>
+    ${sent.length ? sent.map(certCard).join("") : `<div class="empty">None sent yet.</div>`}
+    <p class="hint">When a policy renews or changes, every holder listed here needs a new certificate. "Issue a new one" starts it with the same requirements.</p>`;
+}
+
+/* ===== Payments at risk: the same three reminders for every client, each one logged ===== */
+const STEPS = [
+  { key: "first", label: "First notice", due: (n) => n.noticeOn },
+  { key: "call", label: "Phone call", due: (n) => addDays(n.cancelOn, -3) },
+  { key: "final", label: "Final reminder", due: (n) => addDays(n.cancelOn, -1) },
+];
+const stepDone = (n, key) => n.steps.some((s) => s.step === key);
+function noticeState(n) {
+  const left = daysBetween(TODAY, n.cancelOn);
+  const cancels = left > 1 ? `Cancels ${fmtDate(n.cancelOn)}, in ${left} days.` : left === 1 ? `Cancels tomorrow, ${fmtDate(n.cancelOn)}.` : left === 0 ? "Cancels today." : `Cancelled ${fmtDate(n.cancelOn)}.`;
+  if (n.closed) return { state: n.closed, tone: "done", label: n.closed === "saved" ? `Paid and confirmed ${fmtDate(n.closedOn)}. Policy kept.` : `Closed ${fmtDate(n.closedOn)}. ${n.closedNote || "Policy cancelled."}`, slack: 999 };
+  if (n.paidClaimOn) return { state: "confirm", tone: "follow_up", next: null, label: `${n.contactName} says it was paid on ${fmtDate(n.paidClaimOn)}. Confirm with ${n.carrier} before the cancel date. ${cancels}`, slack: Math.min(left, 0) };
+  if (left < 0) {
+    const told = stepDone(n, "cancelled");
+    const until = n.reinstateBy ? ` ${n.carrier} will reinstate until ${fmtDate(n.reinstateBy)} with payment and a no-loss statement.` : "";
+    return { state: "cancelled", tone: "you_owe", next: told ? null : { key: "cancelled", label: "Tell them it cancelled" }, label: `${cancels} No coverage right now.${until}${told ? " They have been told." : ""}`, slack: told ? (n.reinstateBy ? daysBetween(TODAY, n.reinstateBy) : 5) : left };
+  }
+  const next = STEPS.find((s) => !stepDone(n, s.key));
+  if (!next) return { state: "waiting", tone: "waiting", next: null, label: `All three reminders are done. ${cancels}`, slack: left };
+  const due = next.due(n), late = daysBetween(due, TODAY);
+  if (late >= 0) return { state: "act", tone: late > 0 ? "you_owe" : "follow_up", next, label: `${next.label} ${late > 0 ? `was due ${fmtDate(due)}` : "is due today"}. ${cancels}`, slack: -late };
+  return { state: "waiting", tone: "waiting", next, label: `Next: ${next.label.toLowerCase()} on ${fmtDate(due)}. ${cancels}`, slack: -late };
+}
+
+function noticeMessage(n, step, lang) {
+  const es = lang === "es", due = formatCents(n.dueCents), line = lineL(n.line, lang), by = fmtDateL(n.cancelOn, lang), who = n.financed ? (es ? "la compañía que financia su póliza" : "the company that finances your policy") : n.carrier;
+  if (step === "cancelled") {
+    const until = n.reinstateBy ? fmtDateL(n.reinstateBy, lang) : null;
+    return es ? {
+      subject: `Su póliza de ${line} fue cancelada`,
+      body: `Hola ${n.contactName},\n\nSu póliza de ${line} (${n.policy}) fue cancelada el ${by} por falta de pago. En este momento no tiene cobertura.\n\n${until ? `${n.carrier} puede reactivarla hasta el ${until} si paga ${due} y firma una declaración de que no ha tenido pérdidas. ` : ""}Llámenos hoy al ${AGENCY.phone} y le ayudamos a recuperarla o a buscar otra opción.${sigEs()}`,
+      text: `${AGENCY.name}: su póliza de ${line} fue cancelada el ${by} por falta de pago. Ahora no tiene cobertura.${until ? ` Se puede reactivar hasta el ${until} pagando ${due}.` : ""} Llámenos hoy al ${AGENCY.phone}.`,
+    } : {
+      subject: `Your ${line} policy was cancelled`,
+      body: `Hi ${n.contactName},\n\nYour ${line} policy (${n.policy}) was cancelled on ${by} for non-payment. You do not have coverage right now.\n\n${until ? `${n.carrier} can reinstate it until ${until} if you pay ${due} and sign a statement that you have had no losses. ` : ""}Call us today at ${AGENCY.phone} and we will help you get it back or find another option.${sig()}`,
+      text: `${AGENCY.name}: your ${line} policy was cancelled on ${by} for non-payment. You have no coverage right now.${until ? ` It can be reinstated until ${until} by paying ${due}.` : ""} Call us today at ${AGENCY.phone}.`,
+    };
+  }
+  const final = step === "final";
+  return es ? {
+    subject: final ? `Último aviso: su póliza de ${line} se cancela el ${by}` : `Aviso de cancelación de su póliza de ${line}`,
+    body: `Hola ${n.contactName},\n\n${final ? "Este es el último aviso. " : ""}Recibimos un aviso de ${who}: su póliza de ${line} (${n.policy}) se cancelará el ${by} por falta de pago. El monto pendiente es ${due}.\n\nPara no perder su cobertura, pague antes del ${by}. Puede pagar directamente con ${who} o llamarnos al ${AGENCY.phone} y le ayudamos.\n\nSi ya pagó, avísenos para confirmarlo.${sigEs()}`,
+    text: `${AGENCY.name}: ${final ? "ÚLTIMO AVISO. " : ""}Su póliza de ${line} se cancela el ${by} por falta de pago. Debe ${due}. Pague antes de esa fecha para no perder su cobertura, o llámenos al ${AGENCY.phone}. Si ya pagó, avísenos.`,
+  } : {
+    subject: final ? `Final notice: your ${line} policy cancels on ${by}` : `Cancellation notice on your ${line} policy`,
+    body: `Hi ${n.contactName},\n\n${final ? "This is the final notice. " : ""}We received a notice from ${who}: your ${line} policy (${n.policy}) will cancel on ${by} for non-payment. The amount past due is ${due}.\n\nTo keep your coverage, pay before ${by}. You can pay ${who} directly, or call us at ${AGENCY.phone} and we will help.\n\nIf you have already paid, let us know so we can confirm it.${sig()}`,
+    text: `${AGENCY.name}: ${final ? "FINAL NOTICE. " : ""}Your ${line} policy cancels on ${by} for non-payment. ${due} is past due. Pay before then to keep your coverage, or call us at ${AGENCY.phone}. Already paid? Let us know.`,
+  };
+}
+
+function noticeCard(n) {
+  const st = noticeState(n), open = S.openNotice === n.id;
+  const chips = STEPS.map((s) => { const d = n.steps.find((x) => x.step === s.key); const missed = !d && daysBetween(s.due(n), TODAY) > 0 && !n.closed;
+    return `<span class="pill ${d ? "paid" : missed ? "rejected" : "filed"}" title="${d ? `${fmtDate(d.on)}: ${esc(d.how)}` : `Due ${fmtDate(s.due(n))}`}">${d ? "✓" : missed ? "!" : "○"} ${s.label}</span>`; }).join(" ");
+  const primary = st.state === "act" || (st.state === "cancelled" && st.next) ? `<button class="btn primary" data-nstep="${n.id}">${st.next.key === "call" ? "Make the call" : "Write it"}</button>` : st.state === "confirm" ? `<button class="btn primary" data-nconfirm="${n.id}">${esc(n.carrier)} confirms it's paid</button>` : "";
+  return `<div class="card k-${st.tone}"><div><div class="who">${esc(n.insured)}</div><div class="what">${esc(n.line)} · ${esc(n.carrier)} · ${esc(n.policy)} · ${formatCents(n.dueCents)} past due</div>
+      <div class="when">${esc(st.label)}</div><div style="margin-top:6px">${chips}</div></div>
+    <div class="btns">${primary}<button class="btn" data-notice="${n.id}">${open ? "Close" : "Open"}</button></div>
+    ${open ? noticeDetail(n, st) : ""}</div>`;
+}
+
+function noticeDetail(n, st) {
+  const composing = S.compose && S.compose.kind === "notice" && S.compose.id === n.id;
+  const calling = S.calling === n.id;
+  const hist = n.steps.length ? n.steps.map((s) => `<tr><td style="white-space:nowrap;color:var(--muted);width:1%">${fmtDate(s.on)}</td><td>${esc(s.step === "extra" ? "Extra contact" : s.step === "cancelled" ? "Told it cancelled" : STEPS.find((x) => x.key === s.step).label)}: ${esc(s.how)}</td></tr>`).join("") : `<tr><td>No contact yet.</td></tr>`;
+  const script = calling ? `<div class="panel" style="margin-top:12px"><h2>Call ${esc(n.contactName)} at ${esc(n.phone)}${n.language === "es" ? " · prefers Spanish" : ""}</h2>
+      <div class="check-row"><span class="k">Say</span><span class="v" style="font-weight:400">${esc(n.financed ? "The finance company" : n.carrier)} sent a cancellation notice on the ${esc(n.line)} policy. ${formatCents(n.dueCents)} is past due. It cancels ${fmtDate(n.cancelOn)}.</span></div>
+      <div class="check-row"><span class="k">Don't say</span><span class="v" style="font-weight:400">That coverage will continue past the cancel date, or that the office can hold it.</span></div>
+      <div class="actions"><button class="btn primary" data-ncall="${n.id}|reached, will pay">Reached: will pay</button><button class="btn" data-ncall="${n.id}|left voicemail">Left voicemail</button><button class="btn" data-ncall="${n.id}|no answer">No answer</button><button class="btn" data-ncallclose>Cancel</button></div></div>` : "";
+  return `<div class="drafter">
+    <div style="color:var(--muted);font-size:15px">${esc(n.contactName)} · ${esc(n.phone)} · ${esc(n.email)} · prefers ${n.language === "es" ? "Spanish" : "English"} · notice received ${fmtDate(n.noticeOn)} · ${formatCents(n.annualCents)} a year in premium</div>
+    ${script}${composing ? composer() : ""}
+    <div class="group-title" style="margin-top:14px">What has been done</div><div class="tablewrap"><table class="data"><tbody>${hist}</tbody></table></div>
+    ${n.closed ? "" : `<div class="actions">${n.paidClaimOn ? "" : `<button class="btn" data-npaid="${n.id}">They say they paid</button>`}<button class="btn" data-nconfirm="${n.id}">${esc(n.carrier)} confirms it's paid</button><button class="btn" data-nextra="${n.id}">Write an extra reminder</button><button class="btn danger" data-nlost="${n.id}">Close: letting it cancel</button></div>`}
+    <p class="hint">Every client gets the same three reminders on the same days, and each one is logged here. That record is the office's protection if a cancelled client says nobody told them.</p></div>`;
+}
+
+function noticesView() {
+  const live = S.notices.filter((n) => !n.closed).sort((a, b) => noticeState(a).slack - noticeState(b).slack || a.cancelOn.localeCompare(b.cancelOn));
+  const closed = S.notices.filter((n) => n.closed);
+  const atRisk = live.reduce((t, n) => t + n.annualCents, 0), saved = closed.filter((n) => n.closed === "saved");
+  return `<div class="page-head"><div><h1>Payments at risk</h1><p>Cancellation notices from carriers and finance companies. Most overdue step on top.</p></div></div>
+    <div class="triage"><div><div class="k">Policies at risk</div><div class="v">${live.length}</div></div><div><div class="k">Premium at risk, per year</div><div class="v">${formatCents(atRisk)}</div></div>
+      <div><div class="k">Saved this month</div><div class="v">${saved.length}</div><div class="was">${formatCents(saved.reduce((t, n) => t + n.annualCents, 0))} a year kept</div></div></div>
+    ${live.length ? live.map(noticeCard).join("") : `<div class="alldone">No policies at risk right now.</div>`}
+    ${closed.length ? `<div class="group-title">Closed</div>${closed.map(noticeCard).join("")}` : ""}`;
+}
+
+/* ===== Policy changes: asked, sent to the carrier, came back, checked ===== */
+function changeState(e) {
+  if (e.status === "done") return { state: "done", tone: "done", label: `Done ${fmtDate(e.doneOn)}. The endorsement matches what was asked.`, slack: 999 };
+  if (e.status === "need_info") {
+    if (!e.askedClientOn) return { state: "act", tone: "you_owe", label: `Can't send it yet. Need from ${e.contactName}: ${e.need}.`, slack: daysBetween(TODAY, addBusinessDays(e.askedOn, 1)) };
+    const follow = addBusinessDays(e.askedClientOn, 2);
+    return TODAY >= follow ? { state: "act", tone: "follow_up", label: `Asked ${e.contactName} on ${fmtDate(e.askedClientOn)}. No answer yet.`, slack: daysBetween(TODAY, follow) }
+      : { state: "waiting", tone: "waiting", label: `Asked ${e.contactName} on ${fmtDate(e.askedClientOn)}. Follow up ${fmtDate(follow)}.`, slack: daysBetween(TODAY, follow) };
+  }
+  if (e.status === "new") return { state: "act", tone: "you_owe", label: `Asked ${fmtDate(e.askedOn)} (${e.askedBy}). Not sent to ${e.carrier} yet.`, slack: daysBetween(TODAY, addBusinessDays(e.askedOn, 1)) };
+  if (e.status === "sent") {
+    const since = e.lastContactOn || e.sentOn, follow = addBusinessDays(since, 3), waited = businessDaysBetween(e.sentOn, TODAY);
+    return TODAY >= follow ? { state: "act", tone: "follow_up", label: `Sent to ${e.carrier} ${plural(waited, "business day")} ago. Nothing back. Follow up today.`, slack: daysBetween(TODAY, follow) }
+      : { state: "waiting", tone: "waiting", label: `Sent to ${e.carrier} on ${fmtDate(since)}. Follow up ${fmtDate(follow)} if nothing comes back.`, slack: daysBetween(TODAY, follow) };
+  }
+  return { state: "act", tone: "reply", label: `The endorsement came back ${fmtDate(e.receivedOn)}. Check that it says what was asked.`, slack: daysBetween(TODAY, addBusinessDays(e.receivedOn, 1)) };
+}
+
+function changeMessage(e, sub, lang) {
+  const es = lang === "es";
+  if (sub === "carrier") return { to: e.service, phone: "", subject: `${e.status === "sent" ? "Following up – e" : "E"}ndorsement request – ${e.insured} – ${e.policy}`,
+    body: e.status === "sent" ? `Hello,\n\nFollowing up on the endorsement request for ${e.insured}, policy ${e.policy}, sent on ${fmtDate(e.sentOn)}:\n\n${e.what}.\n\nPlease send the endorsement, or let me know what is still needed.${sig()}`
+      : `Hello,\n\nPlease endorse policy ${e.policy} for ${e.insured}, effective ${fmtDateL(TODAY, "en")}:\n\n${e.what}.\n\nPlease send the endorsement and any change in premium when it is processed.${sig()}` };
+  if (sub === "ask") { const need = es && e.needEs ? e.needEs : e.need;
+    return es ? { to: e.email, phone: e.phone, subject: `Para hacer el cambio en su póliza necesitamos un dato`, body: `Hola ${e.contactName},\n\nPara hacer el cambio que pidió en su póliza de ${lineL(e.line, "es")} necesitamos: ${need}.\n\nPuede responder a este correo o llamarnos al ${AGENCY.phone}.${sigEs()}`, text: `${AGENCY.name}: para hacer el cambio en su póliza necesitamos ${need}. Puede responder a este mensaje o llamarnos al ${AGENCY.phone}.` }
+      : { to: e.email, phone: e.phone, subject: `One thing needed to make your policy change`, body: `Hi ${e.contactName},\n\nTo make the change you asked for on your ${e.line} policy we need: ${need}.\n\nYou can reply to this email or call us at ${AGENCY.phone}.${sig()}`, text: `${AGENCY.name}: to make your policy change we need ${need}. Reply here or call us at ${AGENCY.phone}.` }; }
+  // sub === "done": tell the client it is finished
+  return es ? { to: e.email, phone: e.phone, subject: `El cambio en su póliza está hecho`, body: `Hola ${e.contactName},\n\nEl cambio que pidió en su póliza de ${lineL(e.line, "es")} (${e.policy}) ya está hecho y lo revisamos contra lo que pidió. El cambio, como lo registró la aseguradora:\n\n${e.what}\n\nSi algo no está bien, llámenos al ${AGENCY.phone}.${sigEs()}`, text: `${AGENCY.name}: el cambio en su póliza ${e.policy} ya está hecho y revisado. Si algo no está bien, llámenos al ${AGENCY.phone}.` }
+    : { to: e.email, phone: e.phone, subject: `Your policy change is done`, body: `Hi ${e.contactName},\n\nThe change you asked for on your ${e.line} policy (${e.policy}) is done, and we checked the endorsement against what you asked for:\n\n${e.what}\n\nIf anything looks wrong, call us at ${AGENCY.phone}.${sig()}`, text: `${AGENCY.name}: the change on your policy ${e.policy} is done and checked. If anything looks wrong, call us at ${AGENCY.phone}.` };
+}
+
+function changeCard(e) {
+  const st = changeState(e), composing = S.compose && S.compose.kind === "change" && S.compose.id === e.id;
+  let btns = "";
+  if (e.status === "need_info") btns = `<button class="btn primary" data-compose="change:${e.id}:ask">${e.askedClientOn ? "Ask again" : `Ask ${esc(e.contactName)}`}</button><button class="btn" data-egot="${e.id}">They sent it</button>`;
+  else if (e.status === "new") btns = `<button class="btn primary" data-compose="change:${e.id}:carrier">Send to ${esc(e.carrier)}</button>`;
+  else if (e.status === "sent") btns = `<button class="btn ${st.state === "act" ? "primary" : ""}" data-compose="change:${e.id}:carrier">Write follow-up</button><button class="btn" data-eback="${e.id}">It came back</button>`;
+  else if (e.status === "received") btns = `<button class="btn primary" data-eok="${e.id}">It's right</button><button class="btn danger" data-ewrong="${e.id}">It's wrong</button>`;
+  else btns = `<button class="btn" data-compose="change:${e.id}:done">Tell ${esc(e.contactName)}</button>`;
+  return `<div class="card k-${st.tone}"><div><div class="who">${esc(e.insured)}</div><div class="what">${esc(e.what)}</div>
+      <div class="when">${esc(e.line)} · ${esc(e.carrier)} · ${esc(e.policy)}</div><div class="when"><span class="status ${st.tone === "reply" ? "done" : st.tone}">${esc(st.label)}</span></div></div>
+    <div class="btns">${btns}</div>${composing ? composer() : ""}</div>`;
+}
+
+function changesView() {
+  const live = S.changes.filter((e) => e.status !== "done").sort((a, b) => changeState(a).slack - changeState(b).slack);
+  const done = S.changes.filter((e) => e.status === "done");
+  return `<div class="page-head"><div><h1>Policy changes</h1><p>A change isn't finished when it is sent. It is finished when the endorsement comes back and says what the client asked for.</p></div></div>
+    ${live.length ? live.map(changeCard).join("") : `<div class="alldone">No changes in progress.</div>`}
+    ${done.length ? `<div class="group-title">Finished</div>${done.map(changeCard).join("")}` : ""}`;
+}
+
+/* ===== Messages ===== */
+function composeData() {
+  const k = S.compose; if (!k) return null;
+  if (k.kind === "cert") { const c = byId(S.certs, k.id); return c ? { ...certMessage(c), phone: "", note: `A copy goes to ${c.from}.` } : null; }
+  if (k.kind === "notice") { const n = byId(S.notices, k.id); return n ? { to: n.email, phone: n.phone, ...noticeMessage(n, k.step === "extra" ? "first" : k.step, k.lang) } : null; }
+  const e = byId(S.changes, k.id); return e ? changeMessage(e, k.sub, k.lang) : null;
+}
+function composer() {
+  const k = S.compose, d = composeData(); if (!d) return "";
+  const text = k.channel === "text", toClient = k.kind === "notice" || (k.kind === "change" && k.sub !== "carrier");
+  return `<div class="drafter">
+    ${toClient ? `<div class="langs"><button class="chip" data-clang="en" aria-pressed="${k.lang === "en"}">English</button><button class="chip" data-clang="es" aria-pressed="${k.lang === "es"}">Español</button>
+      <span style="width:12px"></span><button class="chip" data-cchan="text" aria-pressed="${text}">Text message</button><button class="chip" data-cchan="email" aria-pressed="${!text}">Email</button></div>` : ""}
+    <label>To</label><input id="d-to" value="${esc(text ? d.phone : d.to)}"${text ? ' inputmode="tel"' : ""}>
+    ${text ? "" : `<label>Subject</label><input id="d-subj" value="${esc(d.subject)}">`}
+    <label>Message</label><textarea id="d-body"${text ? ' style="min-height:130px"' : ""}>${esc(text ? d.text : d.body)}</textarea>
+    <div id="send-check" class="flags" style="margin-top:10px"></div>
+    <p class="hint">${text ? "Sends from the office's texting number. A text longer than 160 characters goes out as more than one message." : `Sends from the office inbox${k.kind === "cert" ? " with the certificate attached" : ""}. ${d.note || "A copy goes to Sent Items."}`} You get 8 seconds to undo.</p>
+    <div class="actions"><button class="btn primary" data-csend>${text ? "Send text" : "Send email"}</button><button class="btn" data-cclose>Cancel</button></div></div>`;
+}
+
+/* ===== Today: one list across all three kinds of work, least slack first ===== */
+function queue() {
+  const items = [];
+  for (const k of S.certs) { const st = certStatus(k); if (st === "issued" || st === "waiting") continue;
+    items.push({ kind: "Certificate", who: k.insured, what: `For ${k.holder}: ${CERT_LABEL[st].toLowerCase()}`, when: `${certAge(k)}${k.why ? `. ${k.why}` : ""}`, slack: daysBetween(TODAY, certDue(k)), tone: CERT_TONE[st], view: "certs", open: ["openCert", k.id] }); }
+  for (const n of S.notices) { const st = noticeState(n); if (!["act", "confirm", "cancelled"].includes(st.state) || (st.state === "cancelled" && !st.next)) continue;
+    items.push({ kind: "Payment", who: n.insured, what: `${n.line}: ${formatCents(n.dueCents)} past due`, when: st.label, slack: st.slack, tone: st.tone, view: "notices", open: ["openNotice", n.id] }); }
+  for (const e of S.changes) { const st = changeState(e); if (st.state !== "act") continue;
+    items.push({ kind: "Policy change", who: e.insured, what: e.what, when: st.label, slack: st.slack, tone: st.tone, view: "changes", open: ["openChange", e.id] }); }
+  return items.sort((a, b) => a.slack - b.slack);
+}
+const slackWord = (s) => (s < 0 ? `${plural(-s, "day")} late` : s === 0 ? "Due today" : s === 1 ? "Due tomorrow" : `${s} days left`);
+function todayView() {
+  const q = queue(), late = q.filter((x) => x.slack < 0).length;
+  const waiting = S.certs.filter((k) => certStatus(k) === "waiting").length + S.notices.filter((n) => noticeState(n).state === "waiting").length + S.changes.filter((e) => changeState(e).state === "waiting").length;
+  return `<section class="sec"><h1>Do these in this order<span class="count">${q.length}</span></h1>
+    <p class="lead">Certificates, payments and policy changes in one list. The one that is most overdue is on top, not the one that called most recently.${late ? ` ${late} ${late === 1 ? "is" : "are"} already late.` : ""}</p>
+    ${q.length ? q.map((x) => `<div class="card k-${x.tone}"><div><div class="who">${esc(x.who)}</div><div class="what">${esc(x.what)}</div><div class="when">${esc(x.when)}</div></div>
+      <div class="btns" style="align-items:center"><span class="pill filed">${x.kind}</span><span class="status ${x.slack < 0 ? "you_owe" : x.slack === 0 ? "follow_up" : "waiting"}" style="white-space:nowrap">${slackWord(x.slack)}</span><button class="btn primary" data-goto="${x.view}|${x.open[0]}|${x.open[1]}">Open</button></div></div>`).join("") : `<div class="alldone">Nothing needs you right now.</div>`}
+    <p class="hint">${plural(waiting, "item")} waiting on someone else. Each has its own follow-up date and comes back to this list when that date arrives.</p></section>`;
+}
+
+function activityView() {
+  return `<div class="page-head"><div><h1>Activity</h1><p>What was done today, newest first.</p></div></div>
+  <div class="tablewrap"><table class="data"><thead><tr><th>When</th><th>What</th><th>Client</th></tr></thead><tbody>
+  ${S.audit.length ? S.audit.map((a) => `<tr><td style="white-space:nowrap">${esc(a.at)}</td><td>${esc(a.action)}</td><td>${esc(a.ref)}</td></tr>`).join("") : `<tr><td colspan="3">Nothing yet today.</td></tr>`}</tbody></table></div>`;
+}
+
+/* ===== Render and events ===== */
+const VIEWS = ["today", "certs", "notices", "changes", "activity"];
+function render() {
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-current", b.dataset.view === S.view ? "page" : "false"));
+  let html;
+  try { html = { certs: certsView, notices: noticesView, changes: changesView, activity: activityView }[S.view]?.() ?? todayView(); }
+  catch (err) { console.error(err); html = `<div class="flag block"><b>Couldn't show this screen</b><span class="text">Nothing was lost. Go back to Today and try again.</span></div><div class="actions"><button class="btn primary" data-recover>Back to Today</button></div>`; }
+  $("#app").innerHTML = html; bind();
+  // Opening an item reads it again, live.
+  const openId = S.openCert || S.openNotice || S.openChange;
+  DESK.opened(openId, openId && (byId(S.certs, openId) || byId(S.notices, openId) || byId(S.changes, openId)), () => render());
+  try { parent.postMessage({ type: "desk-summary", desk: "service", items: queue().map((x) => ({ who: x.who, what: `${x.kind}: ${x.what}`, when: x.when, slack: x.slack, tone: x.tone, view: x.view, focus: x.open })) }, "*"); } catch {}
+}
+function on(sel, fn) { document.querySelectorAll(sel).forEach((el) => (el.onclick = (e) => { e.stopPropagation(); fn(el); })); }
+const closePanels = () => { S.compose = null; S.calling = null; };
+function logStep(n, step, how) { n.steps.push({ step, on: TODAY, how }); }
+
+function bind() {
+  on("[data-recover]", () => { S = { ...S, view: "today", openCert: null, openNotice: null, openChange: null, compose: null, calling: null }; save(); render(); });
+  on("[data-goto]", (b) => { const [view, key, id] = b.dataset.goto.split("|"); closePanels(); S.view = view; S[key] = id; save(); render();
+    const el = document.querySelector(`[data-cert="${id}"],[data-notice="${id}"],[data-compose^="change:${id}:"],[data-eok="${id}"]`); if (el) el.closest(".card").scrollIntoView({ block: "start" }); });
+
+  // Certificates
+  on("[data-cert]", (b) => { closePanels(); S.openCert = S.openCert === b.dataset.cert ? null : b.dataset.cert; save(); render(); });
+  on("[data-res]", (b) => { const [id, key, what] = b.dataset.res.split("|"); const k = byId(S.certs, id); k.res = k.res || {};
+    const p = checkCert(k).problems.find((x) => x.key === key), pol = policyOf(p.policy);
+    if (what === "ask") { k.res[key] = "ask";
+      if (!S.changes.some((e) => e.certKey === `${id}|${key}` && e.status !== "done")) S.changes.unshift({ id: `e${Date.now()}`, insured: k.insured, contactName: k.contactName, phone: "", email: k.from, language: k.language, policy: pol.number, line: pol.line, carrier: pol.carrier, service: pol.service,
+        what: p.kind === "limit" ? `Increase ${p.name.toLowerCase()} to ${usd(p.value)}` : `Add ${WORDING[p.name].toLowerCase()}`, askedOn: TODAY, askedBy: `needed for the ${k.holder} certificate`, status: "new", certKey: `${id}|${key}`, patch: { policy: p.policy, kind: p.kind, name: p.name, value: p.value } });
+      log(`Certificate for ${k.holder}: asking ${pol.carrier} to add ${p.short}`, k.insured); toast("Added to Policy changes"); }
+    else if (what === "without") { k.res[key] = "without"; log(`Certificate for ${k.holder}: will go out without ${p.short}`, k.insured); }
+    else delete k.res[key];
+    closePanels(); save(); render(); });
+  on("[data-reissue]", (b) => { const old = byId(S.certs, b.dataset.reissue), id = `k${Date.now()}`;
+    S.certs.unshift({ ...clone(old), id, receivedOn: TODAY, issuedOn: undefined, res: {}, why: "New certificate for an existing holder." }); S.openCert = id; log(`Started a new certificate for ${old.holder}`, old.insured); save(); render(); scrollTo(0, 0); });
+
+  // Payments at risk
+  on("[data-notice]", (b) => { closePanels(); S.openNotice = S.openNotice === b.dataset.notice ? null : b.dataset.notice; save(); render(); });
+  on("[data-nstep]", (b) => { const n = byId(S.notices, b.dataset.nstep), st = noticeState(n); closePanels(); S.openNotice = n.id;
+    if (st.next.key === "call") S.calling = n.id; else S.compose = { kind: "notice", id: n.id, step: st.next.key, lang: n.language === "es" ? "es" : "en", channel: "text" };
+    save(); render(); });
+  on("[data-nextra]", (b) => { const n = byId(S.notices, b.dataset.nextra); closePanels(); S.compose = { kind: "notice", id: n.id, step: "extra", lang: n.language === "es" ? "es" : "en", channel: "text" }; render(); });
+  on("[data-ncallclose]", () => { S.calling = null; render(); });
+  on("[data-ncall]", (b) => { const [id, how] = b.dataset.ncall.split("|"); const n = byId(S.notices, id); logStep(n, "call", how); S.calling = null; log(`Called about the cancellation notice: ${how}`, n.insured); save(); render(); toast("Call logged"); });
+  on("[data-npaid]", (b) => { const n = byId(S.notices, b.dataset.npaid); n.paidClaimOn = TODAY; log(`${n.contactName} says the payment was made. To confirm with ${n.carrier}`, n.insured); save(); render(); });
+  on("[data-nconfirm]", (b) => { const n = byId(S.notices, b.dataset.nconfirm); n.closed = "saved"; n.closedOn = TODAY; closePanels(); log(`${n.carrier} confirmed payment. Policy kept`, n.insured); save(); render(); toast("Policy kept"); });
+  on("[data-nlost]", (b) => { const n = byId(S.notices, b.dataset.nlost); n.closed = "lost"; n.closedOn = TODAY; n.closedNote = "The client chose to let it cancel."; closePanels(); log("Closed: the client is letting the policy cancel", n.insured); save(); render(); });
+
+  // Policy changes
+  on("[data-egot]", (b) => { const e = byId(S.changes, b.dataset.egot); e.status = "new"; closePanels(); log(`${e.contactName} sent what was needed`, e.insured); save(); render(); });
+  on("[data-eback]", (b) => { const e = byId(S.changes, b.dataset.eback); e.status = "received"; e.receivedOn = TODAY; closePanels(); log(`Endorsement came back from ${e.carrier}`, e.insured); save(); render(); });
+  on("[data-ewrong]", (b) => { const e = byId(S.changes, b.dataset.ewrong); e.status = "sent"; e.lastContactOn = undefined; e.sentOn = e.sentOn || TODAY; closePanels(); S.compose = { kind: "change", id: e.id, sub: "carrier", lang: "en", channel: "email" };
+    log(`Endorsement from ${e.carrier} doesn't match what was asked. Sending it back`, e.insured); save(); render(); });
+  on("[data-eok]", (b) => { const e = byId(S.changes, b.dataset.eok); e.status = "done"; e.doneOn = TODAY;
+    if (e.patch) { const pp = (S.policyPatch[e.patch.policy] = S.policyPatch[e.patch.policy] || { limits: {}, has: {} });
+      if (e.patch.kind === "limit") pp.limits[e.patch.name] = e.patch.value; else pp.has[e.patch.name] = `Added by endorsement, ${fmtDate(TODAY)}`; }
+    closePanels(); S.compose = { kind: "change", id: e.id, sub: "done", lang: e.language === "es" ? "es" : "en", channel: e.phone ? "text" : "email" };
+    log(`Endorsement checked: it matches what was asked (${e.what})`, e.insured); save(); render(); toast(e.patch ? "Policy updated. The certificate is ready." : "Checked"); });
+
+  // Messages
+  on("[data-compose]", (b) => { const [kind, id, sub] = b.dataset.compose.split(":"); const same = S.compose && S.compose.kind === kind && S.compose.id === id && S.compose.sub === sub; closePanels();
+    if (!same) { const e = kind === "change" ? byId(S.changes, id) : null;
+      S.compose = { kind, id, sub, lang: e && e.language === "es" && sub !== "carrier" ? "es" : "en", channel: kind === "change" && sub !== "carrier" && e.phone ? "text" : "email" }; }
+    render(); });
+  on("[data-clang]", (b) => { S.compose.lang = b.dataset.clang; render(); });
+  on("[data-cchan]", (b) => { S.compose.channel = b.dataset.cchan; render(); });
+  on("[data-cclose]", () => { S.compose = null; render(); });
+  on("[data-csend]", () => { const k = S.compose, text = k.channel === "text", to = $("#d-to").value.trim(), body = $("#d-body").value, ref = `${k.kind}:${k.id}:${k.sub || k.step || ""}`;
+    if (text) { const probs = [];
+      if (to.replace(/\D/g, "").length < 10) probs.push("Add a mobile number with the area code.");
+      if (body.trim().length < 20) probs.push("The message is empty or too short.");
+      if (probs.length) { $("#send-check").innerHTML = probs.map((p) => `<div class="flag block"><b>Fix</b><span class="text">${esc(p)}</span></div>`).join(""); return; }
+    } else if (!precheck({ to: to.split(",").map((x) => x.trim()).filter(Boolean), subject: $("#d-subj").value, body, taskId: ref, kind: k.kind })) return;
+    const how = `${text ? "text" : "email"}${k.lang === "es" ? ", Spanish" : ""}`;
+    S.compose = null; render();
+    queueSend(`${text ? "text" : "email"} to ${to}`, () => { S.recentSends.push({ taskId: ref, kind: k.kind, at: Date.now() });
+      if (k.kind === "cert") { const c = byId(S.certs, k.id); c.issuedOn = TODAY; log(`Certificate sent to ${c.holder} (${to})`, c.insured); }
+      else if (k.kind === "notice") { const n = byId(S.notices, k.id); logStep(n, k.step, how); log(`${k.step === "cancelled" ? "Told the client the policy cancelled" : k.step === "final" ? "Final cancellation reminder sent" : k.step === "extra" ? "Extra payment reminder sent" : "First cancellation notice sent"} (${how})`, n.insured); }
+      else { const e = byId(S.changes, k.id);
+        if (k.sub === "carrier") { if (e.status === "sent") e.lastContactOn = TODAY; else { e.status = "sent"; e.sentOn = TODAY; } log(`Endorsement request sent to ${e.carrier}: ${e.what}`, e.insured); }
+        else if (k.sub === "ask") { e.askedClientOn = TODAY; log(`Asked ${e.contactName} for what is needed (${how})`, e.insured); }
+        else { e.toldOn = TODAY; log(`Told ${e.contactName} the change is done (${how})`, e.insured); } }
+      save(); render(); }); });
+}
+document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => { closePanels(); S.view = b.dataset.view; history.replaceState(null, "", "#" + S.view); save(); render(); scrollTo(0, 0); }));
+$("#reset").onclick = () => DESK.resetDemo();
+DESK.onError = () => toast("Not saved. Check the connection and try again.");
+function fromHash() { const h = location.hash.slice(1); if (VIEWS.includes(h)) S.view = h; }
+addEventListener("hashchange", () => { fromHash(); render(); });
+// The home page can open a specific item.
+addEventListener("message", (e) => { const d = e.data; if (!d || d.type !== "desk-goto") return; closePanels();
+  if (VIEWS.includes(d.view)) S.view = d.view; if (Array.isArray(d.focus)) S[d.focus[0]] = d.focus[1]; save(); render(); scrollTo(0, 0); });
+fromHash(); render();
+</script>
+</body>
+</html>
