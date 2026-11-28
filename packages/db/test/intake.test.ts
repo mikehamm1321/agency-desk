@@ -99,7 +99,11 @@ describe.skipIf(!pgAvailable())("quote intake (local PostgreSQL)", () => {
     // The only personal detail outside the sealed copy is the label: no phone, answers or estimates anywhere else.
     const dump = t.psql(`select concat_ws('|', (select string_agg(w::text, '|') from public.work_items w),
       (select string_agg(x::text, '|') from public.work_refs x), (select string_agg(a::text, '|') from public.activity a))`);
-    for (const secret of ["5550100100", "95076", "1800", "Carrier B"]) expect(dump).not.toContain(secret);
+    // Whole tokens only: a bare "1800" also occurs inside random timestamps and UUIDs (".718002").
+    for (const secret of ["5550100100", "95076", "1800", "Carrier B"]) {
+      const token = new RegExp(`(^|[^0-9a-f])${secret.replace(/ /g, "\\s")}([^0-9a-f]|$)`, "i");
+      expect(dump).not.toMatch(token);
+    }
     const row = t.psql(`select purpose, work_item_id, expires_at - created_at, encode(payload, 'hex')
                           from public.transit_records where id = '${r.transitId}'`).split("|");
     expect(row.slice(0, 3)).toEqual(["quote_request", r.workItemId, "3 days"]);
