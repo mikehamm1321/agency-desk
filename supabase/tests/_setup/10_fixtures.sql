@@ -3,7 +3,11 @@
 
 -- Stable ids by name, so test SQL can say tests.id('wi_a').
 create or replace function tests.id(p_name text) returns uuid
-language sql immutable as $$ select md5('agency-desk-test:' || p_name)::uuid $$;
+-- Deterministic, and shaped as an RFC 4122 version-4 UUID (version nibble 4, variant 8), so zod's uuid check accepts it.
+language sql immutable as $$
+  select (substr(h, 1, 12) || '4' || substr(h, 14, 3) || '8' || substr(h, 18, 15))::uuid
+  from (select md5('agency-desk-test:' || p_name) as h) x
+$$;
 
 -- The signed-in users of the matrix, by name: <office>_<role>, plus stranger.
 create or replace function tests.users() returns setof text
