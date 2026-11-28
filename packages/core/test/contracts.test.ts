@@ -146,3 +146,13 @@ describe("work list (facilitator principle)", async () => {
     expect(Math.max(...Object.values(TRANSIT_MAX_DAYS))).toBeLessThanOrEqual(7);
   });
 });
+
+describe("connections and activity enums", async () => {
+  const { ConnectionStatus, ConnectionSystem, ActorKind, UPLOAD_LINK_MAX_DAYS } = await import("../src/index.ts");
+  it("match the schema's check constraints", () => {
+    expect(ConnectionStatus.options).toEqual(["pending", "active", "expired", "revoked", "error"]);
+    expect(ConnectionSystem.options).not.toContain("agency_desk");
+    expect(ActorKind.options).toEqual(["staff", "system", "client"]);
+    expect(UPLOAD_LINK_MAX_DAYS).toBeLessThanOrEqual(120);
+  });
+});

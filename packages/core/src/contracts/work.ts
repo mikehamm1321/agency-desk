@@ -66,3 +66,14 @@ export const TRANSIT_MAX_DAYS: Record<z.infer<typeof TransitPurpose>, number> = 
   quote_request: 3,
   email_attachment: 1,
 };
+
+/** A connection to a system that has a login we hold: the mailbox, QQCatalyst, a quoting API (AD-016). BTIS, carriers and
+ * CrossLink have no API, so they never get a connection. Tokens are stored encrypted, never returned. */
+export const ConnectionSystem = z.enum(["email", "qqcatalyst", "quoting"]);
+export const ConnectionStatus = z.enum(["pending", "active", "expired", "revoked", "error"]);
+
+/** Who wrote an activity row: a staff member, the server on its own (scan, purge), or a client through an upload link. */
+export const ActorKind = z.enum(["staff", "system", "client"]);
+
+/** A client's personal upload link lives at most one tax season. Offices may set it shorter, never longer. */
+export const UPLOAD_LINK_MAX_DAYS = 120;
