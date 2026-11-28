@@ -92,8 +92,11 @@ test("happy path: create, list, patch, add a checklist item, read details", asyn
   const list = await call("GET", "/api/desk/work", { token: aOwner });
   expect(list.status).toBe(200);
   const items = (list.json as { items: unknown[] }).items.map((x) => WorkItem.parse(x));
-  expect(items.map((x) => x.id)).toEqual([item.id]);
-  expect((await call("GET", "/api/desk/work?type=agency_bill", { token: aOwner })).json).toEqual({ items: [item] });
+  // Office A also has the seeded sample work (tests.seed): a tax season item and an agency bill.
+  expect(items.map((x) => x.id).sort()).toEqual([item.id, tid("wi_a"), tid("wi_bill_a")].sort());
+  const bills = (await call("GET", "/api/desk/work?type=agency_bill", { token: aOwner })).json as { items: WorkItem[] };
+  expect(bills.items.map((x) => x.id).sort()).toEqual([item.id, tid("wi_bill_a")].sort());
+  expect(bills.items.find((x) => x.id === item.id)).toEqual(item);
   expect((await call("GET", "/api/desk/work?type=renewal", { token: aOwner })).json).toEqual({ items: [] });
 
   const patched = await call("PATCH", `/api/desk/work/${item.id}`, { token: aOwner, body: {
@@ -233,7 +236,8 @@ test("404 not_found for another office's ids, unknown ids and refs not on the ca
     expect(r.status, `${m} ${path}`).toBe(404);
     expect(r.json).toEqual({ error: "not_found" });
   }
-  expect((await call("GET", "/api/desk/work", { token: bOwner })).json).toEqual({ items: [] });
+  const bList = ((await call("GET", "/api/desk/work", { token: bOwner })).json as { items: WorkItem[] }).items.map((x) => x.id);
+  expect(bList.sort()).toEqual([tid("wi_b"), tid("wi_bill_b")].sort());
   const unknown = "6f1d2c3b-4a5e-4f60-8a7b-1c2d3e4f5a6b";
   for (const path of [`/api/desk/work/${unknown}`, "/api/desk/work/not-a-uuid", "/api/desk/work/' or 1=1 --"]) {
     const r = await call("PATCH", path, { token: aOwner, body: { status: "open" } });
@@ -267,7 +271,7 @@ test("the desk-store client works end to end against the real routes", async () 
       fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), authorization: `Bearer ${aFront}` } })) as typeof fetch,
   });
   const list = await store.listWork({ type: "agency_bill" });
-  expect(list.map((x) => x.id)).toEqual([item.id]);
+  expect(list.map((x) => x.id).sort()).toEqual([item.id, tid("wi_bill_a")].sort());
   const updated = await store.updateWork(item.id, { status: "open", nextStep: "Check the statement again", checklist: [{ id: item.checklist[0]!.id, status: "checked" }] });
   expect(WorkItem.parse(updated)).toMatchObject({ status: "open", closedAt: null, nextStep: "Check the statement again" });
   const details = await store.readDetails({ system: "email", kind: "agency_bill", externalId: "s1" });

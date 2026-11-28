@@ -1,7 +1,7 @@
 // Test databases on the local PostgreSQL 16 that scripts/pg-test.mjs runs (AD-024). Each call makes its own database,
 // applies the same files in the same order as pg-test.mjs (supabase/tests/_setup/*.sql, then supabase/migrations/*.sql),
-// seeds the shared fixtures (tests.seed(): offices a and b, one user per staff role, a stranger) and clears the
-// fixture work list so tests start from an empty one. Used by packages/db/test and tests/e2e/api.
+// seeds the shared fixtures (tests.seed(): offices a and b, one user per staff role, a stranger, and each office's
+// sample work items wi_<office> and wi_bill_<office>). Used by packages/db/test and tests/e2e/api.
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
@@ -29,7 +29,9 @@ const sqlFiles = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((f)
 
 /** The fixtures' stable ids, as tests.id(name) computes them in SQL. */
 export function tid(name: string): string {
-  const h = createHash("md5").update(`agency-desk-test:${name}`).digest("hex");
+  const m = createHash("md5").update(`agency-desk-test:${name}`).digest("hex");
+  // As in 10_fixtures.sql: version nibble 4, variant 8, so the ids are v4-shaped UUIDs.
+  const h = `${m.slice(0, 12)}4${m.slice(13, 16)}8${m.slice(17)}`;
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
@@ -47,10 +49,7 @@ export function createTestDb(tag: string): TestDb {
       const r = psql(name, ["-f", f]);
       if (r.status !== 0) throw new Error(`${f.slice(ROOT.length + 1)}: ${r.stderr.split("\n")[0]}`);
     }
-    // The fixture work items have ids made by md5 (tests.id), which are not RFC 9562 UUIDs as the WorkItem contract
-    // requires; real rows get gen_random_uuid(). Keep the offices, staff and users; start with an empty work list.
-    const seed = psql(name, ["-c", `select tests.seed();
-      delete from public.upload_links; delete from public.transit_records; delete from public.work_items;`]);
+    const seed = psql(name, ["-c", "select tests.seed();"]);
     if (seed.status !== 0) throw new Error(`seed: ${seed.stderr.split("\n")[0]}`);
   } catch (e) {
     drop();

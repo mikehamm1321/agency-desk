@@ -90,7 +90,8 @@ describe.skipIf(!up)("work list as staff (local PostgreSQL)", () => {
       expect(list.map((x) => x.id)).toContain(itemA.id);
     }
     expect((await listWork(A.agent, { type: "renewal" })).map((x) => x.id)).toEqual([itemA.id]);
-    expect(await listWork(A.agent, { type: "agency_bill" })).toEqual([]);
+    // The seeded agency bill (tests.seed) is the only one, and seeded rows parse with the contract.
+    expect((await listWork(A.agent, { type: "agency_bill" })).map((x) => x.id)).toEqual([tid("wi_bill_a")]);
 
     const patched = await patchWork(A.agent, itemA.id, { assignee: "Sample Preparer A", nextStep: "Call the carrier", dueOn: null });
     expect(patched).toMatchObject({ assignee: "Sample Preparer A", nextStep: "Call the carrier", dueOn: null });
@@ -116,7 +117,7 @@ describe.skipIf(!up)("work list as staff (local PostgreSQL)", () => {
     // Office B's own work stays in B.
     const itemB = await createWork(B.front, create({ label: "Sample B Client" }));
     expect((await listWork(A.owner)).map((x) => x.id)).not.toContain(itemB.id);
-    expect((await listWork(B.owner)).map((x) => x.id)).toEqual([itemB.id]);
+    expect((await listWork(B.owner)).map((x) => x.id).sort()).toEqual([itemB.id, tid("wi_b"), tid("wi_bill_b")].sort());
     // B cannot assign A's staff to its work.
     expect(await code(patchWork(B.owner, itemB.id, { assignee: "Sample Preparer A" }))).toBe("invalid_input");
     expect(await code(patchWork(B.owner, itemB.id, { assignee: tid("staff_a_preparer") }))).toBe("invalid_input");
