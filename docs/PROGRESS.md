@@ -13,7 +13,6 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
   applying migrations, flipping the desk and upload pages from their memory stores. Anthropic key and evaluation budget
   (K4): record real reader replies (`node scripts/eval-extract.mjs --live --max-usd N --samples`). Resend and Turnstile
   (K5, K6) and `TRANSIT_KEY` (K7) for the intake in production. Office answers Q1 to Q6. QQCatalyst partner access (K10).
-- **Watch:** one `scripts/check.mjs` run in a fresh worktree failed once and passed on rerun; find the flaky test.
 - **BTIS: email tracking only.** Working branch `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in
   use. No real data anywhere.
 
