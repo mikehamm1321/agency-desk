@@ -2,12 +2,16 @@
 
 Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 
-## Now
-- **Facilitator principle adopted (2026-11-28):** we are not the database (PLAN.md). Contracts gained `work.ts`; AD-014 rewritten for the work-list schema; AD-015 added (connector facts).
-- **Wave 1 running (started 2026-11-28):** AD-010, AD-012, AD-014 (Opus workers in `.claude/worktrees/AD-0xx`,
-  branches `task/AD-0xx`), AD-013, AD-015, AD-016 (Sonnet researchers writing `docs/research/`). Each is reviewed with
-  `scripts/review-pack.mjs` and merged one at a time with `scripts/merge-card.mjs`.
-- **BTIS: email tracking only** (Michael, 2026-11-28); no portal filling. The only browser extension is for CrossLink Online.
+## Now (2026-11-28, evening)
+- **Merged:** wave 0; AD-010 golden tests; AD-012 form fixtures; AD-013, AD-015, AD-016 research; AD-014 schema and
+  RLS (after a security review); AD-017 2026 form definitions; AD-020 core port; AD-021 form reader (replay only);
+  AD-022 desk data layer; AD-030 public calculator. Check: 381 unit tests, RLS suite, build, browser tests on desktop
+  and phone.
+- **Running:** AD-040 upload links and client page; AD-043 CrossLink data sheet; AD-024 server data access and desk API.
+- **Blocked on Michael:** Supabase projects (K2) for AD-023 login and applying the schema; Anthropic key and evaluation
+  budget (K4) to record real reader replies (`node scripts/eval-extract.mjs --live --max-usd N --samples`); Resend and
+  Turnstile (K5, K6) for AD-031 intake.
+- **BTIS: email tracking only.** The only browser extension is for CrossLink Online.
 - Working branch: `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in use. No real data anywhere.
 
 ## Wave 0 (lead)
