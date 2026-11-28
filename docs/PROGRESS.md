@@ -47,3 +47,9 @@ Worktrees: each installs in about 8 s and passes `scripts/check.mjs` (checked fo
   with `Math.round`, so $1,000 to $1,100.04 is 1000 bps and not re-shopped; `businessDaysBetween` loops forever on an
   invalid later date (left out of the grid; the port must refuse it). Recommendation: fix all of these in the port
   (cents are integers, invalid input throws) and record each change in the golden as a deliberate difference.
+- **AD-014 merged (2026-11-28)** after an independent security review (13 findings, all fixed, each proven by a
+  throwaway migration that undoes it). Before applying to the real Supabase projects (AD-023): run
+  `select rolbypassrls from pg_roles where rolname = 'postgres'` and confirm the definer functions run as a
+  non-superuser BYPASSRLS owner, as in the test shim; enable MFA (aal2) in Supabase Auth, since the database now refuses aal1.
+  Choices kept: owner adds staff by user id (a wrong id only confirms a UUID the owner already holds); a reference of
+  exactly nine bare digits is refused as a possible SSN.
