@@ -2,17 +2,24 @@
 
 Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 
-## Now (2026-11-28, night)
-- **Merged:** wave 0; AD-010, 012, 013, 014, 015, 016, 017 (wave 1 and the 2026 form definitions); AD-020 core port;
-  AD-021 reader (replay only); AD-022 desk data layer; AD-024 server data access (security reviewed); AD-030 public
-  calculator; AD-031 quote intake; AD-040 upload page; AD-042 tax desk; AD-043 CrossLink data sheet; AD-044 security
-  tests; AD-051 Spanish and accessibility review. Check: 617 unit tests, RLS suite (migrations 0001-0009), build,
-  browser tests on desktop and phone.
-- **Running:** AD-052 Spanish and accessibility fixes.
-- **Blocked on Michael:** Supabase projects (K2): staff login (AD-023), the real transit store and bucket (AD-041),
-  applying migrations, flipping the desk and upload pages from their memory stores. Anthropic key and evaluation budget
-  (K4): record real reader replies (`node scripts/eval-extract.mjs --live --max-usd N --samples`). Resend and Turnstile
-  (K5, K6) and `TRANSIT_KEY` (K7) for the intake in production. Office answers Q1 to Q6. QQCatalyst partner access (K10).
+## Now (2026-11-28, end of day)
+- **Everything that needs no keys is merged.** Waves 0-1; AD-017 (2026 forms); AD-020 core port; AD-021 reader (replay
+  only); AD-022 desk data layer; AD-024 server data access (security reviewed); AD-030 calculator; AD-031 intake;
+  AD-033 quote requests desk and one home over five desks; AD-034 desk polish (topic, tax counts); AD-040 upload page;
+  AD-042 tax desk; AD-043 CrossLink sheet; AD-044 security tests; AD-051/052 Spanish and accessibility; AD-053 agency
+  phone. Check: 621 unit tests, RLS suite (migrations 0001-0011), build, about 380 browser tests on desktop and phone.
+- **Nothing running.** No worktrees open.
+- **Next, each blocked on Michael:**
+  - Supabase projects (K2): AD-023 staff login with two-step sign-in; AD-041 real stores (transit bucket and records,
+    upload store, tax desk store, intake on the database, office settings incl. phone and rates); apply migrations
+    0001-0011 (check `rolbypassrls` for postgres first); flip the desk, upload and tax desk from memory stores.
+  - Anthropic key and evaluation budget (K4): record real reader replies and run the live evaluation
+    (`node scripts/eval-extract.mjs --live --max-usd N --samples`, then the full set).
+  - Resend, Turnstile and `TRANSIT_KEY` (K5-K7): the intake in production. Vercel project and domain (K3).
+  - Office answers: Q1 CrossLink Desktop or Online (AD-054 extension or AD-055 helper), Q4 email provider (AD-060
+    mailbox scan; also sample BTIS emails with client details removed), Q6 carrier appointments (quoting APIs, AD-016),
+    the K8 screen capture at the office.
+  - QQCatalyst partner access (K10; OrangePartnerProgram@vertafore.com): AD-061 connector, then AD-062 to AD-064.
 - **BTIS: email tracking only.** Working branch `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in
   use. No real data anywhere.
 
