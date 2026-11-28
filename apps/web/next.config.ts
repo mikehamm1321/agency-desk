@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       // The public calculator (AD-030) is framed by agencies' own sites; later rules win for the same key.
       { source: "/q/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https:; base-uri 'self'; object-src 'none'; form-action 'self'" }] },
+      // Client upload pages (AD-040): never send the page address to another site.
+      { source: "/u/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
 };
