@@ -3,6 +3,8 @@
 // then commit, or abort the merge and print why. Never merge two branches between test runs.
 //   node scripts/merge-card.mjs AD-021 task/AD-021 "AD-021: form reader"
 import { spawnSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { ROOT } from "./lib/run.mjs";
 
 const [id, branch, message] = process.argv.slice(2);
@@ -20,6 +22,8 @@ const c = spawnSync("node", ["scripts/check.mjs", "--full"], { cwd: ROOT, encodi
 console.log(c.stdout.trim());
 if (c.status !== 0) {
   git("merge", "--abort");
+  // The build ran on the merged tree; its .next output would point at files that are gone after the abort.
+  rmSync(join(ROOT, "apps/web/.next"), { recursive: true, force: true });
   console.log(`NOT MERGED: ${id} fails the full check; sent back`);
   process.exit(1);
 }
