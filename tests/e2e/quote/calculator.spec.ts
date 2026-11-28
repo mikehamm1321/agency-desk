@@ -291,7 +291,7 @@ test("the disclaimer says a request gives no coverage and the final price can di
   }
 });
 
-test("a send that fails says so with a retry and the agency's name, never 'sent'; the retry then works", async ({ page }) => {
+test("a send that fails says so with a retry and the agency's name and phone, never 'sent'; the retry then works", async ({ page }) => {
   let fail = true;
   let posts = 0;
   await page.route("**/api/intake/quote", async (route) => {
@@ -306,7 +306,8 @@ test("a send that fails says so with a retry and the agency's name, never 'sent'
   await page.locator("#c-phone").fill("5550100100");
   await page.locator('[data-action="send"]').click();
   await expect(page.getByTestId("send-error")).toHaveText(
-    "Your request was not sent. Check your connection and try again. If it keeps happening, call Sample Agency.");
+    "Your request was not sent. Check your connection and try again. If it keeps happening, call Sample Agency at (555) 010-0100.");
+  await expect(page.getByTestId("send-error").getByRole("link", { name: "(555) 010-0100" })).toHaveAttribute("href", "tel:+15550100100");
   await expect(page.getByTestId("send-error")).toHaveAttribute("role", "alert");
   await expect(page.locator('[data-screen="done"]')).toHaveCount(0);
   await expect(page.locator('[data-screen="contact"]')).toBeVisible();
@@ -319,7 +320,7 @@ test("a send that fails says so with a retry and the agency's name, never 'sent'
   expect(posts).toBe(2);
 });
 
-test("a network failure on send in Spanish shows the Spanish message", async ({ page }) => {
+test("a network failure on send in Spanish shows the Spanish message, with the agency's phone", async ({ page }) => {
   await page.route("**/api/intake/quote", (route) => route.abort("internetdisconnected"));
   await page.goto("/q/demo?type=renters&lang=es");
   await page.locator('[data-action="see-estimate"]').click();
@@ -328,7 +329,8 @@ test("a network failure on send in Spanish shows the Spanish message", async ({ 
   await page.locator("#c-phone").fill("5550100100");
   await page.locator('[data-action="send"]').click();
   await expect(page.getByTestId("send-error")).toHaveText(
-    "Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a Sample Agency.");
+    "Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a Sample Agency al (555) 010-0100.");
+  await expect(page.getByTestId("send-error").getByRole("link", { name: "(555) 010-0100" })).toHaveAttribute("href", "tel:+15550100100");
   await expect(page.locator('[data-action="send"]')).toHaveText("Intentar de nuevo");
   await expect(page.locator('[data-screen="done"]')).toHaveCount(0);
 });

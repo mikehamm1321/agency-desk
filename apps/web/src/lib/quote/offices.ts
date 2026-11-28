@@ -2,6 +2,7 @@
 // any other slug is not found. Rate settings stay on the server: the page gets `PublicOffice` only.
 import { OfficeSlug } from "@agency/core/contracts";
 import { DEFAULT_RATE_SETTINGS, type RateSettings } from "@agency/core/quote";
+import { officePhone } from "./copy.ts";
 import type { Words } from "./questions.ts";
 
 export interface PublicOffice {
@@ -13,6 +14,8 @@ export interface PublicOffice {
   carrierNotes: Record<string, Words>;
   /** the agency's license number line for the footer; blank until office settings exist */
   licenseLine: string;
+  /** the agency's public phone (office settings `phone`), shown as "(555) 010-0100"; null when it has none */
+  phone: string | null;
 }
 
 export interface QuoteOffice extends PublicOffice {
@@ -29,6 +32,8 @@ const DEMO: QuoteOffice = {
     "Carrier C": ["Higher limits, 24/7 claims line", "Límites más altos, reclamos 24/7"],
   },
   licenseLine: "",
+  // made up: 555-01xx numbers are reserved for fiction
+  phone: "(555) 010-0100",
   settings: DEFAULT_RATE_SETTINGS,
 };
 
@@ -40,5 +45,8 @@ export function getQuoteOffice(slug: unknown): QuoteOffice | null {
 }
 
 export function toPublicOffice(o: QuoteOffice): PublicOffice {
-  return { slug: o.slug, name: o.name, demo: o.demo, carrierNotes: o.carrierNotes, licenseLine: o.licenseLine };
+  return {
+    slug: o.slug, name: o.name, demo: o.demo, carrierNotes: o.carrierNotes, licenseLine: o.licenseLine,
+    phone: officePhone(o.phone)?.display ?? null,
+  };
 }

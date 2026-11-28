@@ -97,7 +97,7 @@ test("every way a link stops working gets the same answer", async () => {
   expect(linkWorks({ ...base, uses: 5 }, NOW)).toBe(false);
   expect(linkWorks({ ...base, expiresAt: new Date(base.createdAt.getTime() + 121 * DAY_MS) }, NOW)).toBe(false);
 
-  expect(await s.resolveLink(hashToken(DEMO_TOKENS.valid))).toMatchObject({ officeId: DEMO_OFFICE.id, officeName: DEMO_OFFICE.name, source: "client_link", awaitingConfirmation: false });
+  expect(await s.resolveLink(hashToken(DEMO_TOKENS.valid))).toMatchObject({ officeId: DEMO_OFFICE.id, officeName: DEMO_OFFICE.name, officePhone: "(555) 010-0100", source: "client_link", awaitingConfirmation: false });
   for (const t of [DEMO_TOKENS.expired, DEMO_TOKENS.revoked, DEMO_TOKENS.usedUp, newToken()]) {
     expect(await s.resolveLink(hashToken(t))).toBeNull();
   }
@@ -276,6 +276,19 @@ test("copy covers both languages with the same keys, no em dashes, one name for 
   expect(COPY.es.errors.link_gone("Sample Tax Office")).toBe("Este enlace ya no funciona. Pídale uno nuevo a Sample Tax Office.");
   expect(COPY.en.errors.server_error("Sample Tax Office")).toContain("If it keeps happening, call Sample Tax Office.");
   expect(COPY.es.errors.network("Sample Tax Office")).toContain("Si sigue pasando, llame a Sample Tax Office.");
+  // With the agency's phone, every "call" or "ask" next step gives the number too.
+  const PHONE = "(555) 010-0100";
+  expect(COPY.en.errors.link_gone("Sample Tax Office", PHONE)).toBe("This link no longer works. Ask Sample Tax Office at (555) 010-0100 for a new one.");
+  expect(COPY.es.errors.link_gone("Sample Tax Office", PHONE)).toBe("Este enlace ya no funciona. Pídale uno nuevo a Sample Tax Office al (555) 010-0100.");
+  for (const code of ["bad_request", "server_error", "network"] as const) {
+    expect(COPY.en.errors[code]("Sample Tax Office", PHONE)).toContain("If it keeps happening, call Sample Tax Office at (555) 010-0100.");
+    expect(COPY.es.errors[code]("Sample Tax Office", PHONE)).toContain("Si sigue pasando, llame a Sample Tax Office al (555) 010-0100.");
+    expect(COPY.en.errors[code]("Sample Tax Office", null)).toContain("If it keeps happening, call Sample Tax Office.");
+    expect(COPY.es.errors[code]("Sample Tax Office", null)).toContain("Si sigue pasando, llame a Sample Tax Office.");
+  }
+  for (const lang of ["en", "es"] as const) {
+    for (const e of Object.values(COPY[lang].errors)) expect(e("X", PHONE)).not.toMatch(/[—–]/);
+  }
   // Nothing promises that no more is needed.
   expect(COPY.en.doneNote).toContain("The agency will tell you if it needs anything else.");
   expect(COPY.es.doneNote).toContain("La agencia le avisará si necesita algo más.");

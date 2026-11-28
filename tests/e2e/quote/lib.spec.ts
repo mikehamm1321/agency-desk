@@ -4,7 +4,7 @@ import { QuoteAnswers } from "../../../packages/core/src/contracts/quote.ts";
 import { QUOTE_FACTORS } from "../../../packages/core/src/quote/index.ts";
 import { answerProblems, answerSummary, defaultRaw, toAnswers } from "../../../apps/web/src/lib/quote/answers.ts";
 import { buildIntake } from "../../../apps/web/src/lib/quote/client.ts";
-import { COPY, dollars, languageFromAccept, languageOrNull, pageLanguage, parseLanguage } from "../../../apps/web/src/lib/quote/copy.ts";
+import { COPY, dollars, languageFromAccept, languageOrNull, officePhone, pageLanguage, parseLanguage, telParts } from "../../../apps/web/src/lib/quote/copy.ts";
 import { EMBED_HEIGHT_MESSAGE, EMBED_TOP_MESSAGE } from "../../../apps/web/src/lib/quote/embed.ts";
 import { handleEstimate } from "../../../apps/web/src/lib/quote/estimate-api.ts";
 import { getQuoteOffice, toPublicOffice } from "../../../apps/web/src/lib/quote/offices.ts";
@@ -67,8 +67,33 @@ test("only the demo office exists, and its public view carries no rates", () => 
   expect(getQuoteOffice("../demo")).toBeNull();
   expect(getQuoteOffice(42)).toBeNull();
   const pub = toPublicOffice(getQuoteOffice("demo")!);
-  expect(Object.keys(pub).sort()).toEqual(["carrierNotes", "demo", "licenseLine", "name", "slug"]);
+  expect(Object.keys(pub).sort()).toEqual(["carrierNotes", "demo", "licenseLine", "name", "phone", "slug"]);
   expect(pub.licenseLine).toBe("");
+  // A made-up number in the range kept for fiction.
+  expect(pub.phone).toBe("(555) 010-0100");
+});
+
+test("an office phone shows one way and dials as +1, and anything that is not a phone is no phone", () => {
+  const demo = { display: "(555) 010-0100", href: "tel:+15550100100" };
+  for (const raw of ["(555) 010-0100", "555-010-0100", "555.010.0100", "5550100100", " 1 555 010 0100 ", "+1 (555) 010-0100"]) {
+    expect(officePhone(raw), raw).toEqual(demo);
+  }
+  expect(officePhone("+52 55 1234 5678")).toEqual({ display: "+52 55 1234 5678", href: "tel:+525512345678" });
+  for (const raw of [null, undefined, 5550100100, "", "   ", "call us", "555-0100 ext", "123", "javascript:alert(1)", "1".repeat(16)]) {
+    expect(officePhone(raw), String(raw)).toBeNull();
+  }
+});
+
+test("telParts puts a tel: link where the phone is, and leaves a message without a phone as plain text", () => {
+  const phone = officePhone("(555) 010-0100");
+  for (const lang of ["en", "es"] as const) {
+    const text = COPY[lang].errors.sendFailed("Sample Agency", phone!.display);
+    const parts = telParts(text, phone);
+    expect(parts.filter((p) => typeof p !== "string")).toEqual([{ tel: "tel:+15550100100", text: "(555) 010-0100" }]);
+    expect(parts.map((p) => (typeof p === "string" ? p : p.text)).join("")).toBe(text);
+    const plain = COPY[lang].errors.sendFailed("Sample Agency", null);
+    expect(telParts(plain, null)).toEqual([plain]);
+  }
 });
 
 test("handleEstimate refuses before parsing anything big", () => {
@@ -132,10 +157,20 @@ test("the copy never reads as a firm price, a promised callback or coverage, and
     }
     expect(c.contactSub(false)).toContain(lang === "es" ? "El precio final puede cambiar." : "Final prices can differ.");
     expect(c.errors.sendFailed("Sample Agency")).toContain("Sample Agency");
+    expect(c.errors.sendFailed("Sample Agency", "(555) 010-0100")).not.toMatch(/[—–]/);
     expect(all).not.toContain("...");
   }
   expect(COPY.es.errors.fix).toBe("Revise las respuestas marcadas arriba.");
   expect(COPY.en.errors.fix).toBe("Check the answers marked above.");
+  // The agency's phone in the next step, and its name alone when it has no phone.
+  expect(COPY.en.errors.sendFailed("Sample Agency", "(555) 010-0100")).toBe(
+    "Your request was not sent. Check your connection and try again. If it keeps happening, call Sample Agency at (555) 010-0100.");
+  expect(COPY.es.errors.sendFailed("Sample Agency", "(555) 010-0100")).toBe(
+    "Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a Sample Agency al (555) 010-0100.");
+  expect(COPY.en.errors.sendFailed("Sample Agency", null)).toBe(
+    "Your request was not sent. Check your connection and try again. If it keeps happening, call Sample Agency.");
+  expect(COPY.es.errors.sendFailed("Sample Agency")).toBe(
+    "Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a Sample Agency.");
 });
 
 /** WCAG relative luminance of #rrggbb. */

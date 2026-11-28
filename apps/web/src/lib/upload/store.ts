@@ -24,6 +24,8 @@ export interface ResolvedLink {
   linkId: string;
   officeId: string;
   officeName: string;
+  /** the agency's public phone (office settings `phone`), or null when it has none */
+  officePhone: string | null;
   workItemId: string;
   language: Language;
   source: ClientUploadSource;
@@ -52,6 +54,8 @@ export interface PublicOffice {
   id: string;
   slug: string;
   name: string;
+  /** the agency's public phone (office settings `phone`), or null when it has none */
+  phone: string | null;
 }
 
 export interface NewClientInput {

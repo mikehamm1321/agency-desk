@@ -13,6 +13,7 @@ import type { PublicOffice } from "@/lib/quote/offices";
 import { LINES, QUESTIONS, type Question } from "@/lib/quote/questions";
 import { submitIntake } from "@/lib/quote/submit";
 import { HtmlLang } from "./HtmlLang";
+import { TelText } from "./TelText";
 import { LineIcon, ShieldMark } from "./Icons";
 import { Turnstile, type TurnstileHandle } from "./Turnstile";
 import styles from "./quote.module.css";
@@ -386,7 +387,7 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
               <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
             </form>
             {sendFailed && (
-              <p role="alert" data-testid="send-error" className="mt-4 text-sm font-semibold text-block">{t.errors.sendFailed(office.name)}</p>
+              <p role="alert" data-testid="send-error" className="mt-4 text-sm font-semibold text-block"><TelText text={t.errors.sendFailed(office.name, office.phone)} phone={office.phone} /></p>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <button type="button" className={btnPrimary} onClick={() => void send()} disabled={sending} aria-busy={sending || undefined} data-action="send">

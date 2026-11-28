@@ -4,6 +4,8 @@
 import type { Language } from "@agency/core/contracts";
 import { useRef, useState } from "react";
 import { HtmlLang } from "@/components/quote/HtmlLang";
+import { TelText } from "@/components/quote/TelText";
+import { officePhone } from "@/lib/quote/copy";
 import { COPY, formLabel, toUploadError, type UploadError } from "@/lib/upload/copy";
 import { ACCEPT_ATTR, MAX_UPLOAD_BYTES, SNIFF_BYTES, sniffType, type AcceptedType } from "@/lib/upload/filetype";
 import { UPLOAD_PATH } from "@/lib/upload/session";
@@ -43,7 +45,7 @@ function sendFile(file: File, mimeType: AcceptedType, language: Language, onProg
   });
 }
 
-export function UploadPage(props: { officeName: string; items: ClientChecklistItem[]; initialLang: Language; awaitingConfirmation: boolean }) {
+export function UploadPage(props: { officeName: string; officePhone: string | null; items: ClientChecklistItem[]; initialLang: Language; awaitingConfirmation: boolean }) {
   const [lang, setLang] = useState<Language>(props.initialLang);
   const [sent, setSent] = useState<Sent[]>([]);
   /** the last error, and which file it was about when one had started sending */
@@ -56,6 +58,8 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
   const photoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const c = COPY[lang];
+  /** as the page shows it, so the error's words and its tel: link match */
+  const phone = officePhone(props.officePhone)?.display ?? null;
 
   if (gone) return <LinkGone />;
 
@@ -80,7 +84,7 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
 
   const anyReceived = sent.some((s) => s.state === "received");
   const btn = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold";
-  const errorText = error && `${error.file ? `${c.fileLabel(error.file.n, error.file.pdf)}: ` : ""}${c.errors[error.code](props.officeName)}`;
+  const errorText = !error ? "" : `${error.file ? `${c.fileLabel(error.file.n, error.file.pdf)}: ` : ""}${c.errors[error.code](props.officeName, phone)}`;
 
   return (
     <main lang={lang} className="mx-auto min-h-dvh max-w-md bg-surface sm:my-6 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-rule sm:shadow-lg">
@@ -116,7 +120,7 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
         {/* role="alert" announces it once; no aria-live wrapper as well, or it is read twice. */}
         {error && (
           <p key={error.seq} role="alert" data-testid="upload-error" className="m-0 rounded-xl border border-block px-3 py-2 text-sm font-semibold text-block" data-error={error.code}>
-            {errorText}
+            <TelText text={errorText} phone={phone} />
           </p>
         )}
 

@@ -29,5 +29,5 @@ export default async function NewClientPage({ params, searchParams }: Props) {
     cookie: (await cookies()).get(LANG_COOKIE)?.value,
     accept: (await headers()).get("accept-language"),
   });
-  return <NewClientForm office={office.slug} officeName={office.name} initialLang={lang} />;
+  return <NewClientForm office={office.slug} officeName={office.name} officePhone={office.phone} initialLang={lang} />;
 }

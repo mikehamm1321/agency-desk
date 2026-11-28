@@ -127,7 +127,7 @@ export function createMemoryStore(opts: { seedDemo?: boolean; now?: () => Date }
       const office = offices.get(l.officeId);
       if (!office) return null;
       return {
-        linkId: l.id, officeId: l.officeId, officeName: office.name, workItemId: l.workItemId, language: l.language,
+        linkId: l.id, officeId: l.officeId, officeName: office.name, officePhone: office.phone, workItemId: l.workItemId, language: l.language,
         source: l.source, awaitingConfirmation: !confirmed(l),
       };
     },
