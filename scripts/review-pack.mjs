@@ -20,7 +20,8 @@ const files = branch
   ? git("diff", "--name-only", `${base}...${branch}`).split("\n")
   : [...git("diff", "--name-only", "HEAD").split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")];
 const changed = [...new Set(files.filter(Boolean))];
-const outside = changed.filter((f) => !isOwned(f, card.owns));
+// The card itself is always the worker's to update (its Progress section).
+const outside = changed.filter((f) => !isOwned(f, [...card.owns, `docs/tasks/${id}.md`]));
 const stat = branch ? git("diff", "--shortstat", `${base}...${branch}`) : git("diff", "--shortstat", "HEAD");
 
 console.log(`${id}: ${changed.length} files changed ${stat ? `(${stat})` : ""}`);
