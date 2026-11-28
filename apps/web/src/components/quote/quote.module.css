@@ -1,0 +1,25 @@
+/* Local tokens for the calculator, built on the app tokens in globals.css (light and dark). */
+.qc {
+  --qc-brand: var(--ink);
+  --qc-on-brand: #ffffff;
+  --qc-gold-btn: #8a6714;
+  --qc-on-gold: #ffffff;
+  --qc-pick: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  --qc-soft: color-mix(in srgb, var(--bg) 60%, var(--surface));
+  --qc-disc-bg: color-mix(in srgb, var(--warn) 10%, var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .qc {
+    --qc-brand: #2b4a86;
+    --qc-gold-btn: var(--gold);
+    --qc-on-gold: #0b1426;
+  }
+}
+:root[data-theme="dark"] .qc {
+  --qc-brand: #2b4a86;
+  --qc-gold-btn: var(--gold);
+  --qc-on-gold: #0b1426;
+}
+.embed {
+  background: transparent;
+}
