@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quote requests (sample data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142850;--gold:#A97F1E;--bg:#F6F8FB;--surface:#FFFFFF;--rule:#D6DBE4;--rule-soft:#E8EBF1;--text:#1B2333;--muted:#5A6478;
+  --block:#A8261B;--block-soft:#FBEAE8;--warn:#8F5600;--ok:#1D6B45;--info:#1F5E8C;--hl:#FFF3B8;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#0E1C3A;--gold:#D8B455;--bg:#0B1426;--surface:#12203D;--rule:#2A3A5E;--rule-soft:#1D2C4D;--text:#E6EAF2;--muted:#9AA6BD;
+  --block:#F08A80;--block-soft:#3A1C1D;--warn:#F2B860;--ok:#7FD1A4;--info:#7DB7E8;--hl:#5A4D12;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#0E1C3A;--gold:#D8B455;--bg:#0B1426;--surface:#12203D;--rule:#2A3A5E;--rule-soft:#1D2C4D;--text:#E6EAF2;--muted:#9AA6BD;
+  --block:#F08A80;--block-soft:#3A1C1D;--warn:#F2B860;--ok:#7FD1A4;--info:#7DB7E8;--hl:#5A4D12;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{background:var(--ink);color:#fff}
+.top-inner{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:12px 20px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap} .brand span{font-weight:400;opacity:.75}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sample{background:var(--gold);color:#1B1300;font-weight:600;font-size:12.5px;padding:3px 10px;border-radius:999px}
+.role{display:flex;align-items:center;gap:6px;font-size:13.5px;opacity:.9}
+.role select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 6px;color:#fff}
+.role select option{color:#111}
+.ghost{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:14px;min-height:36px}
+main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+@media (max-width:640px){main{padding:16px 16px 60px}}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:19px;margin:30px 0 4px;display:flex;align-items:baseline;gap:10px}
+h2 .count{font-size:14px;font-weight:600;color:var(--muted)}
+.lead{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.rows{display:flex;flex-direction:column;gap:8px}
+.qrow{background:var(--surface);border:1px solid var(--rule-soft);border-left:5px solid var(--info);border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.qrow.undelivered{border-left-color:var(--block)} .qrow.s-called_back{border-left-color:var(--warn)} .qrow.s-quoted{border-left-color:var(--ok)} .qrow.s-closed{border-left-color:var(--rule);opacity:.8}
+.qrow.focus{box-shadow:0 0 0 2px var(--gold)}
+@media (max-width:640px){.qrow{grid-template-columns:1fr}}
+.who{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.tag.es{border-color:var(--info);color:var(--info)}
+.delivery{margin-top:6px;font-size:15px} .delivery.no{color:var(--block);font-weight:700}
+.ref{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.step{margin-top:4px;font-size:15px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.actions{justify-content:flex-start}}
+.btn{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--gold)} .btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{background:var(--gold);color:#1B1300;border-color:var(--gold)}}
+:root[data-theme="dark"] .btn.primary{background:var(--gold);color:#1B1300;border-color:var(--gold)}
+.callback{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid var(--rule-soft);padding-top:10px}
+.callback label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;flex:1 1 260px}
+.callback input{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-weight:400;min-height:40px;width:100%}
+.quiet{background:var(--surface);border:1px dashed var(--rule);border-radius:8px;padding:14px 16px;color:var(--muted)}
+.notice{background:var(--block-soft);border:1px solid var(--block);border-radius:8px;padding:12px 16px}
+details.closed-list summary{cursor:pointer;font-weight:600;margin:28px 0 10px}
+.toast{border:1px solid var(--gold);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <button class="ghost" onclick="parent.postMessage('agr-home','*')">← Home</button><div class="brand">Sample Agency <span>Quote requests</span></div>
+    <div class="top-right">
+      <span class="sample" title="The sample requests are frozen on this day so every clock reads the same.">Sample day: Wed, Oct 21</span>
+      <label class="role">Signed in as
+        <select id="role"><option value="owner">Owner</option><option value="secretary">Secretary</option></select>
+      </label>
+      <button class="ghost" id="reset" title="Put the sample data back the way it started">Reset demo</button>
+    </div>
+  </div>
+</header>
+<main id="app"><p class="lead">Loading the quote requests…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// The Quote requests desk (AD-033). Every website and phone request is a quote_request work item (AD-031). Agency Desk
+// is not the database: the request itself (contact, answers) went to the office mailbox, so this page reads the work
+// list only and never asks for a request's details. Its changes are work-list fields, sent one at a time through
+// updateWork. Only the "Signed in as" choice sits in sessionStorage; nothing goes to persistent browser storage.
+import { createDeskStore, createMockBackend, demoNow, backendMode, codecs } from "./desk-store/index.mjs";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const session = () => { try { return globalThis.sessionStorage || null; } catch { return null; } };
+const UI_KEY = "agency-desk:ui:quotes";
+
+// The sample day, like the other desks: every clock on the demo reads Oct 21.
+const NOW = demoNow(), TODAY = NOW.slice(0, 10);
+const mode = backendMode();
+const mock = mode === "mock" ? createMockBackend({ storage: session(), now: demoNow }) : null;
+const store = createDeskStore(mock ? { fetch: mock.fetch } : {});
+
+let S = { role: "owner", calling: null, focus: null, busy: null };
+try { const ui = JSON.parse(session()?.getItem(UI_KEY) || "{}"); if (ui.role === "owner" || ui.role === "secretary") S.role = ui.role; } catch { /* UI only */ }
+const saveUi = () => { try { session()?.setItem(UI_KEY, JSON.stringify({ role: S.role })); } catch { /* UI only */ } };
+const roleName = () => (S.role === "owner" ? "Owner" : "Secretary");
+$("#role").value = S.role;
+
+let items = [], loadError = false;
+try { items = await store.listWork({ type: "quote_request" }); } catch { loadError = true; }
+const byId = (id) => items.find((x) => x.id === id);
+const view = (item) => codecs.quote.view(item, NOW);
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+function ageWord(min) {
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60); if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
+  const d = Math.floor(h / 24); return d === 1 ? "yesterday" : `${d} days ago`;
+}
+const fmtDay = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const LANG = { en: "English", es: "Spanish" };
+
+function row(item) {
+  const v = view(item), id = esc(v.id);
+  const actions = [];
+  if (v.state === "new") actions.push(`<button class="btn primary" data-callback="${id}">Called back</button>`);
+  if (v.state === "new" || v.state === "called_back") actions.push(`<button class="btn" data-quoted="${id}">Quoted</button>`);
+  if (v.state !== "closed") actions.push(`<button class="btn" data-close="${id}">Closed</button>`);
+  if (v.state !== "closed" && v.assignee !== roleName()) actions.push(`<button class="btn" data-assign="${id}">Assign to me</button>`);
+  const delivery = v.delivered
+    ? `<div class="delivery">Details are in the email the agency received.<span class="ref">Delivery reference: ${esc(v.deliveryRef)}</span></div>`
+    : `<div class="delivery no">Not delivered: call back</div>`;
+  const step = v.state === "called_back" ? `${v.nextStep || "Waiting on the client"}${v.dueOn ? `. Follow up by ${fmtDay(v.dueOn)}` : ""}`
+    : v.state === "new" ? "" : v.nextStep || "";
+  const calling = S.calling === v.id ? `<form class="callback" data-cbform="${id}">
+      <label>What happens next<input id="cb-step" maxlength="200" value="Called back. Waiting on the client" autocomplete="off"></label>
+      <button class="btn primary" type="submit" data-cbsave="${id}">Save</button><button class="btn" type="button" data-cbcancel>Cancel</button></form>` : "";
+  return `<article class="qrow s-${v.state}${v.delivered ? "" : " undelivered"}${S.focus === v.id ? " focus" : ""}" data-row="${id}">
+    <div><div class="who">${esc(v.name)}</div>
+      <div class="tags"><span class="tag${v.language === "es" ? " es" : ""}">${LANG[v.language]}</span><span class="tag">Received ${esc(ageWord(v.ageMin))}</span>${v.assignee ? `<span class="tag">Assigned to ${esc(v.assignee)}</span>` : ""}</div>
+      ${delivery}${step ? `<div class="step">${esc(step)}</div>` : ""}</div>
+    <div class="actions">${actions.join("")}</div>${calling}</article>`;
+}
+
+function render() {
+  if (loadError) { $("#app").innerHTML = `<h1>Quote requests</h1><div class="notice">Couldn't load the quote requests. Check the connection and try again.</div>`; return; }
+  const of = (state) => items.filter((x) => view(x).state === state);
+  const newest = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+  // Not delivered first of all (nobody has the request but this list), then newest first.
+  const fresh = of("new").sort((a, b) => Number(view(a).delivered) - Number(view(b).delivered) || newest(a, b));
+  const called = of("called_back").sort((a, b) => String(a.dueOn || "9").localeCompare(String(b.dueOn || "9")) || newest(a, b));
+  const quoted = of("quoted").sort(newest), closed = of("closed").sort(newest);
+  const sec = (title, lead, list, empty) => `<h2>${title}<span class="count">${list.length}</span></h2><p class="lead">${lead}</p>
+    <div class="rows">${list.length ? list.map(row).join("") : `<div class="quiet">${empty}</div>`}</div>`;
+  $("#app").innerHTML = `<h1>Quote requests</h1>
+    <p class="lead">Requests from the website and the phone. Call each new one back the same business day. The request itself is in the office mailbox; this list keeps only who, when and where it stands.</p>
+    ${sec("Today", "New requests, newest first. A request that did not reach the mailbox is at the top: call them back from here.", fresh, "No new requests. New ones from the website and the phone show up here.")}
+    ${sec("Called back", "Waiting on the client, each with the day to follow up. The home page counts down to it.", called, "Nobody is waiting on a call back.")}
+    ${sec("Quoted", "The client has the quote.", quoted, "No open quotes.")}
+    ${closed.length ? `<details class="closed-list"><summary>Closed (${closed.length})</summary><div class="rows">${closed.map(row).join("")}</div></details>` : ""}`;
+  bind();
+  const cb = $("#cb-step"); if (cb) { cb.focus(); cb.select(); }
+}
+
+/** One desk action: the work-list change it means, sent through updateWork, then shown once the server has it. */
+async function act(id, action, opts, done) {
+  const item = byId(id); if (!item || S.busy) return;
+  const patch = codecs.diffPatch(item, codecs.quote.project(action, { on: TODAY, by: roleName(), ...opts }));
+  if (!Object.keys(patch).length) return;
+  S.busy = id;
+  try { Object.assign(item, await store.updateWork(id, patch)); S.calling = null; toast(done); }
+  catch { toast("Not saved. Check the connection and try again."); }
+  S.busy = null; render(); postSummary();
+}
+
+function bind() {
+  const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => (b.onclick = (e) => fn(b, e)));
+  on("[data-callback]", (b) => { S.calling = b.dataset.callback; render(); });
+  on("[data-cbcancel]", () => { S.calling = null; render(); });
+  document.querySelectorAll("[data-cbform]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault();
+    act(f.dataset.cbform, "called_back", { nextStep: $("#cb-step").value }, "Saved: called back"); }));
+  on("[data-quoted]", (b) => act(b.dataset.quoted, "quoted", {}, "Saved: quoted"));
+  on("[data-close]", (b) => act(b.dataset.close, "closed", {}, "Closed"));
+  on("[data-assign]", (b) => act(b.dataset.assign, "assign", {}, `Assigned to ${roleName()}`));
+}
+
+/* ===== What the home page shows: open requests with their days of slack, most overdue first there ===== */
+function postSummary() {
+  if (loadError) return;
+  const out = [];
+  for (const item of items) {
+    const v = view(item), slack = codecs.quote.slack(item, NOW);
+    if (slack === null) continue;
+    if (v.state === "new") out.push({ who: v.name, what: v.delivered ? "Quote request: call back" : "Quote request not delivered: call back",
+      when: `Received ${ageWord(v.ageMin)}${v.language === "es" ? ", in Spanish" : ""}`, slack, tone: v.delivered ? "info" : "block", view: "today", select: v.id });
+    else out.push({ who: v.name, what: `Follow up: ${v.nextStep || "quote request"}`, when: `Called back. Follow up by ${fmtDay(v.dueOn)}`, slack, tone: "follow_up", view: "today", select: v.id });
+  }
+  try { parent.postMessage({ type: "desk-summary", desk: "quotes", items: out }, "*"); } catch { /* opened on its own */ }
+}
+
+$("#role").onchange = (e) => { S.role = e.target.value; saveUi(); render(); };
+$("#reset").onclick = () => { if (mock) mock.reset(); try { session()?.removeItem(UI_KEY); } catch { /* UI only */ } location.reload(); };
+// The home page can point at one request.
+addEventListener("message", (e) => { const d = e.data; if (!d || d.type !== "desk-goto") return;
+  S.focus = d.select && byId(d.select) ? d.select : null; S.calling = null; render();
+  const el = S.focus && document.querySelector(`[data-row="${CSS.escape(S.focus)}"]`); if (el) el.scrollIntoView({ block: "center" }); else scrollTo(0, 0); });
+render(); postSummary();
+</script>
+</body>
+</html>

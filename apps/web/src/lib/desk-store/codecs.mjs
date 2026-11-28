@@ -224,4 +224,67 @@ export const lead = {
   },
 };
 
-export const CODECS = { bill, cert, notice, change, renewal, lead };
+/* ===== Quote requests desk (AD-033): website and phone requests from the intake ===== */
+// The intake (AD-031) makes one quote_request work item per request: label = the person's name, a reference to the
+// request (agency_desk / quote_request) and, once the office mailbox has it, the delivery (email / intake_delivery).
+// The request itself (contact, answers) went to that mailbox; the desk shows only these work-list fields.
+const WEEKDAY = (day) => new Date(`${day}T12:00:00Z`).getUTCDay();
+const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const isWeekend = (day) => WEEKDAY(day) === 0 || WEEKDAY(day) === 6;
+/** The day itself if it is a weekday, else the Monday after. */
+export function businessDayOf(day) { let d = day; while (isWeekend(d)) d = addDays(d, 1); return d; }
+/** `n` business days after `day` (n >= 0). */
+export function addBusinessDays(day, n) { let d = businessDayOf(day); for (let i = 0; i < n; i++) { d = addDays(d, 1); while (isWeekend(d)) d = addDays(d, 1); } return d; }
+/** Business days from `from` to `to`: positive when `to` is later, negative when it has passed, 0 on the same day. */
+export function businessDaysBetween(from, to) {
+  if (from === to) return 0;
+  const sign = to > from ? 1 : -1, [a, b] = sign > 0 ? [from, to] : [to, from];
+  let n = 0;
+  for (let d = addDays(a, 1); d <= b; d = addDays(d, 1)) if (!isWeekend(d)) n++;
+  return sign * n;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const shortDay = (day) => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`;
+const QUOTE_STATE = { open: "new", waiting_on_client: "called_back", ready: "quoted", closed: "closed", done: "closed", waiting_on_carrier: "called_back" };
+export const quote = {
+  /** What the desk shows for one work item, as of `now` (an ISO time). Work-list fields only. */
+  view(item, now) {
+    const today = dayOf(now), refs = item.refs || [];
+    const request = refs.find((r) => r.system === "agency_desk" && r.kind === "quote_request") || null;
+    const delivery = refs.find((r) => r.system === "email" && r.kind === "intake_delivery") || null;
+    // A clock that is behind the record (the frozen sample day) reads as "just received".
+    const t = Date.parse(item.createdAt), n = Date.parse(now);
+    const ageMin = Number.isFinite(t) && Number.isFinite(n) ? Math.max(0, Math.round((n - t) / 60000)) : 0;
+    const received = Number.isFinite(t) && dayOf(item.createdAt) < today ? dayOf(item.createdAt) : today;
+    return {
+      id: item.id, name: item.label, language: item.language === "es" ? "es" : "en", state: QUOTE_STATE[item.status] || "new",
+      status: item.status, delivered: !!delivery, deliveryRef: delivery ? delivery.externalId : null, requestRef: request ? request.externalId : null,
+      ageMin, receivedOn: received, assignee: item.assignee, nextStep: item.nextStep, dueOn: item.dueOn,
+    };
+  },
+  /** Days of slack for the home brief, or null when nothing is due. New requests are due the business day they came in. */
+  slack(item, now) {
+    const v = quote.view(item, now), today = dayOf(now);
+    if (v.state === "new") return businessDaysBetween(today, businessDayOf(v.receivedOn));
+    if (v.state === "called_back" && v.dueOn) return businessDaysBetween(today, v.dueOn);
+    return null;
+  },
+  /**
+   * The work-list change for a desk action, on `on` (YYYY-MM-DD):
+   *   called_back { nextStep }: waiting on the client, follow up in 2 business days
+   *   quoted: ready, closed: closed, assign { by }: the person who takes it
+   */
+  project(action, { on, nextStep, by } = {}) {
+    if (action === "called_back") {
+      const step = String(nextStep || "").trim().slice(0, 200) || "Called back. Waiting on the client";
+      return { status: "waiting_on_client", nextStep: step, dueOn: addBusinessDays(on, 2), checks: { reply: { on } } };
+    }
+    if (action === "quoted") return { status: "ready", nextStep: `Quoted ${shortDay(on)}. Waiting on the client's decision`, dueOn: null, checks: { reply: { on } } };
+    if (action === "closed") return { status: "closed", dueOn: null };
+    if (action === "assign") return { assignee: by };
+    throw new Error(`Unknown quote request action: ${action}`);
+  },
+};
+
+export const CODECS = { bill, cert, notice, change, renewal, lead, quote };

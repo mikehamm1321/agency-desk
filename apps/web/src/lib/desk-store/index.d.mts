@@ -44,8 +44,22 @@ export declare function backendMode(search?: string): "mock" | "http";
 export declare function openDesk(desk: string, opts: { types: string[]; lists?: WorkRef[]; mode?: "mock" | "http" }): Promise<unknown>;
 type Projection = { status?: WorkStatus; dueOn?: string | null; assignee?: string | null; nextStep?: string | null; checks?: Record<string, CheckStatus | { on: string | null }> };
 interface Codec { checklist: string[] | ((record: never) => string[]); project(record: never): Projection; apply(...args: never[]): unknown }
+/** One quote request as the quotes desk shows it (AD-033): work-list fields only. */
+export interface QuoteView {
+  id: string; name: string; language: "en" | "es"; state: "new" | "called_back" | "quoted" | "closed"; status: WorkStatus;
+  delivered: boolean; deliveryRef: string | null; requestRef: string | null; ageMin: number; receivedOn: string;
+  assignee: string | null; nextStep: string | null; dueOn: string | null;
+}
+interface QuoteCodec {
+  view(item: WorkItem, now: string): QuoteView;
+  slack(item: WorkItem, now: string): number | null;
+  project(action: "called_back" | "quoted" | "closed" | "assign", opts?: { on?: string; nextStep?: string; by?: string }): Projection;
+}
 export declare const codecs: {
-  bill: Codec; cert: Codec; notice: Codec; change: Codec; renewal: Codec; lead: Codec;
+  bill: Codec; cert: Codec; notice: Codec; change: Codec; renewal: Codec; lead: Codec; quote: QuoteCodec;
+  businessDayOf(day: string): string;
+  addBusinessDays(day: string, n: number): string;
+  businessDaysBetween(from: string, to: string): number;
   diffPatch(item: WorkItem, want: Projection): WorkPatch;
   checksOf(item: WorkItem): Record<string, { id: string; status: CheckStatus; on: string | null; from: string | null }>;
   keysFor(names: string[]): string[];

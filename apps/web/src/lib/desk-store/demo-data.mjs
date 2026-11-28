@@ -200,6 +200,14 @@ const seedLeads = () => [
   { id: "lead-sample-2", type: "commercial", name: "Sample Delivery Co", email: "owner@sampledelivery.example", zip: "95019", date: "2026-11-20", line: "Commercial Auto", price: "$3,600.00", coverage: "Example $1 million combined single limit", answers: { vehicles: "3", operations: "Local produce delivery" }, notes: "", language: "en", reply: "Can someone call me after 3?", createdAt: ago(125) },
 ];
 
+/* ===== Quote requests from the intake (AD-033): work-list fields only; the contents went to the office mailbox ===== */
+// Made-up people. Times are on the frozen sample day (and the day before), so the brief reads the same at any hour.
+const SEED_QUOTE_REQUESTS = [
+  { request: "b7e4c1a9-d2f3-4e5a-8b6c-a1d2e3f4c5b6", name: "Lucía Ortega", language: "es", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:20:00.000Z" },
+  { request: "c9a2e5f1-b3d4-4c6e-9f7a-b2c3d4e5f6a7", name: "Dan Whitaker", language: "en", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:05:00.000Z" },
+  { request: "e1f3a7c2-c4b5-4d7f-a8e9-c3d4e5f6a7b8", name: "Grace Kimura", language: "en", delivered: false, nextStep: "Not delivered, call back from the desk", createdAt: "2026-10-20T21:40:00.000Z" },
+];
+
 /* ===== The connector's side: details by reference ===== */
 export const refKey = (ref) => `${ref.system}|${ref.kind || ""}|${ref.externalId}`;
 /** List reads that belong to a desk rather than to one work item. */
@@ -218,6 +226,8 @@ const REF = {
   change: (id) => ({ system: "qqcatalyst", kind: "policy_change", externalId: id }),
   renewal: (id) => ({ system: "qqcatalyst", kind: "renewal", externalId: id }),
   lead: (id) => ({ system: "agency_desk", kind: "quote_request", externalId: id }),
+  /** The office mailbox's message id for a delivered request (AD-031's markDelivered). */
+  delivery: (id) => ({ system: "email", kind: "intake_delivery", externalId: `<${id}@intake.sample-agency.example>` }),
 };
 
 /** Every record the mock connector can read, keyed by refKey. A fresh copy on every call. */
@@ -266,7 +276,10 @@ export function demoWork() {
     names: change.checklist, want: change.project(e), closedOn: e.doneOn });
   for (const c of SEED_CASES) add({ type: "renewal", label: c.insured, language: c.language, dueOn: c.renewalOn, refs: [REF.renewal(c.id)],
     names: renewal.checklist(c), from: (i) => c.tasks[i].carrier || null, want: renewal.project(c) });
-  for (const r of seedLeads()) add({ type: "quote_request", label: r.name, language: r.language, refs: [REF.lead(r.id)],
+  for (const r of seedLeads()) add({ type: "quote_request", label: r.name, language: r.language, refs: [REF.lead(r.id), REF.delivery(r.id)],
     names: lead.checklist, want: lead.project(undefined), createdAt: r.createdAt });
+  // AD-033: requests as the intake makes them. No details: the request went to the office mailbox (or did not).
+  for (const q of SEED_QUOTE_REQUESTS) add({ type: "quote_request", label: q.name, language: q.language,
+    refs: [REF.lead(q.request), ...(q.delivered ? [REF.delivery(q.request)] : [])], names: [], want: { status: "open", nextStep: q.nextStep }, createdAt: q.createdAt });
   return items;
 }
