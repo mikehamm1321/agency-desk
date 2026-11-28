@@ -12,6 +12,7 @@ const results = [];
 const step = (r, note) => { if (note) r.note = note; results.push(r); return r; };
 
 step(run("split-desk", "node", ["scripts/split-desk.mjs", "--verify"]));
+step(run("irs-cache", "node", ["scripts/fetch-irs.mjs"]));
 step(run("typecheck", "pnpm", ["-s", "typecheck"]));
 step(run("lint", "pnpm", ["-s", "lint"]));
 
