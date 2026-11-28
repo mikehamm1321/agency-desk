@@ -241,6 +241,20 @@ describe.skipIf(!up)("work list as staff (local PostgreSQL)", () => {
     expect(await code(getWork(A.owner, "not-a-uuid"))).toBe("not_found");
   });
 
+  it("topic: stored trimmed on create, null when absent or blank, never a tax ID, never patched", async () => {
+    const q = await createWork(A.front, create({ type: "quote_request", label: "Sample Caller", topic: " Workers comp " }));
+    expect(q.topic).toBe("Workers comp");
+    expect((await getWork(A.agent, q.id)).topic).toBe("Workers comp");
+    expect((await listWork(A.agent, { type: "quote_request" })).find((x) => x.id === q.id)?.topic).toBe("Workers comp");
+    expect((await createWork(A.front, create({ topic: "  " }))).topic).toBeNull();
+    expect((await createWork(A.front, create())).topic).toBeNull();
+    expect(itemA.topic).toBeNull();
+    expect(await code(createWork(A.front, create({ topic: "x".repeat(41) })))).toBe("invalid_input");
+    expect(await code(createWork(A.front, create({ topic: "EIN 12-3456789" })))).toBe("invalid_input");
+    expect(await code(patchWork(A.agent, q.id, { topic: "Home" }))).toBe("invalid_input");
+    expect(t.psql(`select count(*) from public.work_items where topic like '%6789%'`)).toBe("0");
+  });
+
   it("the database's own checks hold: nothing shaped like a tax ID on the work list", async () => {
     expect(await code(createWork(A.owner, create({ label: "Client 123-45-6789" })))).toBe("invalid_input");
     expect(await code(patchWork(A.owner, itemA.id, { nextStep: "SSN 123456789" }))).toBe("invalid_input");

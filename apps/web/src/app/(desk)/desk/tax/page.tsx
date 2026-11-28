@@ -6,6 +6,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { DeskBar } from "@/components/tax/DeskBar";
+import { DeskSummary } from "@/components/tax/DeskSummary";
 import { StatusTag } from "@/components/tax/StatusTag";
 import { NotConfigured } from "@/components/tax/NotConfigured";
 import s from "@/components/tax/tax.module.css";
@@ -14,6 +15,7 @@ import { COPY, officeDay, shortDate, shortTime } from "@/lib/tax-desk/copy";
 import { FORM_KEYS, isFormKey } from "@/lib/tax-desk/fields";
 import { canOpenValues } from "@/lib/tax-desk/guard";
 import { sampleAllowed, sessionFrom, storeFor } from "@/lib/tax-desk/session";
+import { deskSummary } from "@/lib/tax-desk/summary";
 import type { TodayRow } from "@/lib/tax-desk/types";
 
 export const metadata: Metadata = { title: "Tax documents" };
@@ -49,7 +51,8 @@ export default async function TaxDeskPage({ searchParams }: Props) {
   const sourceRaw = one(sp.source) ?? "";
   const source = UploadSource.safeParse(sourceRaw).success ? sourceRaw : null;
   const shown = rows.filter((r) => matches(r, show, form, source));
-  const today = officeDay(new Date().toISOString());
+  const nowIso = new Date().toISOString();
+  const today = officeDay(nowIso);
   const groups = [
     { key: "today", title: c.cameInToday, rows: shown.filter((r) => officeDay(r.view.createdAt) === today) },
     { key: "earlier", title: c.earlier, rows: shown.filter((r) => officeDay(r.view.createdAt) !== today) },
@@ -60,6 +63,8 @@ export default async function TaxDeskPage({ searchParams }: Props) {
   return (
     <main className={s.page} lang={lang}>
       <DeskBar lang={lang} role={actor.role} next={`/desk/tax${query ? `?${query}` : ""}`} />
+      {/* For the Office Desk home: status only, the same for every role, from the whole list (not the filters). */}
+      <DeskSummary items={deskSummary(rows, missing, nowIso)} />
 
       <section className={s.section} aria-labelledby="today-h">
         <h2 id="today-h">{c.todayH}</h2>

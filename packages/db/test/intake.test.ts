@@ -3,11 +3,11 @@
 // delivery keeps it (expiring) and says so on the work item. Skips when the test database is not running.
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { QuoteIntake, WorkItem, type QuoteIntake as QuoteIntakeT } from "@agency/core";
+import { QuoteIntake, QuoteLine, WorkItem, type QuoteIntake as QuoteIntakeT } from "@agency/core";
 import { createTestDb, pgAvailable, tid, type TestDb } from "./pg.ts";
 import { connect, DeskError, disconnect, getWork, type StaffClaims } from "../src/index.ts";
 import {
-  acceptQuoteRequest, findIntakeOffice, looksLikeTaxId, markDelivered, markNotDelivered, NEXT_STEP_CALL_BACK,
+  acceptQuoteRequest, findIntakeOffice, LINE_TOPIC, looksLikeTaxId, markDelivered, markNotDelivered, NEXT_STEP_CALL_BACK,
   NEXT_STEP_NOT_DELIVERED, refExternalId, staffOfOffice,
 } from "../src/intake.ts";
 import { openPayload } from "../src/transit.ts";
@@ -91,7 +91,7 @@ describe.skipIf(!pgAvailable())("quote intake (local PostgreSQL)", () => {
     const item = WorkItem.parse(await getWork(owner("a"), r.workItemId));
     expect(item).toMatchObject({
       type: "quote_request", status: "open", label: "Rosa Ejemplo", language: "es", nextStep: NEXT_STEP_CALL_BACK,
-      refs: [{ system: "agency_desk", kind: "quote_request", externalId: refExternalId(q.requestId) }],
+      topic: "Renters", refs: [{ system: "agency_desk", kind: "quote_request", externalId: refExternalId(q.requestId) }],
       checklist: [], amountDueCents: null, closedAt: null,
     });
     // Another office never sees it.
@@ -116,6 +116,23 @@ describe.skipIf(!pgAvailable())("quote intake (local PostgreSQL)", () => {
     expect(t.psql(`select string_agg(action, ',' order by action) from public.activity where work_item_id = '${r.workItemId}'`))
       .toBe("work.created");
     expect(t.psql(`select count(*) from public.activity where action = 'system.intake.quote' and office_id = '${A}'`)).toBe("1");
+  });
+
+  it("the topic is the request's insurance line in plain English, for every line", async () => {
+    expect(LINE_TOPIC).toMatchObject({ auto: "Auto", wc: "Workers comp", gl: "General liability" });
+    const answers = [
+      { line: "auto", zip: "95076", cars: 1, age: "25", record: "clean", cov: "full", miles: "mid" },
+      { line: "wc", zip: "95076", biz: "landscaping", emp: 3, pay: 300 },
+    ];
+    for (const a of answers) {
+      const r = await acceptQuoteRequest(A, intake({ answers: a as QuoteIntakeT["answers"] }), ESTIMATES, { key: KEY });
+      expect((await getWork(owner("a"), r.workItemId)).topic).toBe(LINE_TOPIC[a.line as QuoteLine]);
+    }
+    expect(Object.keys(LINE_TOPIC).sort()).toEqual([...QuoteLine.options].sort());
+    for (const topic of Object.values(LINE_TOPIC)) {
+      expect(topic.length).toBeLessThanOrEqual(40);
+      expect(looksLikeTaxId(topic)).toBe(false);
+    }
   });
 
   it("is idempotent by request id, also when the same request arrives at the same time", async () => {

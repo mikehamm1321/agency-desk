@@ -75,7 +75,8 @@ test("each desk loads from the work list and the home brief lists items most ove
   await openShell(page);
   for (const n of ["renewals", "service", "bills", "quotes"]) await expect(page.locator(`#n-${n}`)).toHaveText(/open|all clear/);
   // AD-022's 22 and 6, with the quotes desk (AD-033): its five new requests replace the renewals desk's two website
-  // requests (the same work items, listed once), and one of the five came in yesterday: 25 today, 7 late.
+  // requests (website requests are on the quotes desk only, AD-034), and one of the five came in yesterday: 25 today,
+  // 7 late.
   await expect(page.locator("#brief-lead")).toHaveText(/25 things need someone today, and 7 are already late/);
   await page.locator("#brief-more").click();
   const slacks = (await page.locator(".bitem .slack").allTextContents()).map(slackOf);
@@ -83,11 +84,12 @@ test("each desk loads from the work list and the home brief lists items most ove
   expect(slacks.every(Number.isFinite)).toBe(true);
   expect(slacks).toEqual([...slacks].sort((a, b) => a - b));
   await expect(page.locator(".bitem").first()).toContainText("Salsipuedes Tree Service");
-  // The work list is read once per type, and every reference on it is read live.
+  // The work list is read once per type, and every reference on it is read live, except a quote request's: its
+  // contents went to the office mailbox, and only the quotes desk lists it (AD-033, AD-034).
   const reads = mock.calls.filter((c) => c.method === "GET");
-  // quote_request twice: the renewals desk (its website requests) and the quotes desk.
-  expect(reads.filter((c) => c.path === "/api/desk/work").map((c) => c.query.type).sort()).toEqual(["agency_bill", "quote_request", "quote_request", "renewal", "service"]);
-  for (const item of mock.state().items) { WorkItem.parse(item); expect(reads.some((c) => c.path === "/api/desk/details" && c.query.id === item.refs[0]!.externalId)).toBe(true); }
+  expect(reads.filter((c) => c.path === "/api/desk/work").map((c) => c.query.type).sort()).toEqual(["agency_bill", "quote_request", "renewal", "service"]);
+  const detailRead = (item: { refs: { externalId: string }[] }) => reads.some((c) => c.path === "/api/desk/details" && item.refs.some((r) => r.externalId === c.query.id));
+  for (const item of mock.state().items) { WorkItem.parse(item); expect(detailRead(item), item.label).toBe(item.type !== "quote_request"); }
   for (const name of ["renewals", "service", "bills", "quotes"]) await expect(desk(page, name).locator("#app")).not.toBeEmpty();
   expect(errors).toEqual([]);
 });
@@ -134,9 +136,9 @@ test("after a full reload the browser holds no record details, only work-list ch
   const errors = watchErrors(page);
   const { mock, patches } = await mockApi(page);
   await openShell(page);
-  // A change on each desk: close a website request, mark a change done, file a direct bill.
-  await openDesk(page, "renewals");
-  await desk(page, "renewals").locator('[data-leadclose="lead-sample-2"]').click();
+  // A change on each desk: close a website request (on the quotes desk), mark a change done, file a direct bill.
+  await openDesk(page, "quotes");
+  await desk(page, "quotes").locator(".qrow", { hasText: "Sample Delivery Co" }).locator("[data-close]").click();
   await openDesk(page, "service", "changes");
   await desk(page, "service").locator('[data-eok="e3"]').click();
   await openDesk(page, "bills");

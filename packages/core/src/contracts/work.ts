@@ -50,6 +50,9 @@ export const WorkItem = z.object({
   dueOn: z.iso.date().nullable(),
   assignee: z.string().nullable(),
   nextStep: z.string().max(200).nullable(),
+  /** A short plain label for what the work is about, for example a quote request's insurance line ("Auto",
+   * "Workers comp"). Never personal data; the database refuses tax IDs here (AD-034). */
+  topic: z.string().max(40).nullable().optional(),
   refs: z.array(WorkRef).max(20),
   checklist: z.array(ChecklistItem).max(60),
   /** Agency bills only: the agency's own money due, in cents. Never a client's tax or policy amounts. */
@@ -99,6 +102,8 @@ export const WorkCreate = z.object({
   language: Language,
   dueOn: z.iso.date().nullable(),
   nextStep: z.string().max(200).nullable(),
+  /** See WorkItem.topic. */
+  topic: z.string().max(40).nullable().optional(),
   refs: z.array(WorkRef).max(20),
   checklist: z.array(ChecklistItem.pick({ expected: true, from: true, status: true }).strict()).max(60),
 }).strict();

@@ -17,7 +17,7 @@ language sql immutable as $$
       || 'last_sync_at timestamptz,created_at timestamptz,updated_at timestamptz'),
     ('work_items', 'id uuid,office_id uuid,type text,status text,label text,language text,due_on date,'
       || 'assignee_id uuid,next_step text,amount_due_cents int8,created_at timestamptz,updated_at timestamptz,'
-      || 'closed_at timestamptz'),
+      || 'closed_at timestamptz,topic text'),
     ('work_refs', 'id uuid,office_id uuid,work_item_id uuid,system text,kind text,external_id text,url text,'
       || 'created_at timestamptz,updated_at timestamptz'),
     ('checklist_items', 'id uuid,office_id uuid,work_item_id uuid,expected text,from_name text,status text,'

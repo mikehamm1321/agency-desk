@@ -225,8 +225,9 @@ export const lead = {
 };
 
 /* ===== Quote requests desk (AD-033): website and phone requests from the intake ===== */
-// The intake (AD-031) makes one quote_request work item per request: label = the person's name, a reference to the
-// request (agency_desk / quote_request) and, once the office mailbox has it, the delivery (email / intake_delivery).
+// The intake (AD-031) makes one quote_request work item per request: label = the person's name, topic = the insurance
+// line in plain English (AD-034), a reference to the request (agency_desk / quote_request) and, once the office mailbox
+// has it, the delivery (email / intake_delivery).
 // The request itself (contact, answers) went to that mailbox; the desk shows only these work-list fields.
 const WEEKDAY = (day) => new Date(`${day}T12:00:00Z`).getUTCDay();
 const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -258,7 +259,7 @@ export const quote = {
     const ageMin = Number.isFinite(t) && Number.isFinite(n) ? Math.max(0, Math.round((n - t) / 60000)) : 0;
     const received = Number.isFinite(t) && dayOf(item.createdAt) < today ? dayOf(item.createdAt) : today;
     return {
-      id: item.id, name: item.label, language: item.language === "es" ? "es" : "en", state: QUOTE_STATE[item.status] || "new",
+      id: item.id, name: item.label, topic: item.topic || null, language: item.language === "es" ? "es" : "en", state: QUOTE_STATE[item.status] || "new",
       status: item.status, delivered: !!delivery, deliveryRef: delivery ? delivery.externalId : null, requestRef: request ? request.externalId : null,
       ageMin, receivedOn: received, assignee: item.assignee, nextStep: item.nextStep, dueOn: item.dueOn,
     };

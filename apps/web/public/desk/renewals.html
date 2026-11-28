@@ -242,8 +242,8 @@ main{max-width:1180px}
 .undobar[hidden]{display:none}
 .undobar .btn{background:#fff;color:#142850;border-color:#fff}
 .assign select{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;font:inherit;font-size:15.5px}
-/* Upgrade: leads, renew-or-re-shop, add forms */
-.card.k-lead{border-left-color:#2F7FBF} .card.k-decide{border-left-color:var(--gold)}
+/* Upgrade: renew-or-re-shop, add forms */
+.card.k-decide{border-left-color:var(--gold)}
 .triage{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;padding:14px 16px;margin-bottom:8px}
 .triage .k{font-size:13.5px;color:var(--muted)} .triage .v{font-weight:700;font-size:20px}
 .up{color:var(--block);font-weight:700} .mid{color:var(--warn);font-weight:700} .flat{color:var(--ok);font-weight:700}
@@ -782,9 +782,10 @@ if (typeof taskState !== "function") {
 
 /* ===== Sample data (fictional accounts; .example addresses) ===== */
 const TODAY = "2026-10-21";
-// The records are read live through the desk store (AD-022): renewal files from the management system, replies from
-// the mailbox, website requests from the calculator. Held in this page's memory only and never written anywhere.
-const DESK = await openDesk("renewals", { types: ["renewal", "quote_request"], lists: [LISTS.inbox, LISTS.appetite] });
+// The records are read live through the desk store (AD-022): renewal files from the management system and replies
+// from the mailbox. Held in this page's memory only and never written anywhere. Website and phone quote requests are
+// new business and live on the Quote requests desk only (AD-034).
+const DESK = await openDesk("renewals", { types: ["renewal"], lists: [LISTS.inbox, LISTS.appetite] });
 const SEED_INBOX = DESK.list(LISTS.inbox) || [];
 // A task that is done on the work list gets back the quote the mailbox holds for it.
 const quoteFor = (t) => (SEED_INBOX.find((m) => m.taskId === t.id && m.quote) || {}).quote || null;
@@ -803,15 +804,6 @@ const CARRIERS = [
 // What the office has learned about who writes what: one line per decline, kept forever.
 const DECLINE_REASONS = ["No reason given", "Class of business not written", "Loss history", "Too new in business", "Too small for them", "Location or radius"];
 const RESHOP_BPS = 1000; // office rule: re-shop when the renewal offer is up more than 10%
-// What the office asks a new website request for, by line.
-const LEAD_ITEMS = {
-  general: ["your contractor license number (if you have one), a description of the work you do, last year's revenue, and whether you use subcontractors", "su número de licencia de contratista (si tiene), una descripción del trabajo que hace, los ingresos del año pasado y si usa subcontratistas"],
-  workers: ["your payroll by type of work, the number of employees, and your current policy or last audit if you have one", "su nómina por tipo de trabajo, el número de empleados y su póliza actual o la última auditoría si la tiene"],
-  commercial: ["the vehicle list with VINs, the driver list with license numbers and dates of birth, and how far you travel", "la lista de vehículos con sus números VIN, la lista de choferes con números de licencia y fechas de nacimiento, y qué tan lejos viajan"],
-  auto: ["the year, make, model and VIN of each vehicle, and each driver's license number and date of birth", "el año, marca, modelo y número VIN de cada vehículo, y el número de licencia y fecha de nacimiento de cada chofer"],
-  event: ["the event date and location, the number of guests, and whether alcohol will be served", "la fecha y el lugar del evento, el número de invitados y si se servirá alcohol"],
-};
-const LEAD_BANK_KEYS = { operations: "operations", revenue: "revenue", employees: "employees", payroll: "payroll", drivers: "drivers", vehicles: "power_units" };
 const RATES = [ // sample commission rates, same table the bills desk uses
   { id: 1, source: "KBK", product: "Commercial Auto", rateBps: 1000 },
   { id: 2, source: "AmWins", product: "Any", rateBps: 1000 },
@@ -825,21 +817,15 @@ const SUPP_QUESTIONS = {
 };
 
 /* ===== State ===== */
-// Work-list fields (the decision, each checklist task's status, each website request's status) go to the work list
-// through updateWork. UI state sits in sessionStorage. Everything else stays in this page's memory only.
+// Work-list fields (the decision and each checklist task's status) go to the work list through updateWork. UI state sits in sessionStorage. Everything else stays in this page's memory only.
 const UI_KEYS = ["view", "openCase", "search", "recentSends"];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const fresh = () => ({ view: "today", openCase: null, drafting: null, quoting: null, sending: null, prefilling: null, binding: null, compose: null, checking: null, adding: null, search: "",
-  cases: clone(SEED_CASES), inbox: clone(SEED_INBOX), bank: clone(SEED_BANK), appetite: clone(SEED_APPETITE), leadState: {}, notes: {}, suppAnswers: {}, handled: {}, audit: [], recentSends: [] });
+  cases: clone(SEED_CASES), inbox: clone(SEED_INBOX), bank: clone(SEED_BANK), appetite: clone(SEED_APPETITE), notes: {}, suppAnswers: {}, handled: {}, audit: [], recentSends: [] });
 let S = { ...fresh(), ...DESK.ui.load() };
 
-// Website quote requests, fetched from the demo API by the parent page. They are new business, not renewals,
-// so they get their own lane and never enter the renewal list until someone starts a quote file.
-const LEADS = DESK.records("quote_request").map(({ id, details }) => ({ id, ...details })).filter((r) => r.name);
-
 const save = () => { DESK.ui.save(S, UI_KEYS);
-  for (const c of S.cases) if (!c.isNew) DESK.sync(c.id, codecs.renewal.project(c));
-  for (const r of LEADS) DESK.sync(r.id, codecs.lead.project(S.leadState[r.id])); };
+  for (const c of S.cases) if (!c.isNew) DESK.sync(c.id, codecs.renewal.project(c)); };
 const log = (action, ref) => S.audit.unshift({ at: `Oct 21, ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`, action, ref });
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -854,7 +840,6 @@ const daysUntil = (d) => Math.round((Date.parse(d) - Date.parse(TODAY)) / 864000
 function knownEmails() {
   const set = new Set(CARRIERS.map((k) => k.email));
   for (const c of S.cases) { if (c.contactEmail) set.add(c.contactEmail); for (const t of c.tasks) if (t.contactEmail) set.add(t.contactEmail); }
-  for (const r of LEADS) if (r.email) set.add(r.email);
   return [...set];
 }
 let pending = null;
@@ -885,27 +870,6 @@ const LINE_ES = { "General Liability": "Responsabilidad General", "Commercial Au
 const lineL = (lines, lang) => lang !== "es" ? lines : String(lines || "").split(", ").map((l) => LINE_ES[l] || l).join(", ");
 const fmtDateL = (d, lang) => { if (!d) return ""; const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric" }); };
 const whenWord = (c) => (c.isNew ? "starts" : "renews");
-// A quote file started from a website request. Its details come from the request, so it is rebuilt from the
-// request whenever the work list says one was started.
-function startLeadCase(r, asked) {
-  const [en, es] = LEAD_ITEMS[r.type] || LEAD_ITEMS.general;
-  S.cases.unshift({ id: r.id, isNew: true, insured: r.name, contactName: r.name, contactEmail: r.email, contactPhone: "", language: r.language === "es" ? "es" : "en", lines: r.line, primaryLine: r.line, renewalOn: r.date, policyNumbers: [], expiring: null, offer: null, nonRenewed: null, decision: "reshop",
-        tasks: [{ id: `${r.id}-info`, type: "client_info", title: `Details needed to quote, from ${r.name}`, contactEmail: r.email, status: asked ? "waiting" : "not_started", ...(asked ? { sentOn: TODAY } : {}), items: en, itemsEs: es }] });
-      S.bank[r.id] = [["legal_name", r.name], ...Object.entries(r.answers || {}).filter(([k]) => LEAD_BANK_KEYS[k]).map(([k, v]) => [LEAD_BANK_KEYS[k], v])].map(([key, value]) => ({ key, value: String(value), source: "Website request", date: TODAY, confirmedBy: null }));
-}
-const leadStatus = (r) => (S.leadState[r.id] || {}).status || "new";
-function ago(iso) {
-  const t = Date.parse(iso || "");
-  if (!Number.isFinite(t)) return "From the website";
-  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
-  if (m < 1) return "Came in just now";
-  if (m < 60) return `Came in ${m} minute${m === 1 ? "" : "s"} ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `Came in ${h} hour${h === 1 ? "" : "s"} ago`;
-  const d = Math.round(h / 24);
-  return `Came in ${d} day${d === 1 ? "" : "s"} ago`;
-}
-
 function draftFor(c, t, lang) {
   const es = lang === "es";
   if (c.isNew && t.type === "client_info") {
@@ -959,7 +923,7 @@ function triagePanel(c) {
   else if (c.decision === "renew") actions = `<button class="btn primary" data-compose="renewal_notice:${c.id}">Tell the client</button><button class="btn" data-decide="${c.id}:reshop">Re-shop it after all</button>`;
   else if (g.quotes.length) actions = `<button class="btn primary" data-compose="options:${c.id}">Send the options to the client</button>`;
   const decided = c.decision === "renew" ? " Decided: renew as offered." : c.decision === "reshop" && !c.nonRenewed && !c.isNew && g.offerBps !== null ? " Decided: re-shop." : "";
-  const open = S.compose && S.compose.id === c.id && S.compose.kind !== "lead";
+  const open = S.compose && S.compose.id === c.id;
   return `${numbers}
   <div class="flag ${g.tone}" style="margin-bottom:8px"><span class="text">${esc(g.headline)}${c.nonRenewed ? ` ${esc(c.nonRenewed)}` : ""}${esc(decided)}</span></div>
   ${actions ? `<div class="actions" style="margin:0 0 6px">${actions}</div>` : ""}
@@ -1024,11 +988,6 @@ function clientMessage(c, kind, lang) {
 
 function composeData() {
   const k = S.compose; if (!k) return null;
-  if (k.kind === "lead") {
-    const r = LEADS.find((x) => x.id === k.id); if (!r) return null;
-    const items = (LEAD_ITEMS[r.type] || LEAD_ITEMS.general)[k.lang === "es" ? 1 : 0];
-    return { to: r.email, phone: "", ...draft("lead_reply", { contactName: r.name, line: lineL(r.line, k.lang), items }, k.lang) };
-  }
   const c = caseById(k.id); if (!c) return null;
   return { to: c.contactEmail, phone: c.contactPhone || "", ...clientMessage(c, k.kind, k.lang) };
 }
@@ -1038,7 +997,7 @@ function composer() {
   const text = k.channel === "text";
   return `<div class="drafter">
     <div class="langs"><button class="chip" data-clang="en" aria-pressed="${k.lang === "en"}">English</button><button class="chip" data-clang="es" aria-pressed="${k.lang === "es"}">Español</button>
-      ${k.kind !== "lead" ? `<span style="width:12px"></span><button class="chip" data-cchan="email" aria-pressed="${!text}">Email</button><button class="chip" data-cchan="text" aria-pressed="${text}">Text message</button>` : ""}</div>
+      <span style="width:12px"></span><button class="chip" data-cchan="email" aria-pressed="${!text}">Email</button><button class="chip" data-cchan="text" aria-pressed="${text}">Text message</button></div>
     <label>To</label><input id="d-to" value="${esc(text ? d.phone : d.to)}"${text ? ' inputmode="tel" placeholder="Mobile number"' : ""}>
     ${text ? "" : `<label>Subject</label><input id="d-subj" value="${esc(d.subject)}">`}
     <label>Message</label><textarea id="d-body"${text ? ' style="min-height:130px"' : ""}>${esc(text ? d.text : d.body)}</textarea>
@@ -1066,19 +1025,6 @@ function render() {
   DESK.opened(S.openCase, caseById(S.openCase), () => render());
 }
 
-function leadCard(r) {
-  const st = leadStatus(r);
-  const ans = Object.entries(r.answers || {}).map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)}: ${v}`).join(" · ");
-  const composing = S.compose && S.compose.kind === "lead" && S.compose.id === r.id;
-  return `<div class="card k-lead"><div><div class="who">${esc(r.name)}</div>
-    <div class="what">${esc(r.line)} · wants to start ${esc(fmtDate(r.date))} · ZIP ${esc(r.zip)} · prefers ${r.language === "es" ? "Spanish" : "English"}</div>
-    ${ans || r.notes ? `<div class="when">${esc(ans)}${r.notes ? `${ans ? " · " : ""}“${esc(r.notes)}”` : ""}</div>` : ""}
-    ${r.reply ? `<div class="what"><b>They wrote back:</b> ${esc(r.reply)}</div>` : ""}
-    <div class="when">${esc(ago(r.createdAt))}${st === "contacted" ? " · you replied" : ""} · the website showed a sample price of ${esc(r.price)}, which is not a carrier quote</div></div>
-    <div class="btns"><button class="btn primary" data-leadreply="${r.id}">${st === "contacted" ? "Write again" : "Write reply"}</button><button class="btn" data-leadstart="${r.id}">Start a quote file</button><button class="btn" data-leadclose="${r.id}">Close</button></div>
-    ${composing ? composer() : ""}</div>`;
-}
-
 function todayView() {
   const followUps = [], owed = [];
   for (const c of S.cases) for (const t of c.tasks) {
@@ -1088,7 +1034,6 @@ function todayView() {
   }
   owed.sort((a, b) => a.st.dueOn.localeCompare(b.st.dueOn));
   followUps.sort((a, b) => b.st.waitingDays - a.st.waitingDays);
-  const leads = LEADS.filter((r) => ["new", "contacted"].includes(leadStatus(r)));
   const decide = S.cases.filter((c) => triage(c).needsDecision).sort((a, b) => a.renewalOn.localeCompare(b.renewalOn));
   const replies = S.inbox.filter((m) => m.caseId && caseById(m.caseId) && !S.handled[m.id]);
   const unsorted = S.inbox.filter((m) => !m.caseId && !S.handled[m.id]);
@@ -1096,7 +1041,6 @@ function todayView() {
 
   const sec = (title, lead, items, html, empty) => `<section class="sec"><h1>${title}<span class="count">${items.length}</span></h1><p class="lead">${lead}</p>${items.length ? items.map(html).join("") : `<div class="alldone">${empty}</div>`}</section>`;
   return `<div class="today-grid">
-    ${LEADS.length ? sec("New quote requests from the website", "New business, not renewals. The sooner someone answers, the better.", leads, leadCard, "Every website request has been handled.") : ""}
     ${sec("They're waiting on you", "Things a carrier or client asked you for. Oldest first.", owed, ({ c, t, st }) => `
       <div class="card k-you_owe"><div><div class="who">${esc(c.insured)}</div><div class="what">${esc(t.title)}</div><div class="when">${esc(st.label)}</div></div>
       <div class="btns"><button class="btn primary" data-done="${t.id}">I sent it</button><button class="btn" data-open="${c.id}">Open renewal</button></div></div>`, "Nothing owed right now.")}
@@ -1158,7 +1102,7 @@ function accountsView() {
       <div id="add-err" class="err" hidden></div>
       <div class="actions"><button class="btn primary" data-addsave>Add renewal</button><button class="btn" data-addclose>Cancel</button></div>
       <p class="hint">Starts with the two things every renewal needs: loss runs and updated information from the client.</p></div>` : "";
-  return `<div class="acct-head"><div><h1>Renewals</h1><p class="lead" style="color:var(--muted);margin:4px 0 0">Every renewal and new quote being worked, soonest first. New ones come from the renewal list in your management system, or add one here.</p></div>
+  return `<div class="acct-head"><div><h1>Renewals</h1><p class="lead" style="color:var(--muted);margin:4px 0 0">Every renewal being worked, soonest first. New ones come from the renewal list in your management system, or add one here.</p></div>
     <div class="assign"><input class="search" id="acct-search" placeholder="Search name, line or policy number" value="${esc(S.search || "")}" aria-label="Search renewals"><button class="btn" data-addopen>Add a renewal</button></div></div>
   ${form}<div class="acct-list" id="acct-list">${acctList()}</div>`;
 }
@@ -1355,7 +1299,6 @@ function activityView() {
 /* ===== What the home page shows: every open item with how many days of slack it has ===== */
 function postSummary() {
   const items = [];
-  for (const r of LEADS) if (leadStatus(r) === "new") items.push({ who: r.name, what: `Website request: ${r.line}`, when: ago(r.createdAt), slack: 0, tone: "info", view: "today" });
   for (const c of S.cases) {
     for (const t of c.tasks) { const st = taskState(t, TODAY);
       if (st.state === "you_owe") items.push({ who: c.insured, what: t.title, when: st.label, slack: daysBetween(TODAY, st.dueOn), tone: "block", open: c.id });
@@ -1467,11 +1410,9 @@ function bind() {
       log(`Decided to re-shop (offer ${fmtPct(g.offerBps)} vs. this year)`, c.insured); toast("Marked to re-shop"); }
     save(); render(); if (what === "renew") scrollTo(0, 0); });
 
-  // Messages to the client and replies to website requests
+  // Messages to the client
   on("[data-compose]", (b) => { const [kind, id] = b.dataset.compose.split(":"); const c = caseById(id); const same = S.compose && S.compose.kind === kind && S.compose.id === id;
     closePanels(); if (!same) S.compose = { kind, id, lang: c.language === "es" ? "es" : "en", channel: "email" }; render(); });
-  on("[data-leadreply]", (b) => { const r = LEADS.find((x) => x.id === b.dataset.leadreply); const same = S.compose && S.compose.kind === "lead" && S.compose.id === r.id;
-    closePanels(); if (!same) S.compose = { kind: "lead", id: r.id, lang: r.language === "es" ? "es" : "en", channel: "email" }; render(); });
   on("[data-clang]", (b) => { S.compose.lang = b.dataset.clang; render(); });
   on("[data-cchan]", (b) => { S.compose.channel = b.dataset.cchan; render(); });
   on("[data-cclose]", () => { S.compose = null; render(); });
@@ -1485,18 +1426,11 @@ function bind() {
     const how = `${text ? "text" : "email"}, ${k.lang === "es" ? "Spanish" : "English"}`;
     S.compose = null; render();
     queueSend(`${text ? "text" : "email"} to ${to}`, () => { S.recentSends.push({ taskId: ref, kind: k.kind, at: Date.now() });
-      if (k.kind === "lead") { const r = LEADS.find((x) => x.id === k.id); S.leadState[k.id] = { status: "contacted", on: TODAY }; log(`Replied to website request (${how})`, r ? r.name : ""); }
-      else { const c = caseById(k.id), title = k.kind === "options" ? "Which option the client wants" : "Client's OK to renew as offered";
-        const t = c.tasks.find((x) => x.type === "client_decision" && x.status !== "done");
-        if (t) Object.assign(t, { lastContactOn: TODAY, title }); else c.tasks.push({ id: `t${Date.now()}`, type: "client_decision", title, status: "waiting", sentOn: TODAY, contactEmail: c.contactEmail });
-        log(`${k.kind === "options" ? "Sent the options" : "Sent the renewal terms"} to the client (${how})`, c.insured); }
+      const c = caseById(k.id), title = k.kind === "options" ? "Which option the client wants" : "Client's OK to renew as offered";
+      const t = c.tasks.find((x) => x.type === "client_decision" && x.status !== "done");
+      if (t) Object.assign(t, { lastContactOn: TODAY, title }); else c.tasks.push({ id: `t${Date.now()}`, type: "client_decision", title, status: "waiting", sentOn: TODAY, contactEmail: c.contactEmail });
+      log(`${k.kind === "options" ? "Sent the options" : "Sent the renewal terms"} to the client (${how})`, c.insured);
       save(); render(); }); });
-  on("[data-leadclose]", (b) => { const r = LEADS.find((x) => x.id === b.dataset.leadclose); S.leadState[r.id] = { status: "closed", on: TODAY }; if (S.compose && S.compose.id === r.id) S.compose = null; log("Closed website request", r.name); save(); render(); toast("Closed"); });
-  on("[data-leadstart]", (b) => { const r = LEADS.find((x) => x.id === b.dataset.leadstart); const [en, es] = LEAD_ITEMS[r.type] || LEAD_ITEMS.general; const asked = leadStatus(r) === "contacted";
-    if (!caseById(r.id)) startLeadCase(r, asked);
-    S.leadState[r.id] = { status: "working", on: TODAY }; closePanels(); log("Started a quote file from a website request", r.name);
-    S.view = "accounts"; S.openCase = r.id; save(); render(); scrollTo(0, 0); });
-
   // Add a renewal, add a checklist item, notes, history, search
   on("[data-addopen]", () => { S.adding = S.adding === "renewal" ? null : "renewal"; render(); });
   on("[data-addclose]", () => { S.adding = null; render(); });
@@ -1528,9 +1462,7 @@ addEventListener("message", (e) => { const d = e.data; if (!d || d.type !== "des
   closePanels(); if (VIEWS.includes(d.view)) S.view = d.view; S.openCase = null;
   if (d.open && caseById(d.open)) { S.view = "accounts"; S.openCase = d.open; }
   save(); render(); scrollTo(0, 0); });
-// Back from the work list: website request status, the quote files started from them, and replies already dealt with.
-for (const r of LEADS) { const st = codecs.lead.apply(DESK.workFor(r.id)); if (st) S.leadState[r.id] = st;
-  if (st && st.status === "working" && !caseById(r.id)) startLeadCase(r, true); }
+// Back from the work list: replies already dealt with.
 for (const m of S.inbox) if (m.taskId && taskById(m.taskId)[1] && taskById(m.taskId)[1].doneOnWorkList) S.handled[m.id] = true;
 fromHash(); render();
 </script>

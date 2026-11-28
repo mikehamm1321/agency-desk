@@ -1,9 +1,10 @@
 // The quote intake's data calls (AD-031), on the service path (asService: service_role, one transaction, a
-// system.<job> activity row). A request becomes one quote_request work item (label = the person's name) with a
-// reference to the request id; the contact and answers live only in a sealed transit record (purpose quote_request,
-// 3 days) until the office mailbox has them, then that record is deleted. Nothing here logs.
+// system.<job> activity row). A request becomes one quote_request work item (label = the person's name, topic = the
+// insurance line in plain English) with a reference to the request id; the contact and answers live only in a sealed
+// transit record (purpose quote_request, 3 days) until the office mailbox has them, then that record is deleted.
+// Nothing here logs.
 import {
-  CarrierEstimate, QuoteIntake, TRANSIT_MAX_DAYS, type QuoteIntake as QuoteIntakeT,
+  CarrierEstimate, QuoteIntake, TRANSIT_MAX_DAYS, type QuoteIntake as QuoteIntakeT, type QuoteLine,
 } from "@agency/core";
 import { z } from "zod";
 import { db } from "./client.ts";
@@ -17,6 +18,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The work item's next step when the request is taken, and when the office mailbox did not get it. */
 export const NEXT_STEP_CALL_BACK = "Call back";
 export const NEXT_STEP_NOT_DELIVERED = "Not delivered, call back from the desk";
+
+/** The work item's topic for each insurance line: plain English words, the same on every desk (AD-034). */
+export const LINE_TOPIC: Record<QuoteLine, string> = {
+  auto: "Auto", home: "Home", renters: "Renters", life: "Life", gl: "General liability", wc: "Workers comp",
+  cauto: "Commercial auto", event: "Special event",
+};
 
 /**
  * The same test as app.no_tax_id in supabase/migrations/0001: true when text holds something shaped like an SSN or
@@ -163,8 +170,9 @@ export async function acceptQuoteRequest(
       return { requestId: q.requestId, workItemId: known.work_item_id, transitId: t?.id ?? null, created: false };
     }
     const [item] = await sql<{ id: string }[]>`
-      insert into public.work_items (office_id, type, label, language, next_step)
-      values (${officeId}, 'quote_request', ${q.contact.name}, ${q.language}, ${NEXT_STEP_CALL_BACK})
+      insert into public.work_items (office_id, type, label, language, next_step, topic)
+      values (${officeId}, 'quote_request', ${q.contact.name}, ${q.language}, ${NEXT_STEP_CALL_BACK},
+              ${LINE_TOPIC[q.answers.line]})
       returning id`;
     const workItemId = item!.id;
     await sql`insert into public.work_refs (office_id, work_item_id, system, kind, external_id)

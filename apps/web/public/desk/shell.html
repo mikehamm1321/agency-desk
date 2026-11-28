@@ -77,7 +77,7 @@ h1{font-size:28px;margin:0 0 4px;text-wrap:balance} h2{font-size:21px;margin:34p
   <h2>Workspaces</h2>
   <p class="lead">Sample data in a public demonstration. Nothing here sends real email or texts, and it is not a protected staff system.</p>
   <div class="choices">
-    <button class="choice" data-open="renewals"><div class="t">Renewals <span class="n" id="n-renewals"></span></div><div class="d">Follow-ups, carrier replies, quotes, and new requests from the website.</div>
+    <button class="choice" data-open="renewals"><div class="t">Renewals <span class="n" id="n-renewals"></span></div><div class="d">Follow-ups, carrier replies and quotes for the policies you already write.</div>
       <ul><li>Renew as offered or re-shop, decided on the numbers</li><li>Quotes side by side, and the options sent to the client in English or Spanish</li><li>After binding: the policy checked against the quote</li></ul></button>
     <button class="choice" data-open="service"><div class="t">Service desk <span class="n" id="n-service"></span></div><div class="d">Certificates, cancellation notices and policy changes.</div>
       <ul><li>Every certificate checked against the policy before it goes out</li><li>The same payment reminders for every client, each one logged</li><li>Changes tracked until the endorsement comes back right</li></ul></button>
@@ -86,7 +86,7 @@ h1{font-size:28px;margin:0 0 4px;text-wrap:balance} h2{font-size:21px;margin:34p
     <button class="choice" data-open="quotes"><div class="t">Quote requests <span class="n" id="n-quotes"></span></div><div class="d">New business from the website and the phone.</div>
       <ul><li>Every request called back the same business day</li><li>The ones that did not reach the mailbox, first</li><li>Called back, quoted or closed, on one list</li></ul></button>
     <button class="choice" data-open="tax"><div class="t">Tax documents <span class="n link" id="n-tax">Opens its own list</span></div><div class="d">W-2s, 1099s and other forms clients sent in.</div>
-      <ul><li>Each form read and checked before it goes to CrossLink</li><li>Who is still missing documents, compared with last season</li><li>Its counts are on its own page, not in the list above</li></ul></button>
+      <ul><li>Each form read and checked before it goes to CrossLink</li><li>Who is still missing documents, compared with last season</li><li>Who and what kind of form in the list above, never what a form says</li></ul></button>
   </div>
 </main>
 <iframe class="frame" id="f-renewals" title="Renewals" hidden></iframe>
@@ -96,16 +96,14 @@ h1{font-size:28px;margin:0 0 4px;text-wrap:balance} h2{font-size:21px;margin:34p
 <iframe class="frame under-bar" id="f-tax" title="Tax documents" hidden></iframe>
 <div id="frame-bar" hidden><button id="frame-home">← Home</button><span id="frame-title"></span></div>
 <script>
-// Website requests used to be copied into browser storage here. They are now work items on the work list (AD-022):
-// the renewals desk reads them, and their details, through the desk store each time it opens.
-window.syncDemoRequests = async () => {};
-</script>
-<script>
 const DESKS = { renewals: "Renewals", service: "Service desk", bills: "Bills to pay", quotes: "Quote requests", tax: "Tax documents" };
-// The desks that report their open items here. The tax desk (/desk/tax, the app's own page) does not post a summary
-// yet, so it is a link tile: it opens in the frame and keeps its own counts.
+// The desks the brief waits for. The tax desk (/desk/tax, the app's own page) reports too, status only (AD-034), but
+// only where it runs: where staff sign-in is not set up it shows a notice and posts nothing, so the brief does not
+// wait for it and its tile stays a link.
 const REPORTING = ["renewals", "service", "bills", "quotes"];
 const SRC = { tax: "/desk/tax" };
+const NAMES = { renewals: "renewals", service: "service", bills: "bills", quotes: "quote requests", tax: "tax documents" };
+const listWords = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const frame = (name) => document.getElementById("f-" + name);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -115,11 +113,7 @@ const summary = {};
 let showAll = false, brief = [];
 const slackWord = (s) => (s < 0 ? `${-s} day${s === -1 ? "" : "s"} late` : s === 0 ? "Due today" : s === 1 ? "Due tomorrow" : `${s} days left`);
 function renderBrief() {
-  // Quote requests have their own desk now. The renewals desk still lists the website ones it can read; once the
-  // quotes desk has reported, those are the same work items, so the brief shows them once, from the quotes desk.
-  const quoteNames = new Set((summary.quotes || []).map((x) => x.who));
-  const same = (desk, x) => desk === "renewals" && summary.quotes && /^Website request/.test(x.what) && quoteNames.has(x.who);
-  const listOf = (desk) => summary[desk] && summary[desk].filter((x) => !same(desk, x));
+  const listOf = (desk) => summary[desk];
   // Desks in a fixed order, so ties read the same however fast each desk loaded.
   brief = Object.keys(DESKS).filter((d) => summary[d]).flatMap((desk) => listOf(desk).map((x) => ({ ...x, desk }))).sort((a, b) => a.slack - b.slack);
   for (const desk of Object.keys(DESKS)) { const el = document.getElementById("n-" + desk), items = listOf(desk); if (!items) continue;
@@ -128,15 +122,17 @@ function renderBrief() {
     el.textContent = items.length ? `${items.length} open${late ? `, ${late} late` : ""}` : "all clear"; el.classList.toggle("hot", late > 0); }
   const waitingOn = REPORTING.filter((d) => !summary[d]);
   const today = brief.filter((x) => x.slack <= 0), late = brief.filter((x) => x.slack < 0);
+  const reported = Object.keys(DESKS).filter((d) => summary[d]).map((d) => NAMES[d]);
+  const taxNote = summary.tax ? "" : " Tax documents keeps its own list.";
   document.getElementById("brief-lead").textContent = waitingOn.length ? "Checking each desk…"
-    : brief.length ? `${today.length} thing${today.length === 1 ? "" : "s"} need${today.length === 1 ? "s" : ""} someone today${late.length ? `, and ${late.length} ${late.length === 1 ? "is" : "are"} already late` : ""}. Everything from renewals, service, bills and quote requests is in one list, most overdue first. Tax documents keeps its own list.`
+    : brief.length ? `${today.length} thing${today.length === 1 ? "" : "s"} need${today.length === 1 ? "s" : ""} someone today${late.length ? `, and ${late.length} ${late.length === 1 ? "is" : "are"} already late` : ""}. Everything from ${listWords(reported)} is in one list, most overdue first.${taxNote}`
     : "Nothing is waiting on the office right now.";
   const shown = showAll ? brief : brief.slice(0, 8);
   document.getElementById("brief").innerHTML = shown.map((x, i) => `<button class="bitem t-${esc(x.tone)}" data-brief="${i}">
       <span><span class="who">${esc(x.who)}</span><br>${esc(x.what)}<br><span class="when">${esc(x.when)}</span></span>
       <span class="side"><span class="tag">${esc(DESKS[x.desk])}</span><span class="slack ${x.slack < 0 ? "late" : x.slack === 0 ? "today" : "later"}">${slackWord(x.slack)}</span></span></button>`).join("")
     + (brief.length > 8 ? `<div><button class="more" id="brief-more">${showAll ? "Show the first 8" : `Show all ${brief.length}`}</button></div>` : "")
-    + (!brief.length && !waitingOn.length ? `<div class="quiet">All four desks are clear. Tax documents keeps its own list.</div>` : "");
+    + (!brief.length && !waitingOn.length ? `<div class="quiet">${summary.tax ? "Every desk is clear." : "All four desks are clear. Tax documents keeps its own list."}</div>` : "");
   document.querySelectorAll("[data-brief]").forEach((b) => (b.onclick = () => { const x = brief[Number(b.dataset.brief)];
     open(x.desk, { type: "desk-goto", view: x.view, open: x.open, focus: x.focus, select: x.select }); }));
   const more = document.getElementById("brief-more"); if (more) more.onclick = () => { showAll = !showAll; renderBrief(); };
@@ -152,10 +148,8 @@ function show(f) {
 }
 async function open(name, goto) {
   const f = frame(name);
-  // Renewals reloads so that new website requests are imported; the others keep their place.
-  if (name === "renewals") { await window.syncDemoRequests(); await load(name); }
   // A desk opened for the first time is shown while it loads; it waits only when it has to be told where to go.
-  else if (!f.getAttribute("src")) { const loading = load(name); if (goto) await loading; }
+  if (!f.getAttribute("src")) { const loading = load(name); if (goto) await loading; }
   if (goto) f.contentWindow.postMessage(goto, "*");
   show(f);
   history.replaceState(null, "", "#" + name);
@@ -171,8 +165,8 @@ addEventListener("message", (e) => {
 
 (async () => {
   const h = location.hash.slice(1);
-  // Load every workspace in the background so the brief can be filled in.
-  await window.syncDemoRequests();
+  // Load every workspace in the background so the brief can be filled in; the tax desk too, without waiting for it.
+  load("tax");
   await Promise.all(REPORTING.map(load));
   if (h === "tax") open("tax");
   else if (DESKS[h]) show(frame(h));
