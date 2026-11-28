@@ -9,7 +9,6 @@ import { EMBED_HEIGHT_MESSAGE, EMBED_TOP_MESSAGE } from "../../../apps/web/src/l
 import { handleEstimate } from "../../../apps/web/src/lib/quote/estimate-api.ts";
 import { getQuoteOffice, toPublicOffice } from "../../../apps/web/src/lib/quote/offices.ts";
 import { LINES, QUESTIONS } from "../../../apps/web/src/lib/quote/questions.ts";
-import { stubRequestCount, submitIntake } from "../../../apps/web/src/lib/quote/submit.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { answersFor } from "./helpers.ts";
@@ -94,15 +93,7 @@ test("buildIntake makes a QuoteIntake from the website, and refuses bad contact 
   if (!bad.success) expect(bad.error.issues.map((i) => i.path.join(".")).sort()).toEqual(["contact.name", "contact.phone"]);
 });
 
-test("the stub submitIntake sends nothing and keeps one request per id", async () => {
-  const built = buildIntake(intakeInput);
-  if (!built.success) throw new Error("fixture");
-  const before = stubRequestCount();
-  const [a, b] = await Promise.all([submitIntake(built.data), submitIntake(built.data)]);
-  expect(a).toEqual({ ok: true, requestId: intakeInput.requestId, sent: false });
-  expect(b).toBe(a);
-  expect(stubRequestCount()).toBe(before + 1);
-});
+// The real intake replaced the stub (AD-031); its coverage is in tests/e2e/intake/lib.spec.ts.
 
 test("the embed script listens for the same message names the page sends", () => {
   const js = readFileSync(join(process.cwd(), "apps/web/public/embed/quote.js"), "utf8");

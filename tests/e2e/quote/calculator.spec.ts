@@ -226,6 +226,9 @@ test("touch targets are at least 44px and nothing scrolls sideways at 375px", as
     await page.locator("#c-name").fill("Alex Sample");
     await page.locator("#c-phone").fill("5550100100");
     await page.locator('[data-action="send"]').click();
+    // The send is a real request now: measure the done screen once it has replaced the contact step, not the
+    // contact step's nodes while React swaps them out (detached nodes measure 0).
+    await expect(page.locator('[data-screen="done"]')).toBeVisible();
     await check();
     await page.locator('[data-screen="done"] button').last().click();
   }

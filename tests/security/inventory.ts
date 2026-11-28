@@ -48,6 +48,9 @@ export const ROUTES: readonly RouteEntry[] = [
   { path: "/u/s", kind: "page", access: "public", sample: "/u/s" },
   { path: "/u/upload", kind: "route", access: "public", sample: "/u/upload" },
   { path: "/api/upload/new-client", kind: "route", access: "public", sample: "/api/upload/new-client" },
+  // AD-031: the quote intake (Turnstile, origin and rate limits inside), and its demo-only counter (404 outside demo mode).
+  { path: "/api/intake/quote", kind: "route", access: "public", sample: "/api/intake/quote" },
+  { path: "/api/intake/demo", kind: "route", access: "public", sample: "/api/intake/demo" },
   // /api/intake/** (public) is not built yet: add its routes here when it lands.
 
   // Demo-gated: the tax desk
