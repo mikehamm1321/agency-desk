@@ -27,7 +27,14 @@ if (existsSync(migrations) && readdirSync(migrations).some((f) => f.endsWith(".s
 }
 
 if (full) {
-  const held = take("check --full", process.env.CARD ?? "lead");
+  // WAIT_LOCK=<minutes> waits for the build lock instead of failing (merge-card sets it). Never clears a lock.
+  const waitMin = Number(process.env.WAIT_LOCK ?? 0);
+  const deadline = Date.now() + waitMin * 60_000;
+  let held = take("check --full", process.env.CARD ?? "lead");
+  while (!held.ok && Date.now() < deadline) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10_000);
+    held = take("check --full", process.env.CARD ?? "lead");
+  }
   if (!held.ok) {
     results.push({ name: "build", ok: false, code: 1, secs: "0", out: "", note: held.message, log: "(not run: lock)" });
   } else {

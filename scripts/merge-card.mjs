@@ -16,7 +16,7 @@ if (m.status !== 0) {
   console.log(`REFUSE: ${branch} does not merge cleanly; rebase it on the working branch first\n${(m.stdout + m.stderr).split("\n").slice(0, 8).join("\n")}`);
   process.exit(1);
 }
-const c = spawnSync("node", ["scripts/check.mjs", "--full"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, CARD: id } });
+const c = spawnSync("node", ["scripts/check.mjs", "--full"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, CARD: id, WAIT_LOCK: process.env.WAIT_LOCK ?? "15" } });
 console.log(c.stdout.trim());
 if (c.status !== 0) {
   git("merge", "--abort");
