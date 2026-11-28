@@ -21,23 +21,25 @@
     "box10": null,
     "box11": null,
     "box12": null,
-    "box13": false,
+    "box13a": null,
     "box14": null,
-    "box15": null
+    "box15": null,
+    "fatca": false
   },
   "groups": {
+    "box13b": [],
     "states": [
       {
         "box16": null,
         "state": "CA",
-        "stateId": "480-1779-5",
-        "box18": "7,739.99"
+        "stateId": "177-9557-3",
+        "box18": "3,547.49"
       },
       {
         "box16": null,
         "state": "OR",
-        "stateId": "3864893-1",
-        "box18": "3,009.99"
+        "stateId": "4893156-8",
+        "box18": "7,202.49"
       }
     ]
   },

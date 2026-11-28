@@ -9,9 +9,15 @@
     "recipientAddress": "5628 Vista Encantada Way\nSanta Cruz, CA 95060",
     "recipientTin": "970-29-8316",
     "accountNumber": null,
+    "filerPse": false,
+    "filerEpf": true,
+    "transactionsPaymentCard": false,
+    "transactionsThirdParty": true,
+    "pseNameAndPhone": "Corvallen Payments Inc. (888) 555-0116",
     "box1a": "31,592.20",
     "box1b": "22,114.54",
-    "box2": "4121",
+    "box1c": "657.61",
+    "box2": "5812",
     "box3": "4,208",
     "box4": null,
     "box5a": "12,460.45",
@@ -28,16 +34,21 @@
     "box5l": "1,441.92"
   },
   "groups": {
+    "box1d": [
+      {
+        "code": "101"
+      }
+    ],
     "states": [
       {
-        "state": "CA",
-        "stateId": "163-0919-8",
-        "box8": null
+        "box6": null,
+        "stateId": "581-7635-8",
+        "state": "CA"
       },
       {
-        "state": "CO",
-        "stateId": "CO1763586",
-        "box8": "1,195.45"
+        "box6": null,
+        "stateId": "CO2490748",
+        "state": "CO"
       }
     ]
   },
@@ -57,7 +68,8 @@
       ]
     },
     "tags": [
-      "state_lines"
+      "state_lines",
+      "ttoc"
     ],
     "photos": [
       {

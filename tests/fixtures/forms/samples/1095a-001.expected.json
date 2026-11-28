@@ -8,89 +8,102 @@
     "issuerName": "Quillon Care Plan Inc.",
     "recipientName": "Raúl C Avendaño Zúñiga",
     "recipientTin": "936-48-6086",
-    "recipientAddress": "1744 Orvella Way\nYuma, AZ 85364",
+    "recipientDob": "07/05/1978",
+    "spouseName": null,
+    "spouseTin": null,
+    "spouseDob": null,
     "policyStart": "01/01/2026",
-    "policyEnd": "12/31/2026"
+    "policyEnd": "12/31/2026",
+    "recipientAddress": "1744 Orvella Way\nYuma, AZ 85364"
   },
   "groups": {
+    "coveredIndividuals": [
+      {
+        "name": "Raúl C Avendaño Zúñiga",
+        "tin": "936-48-6086",
+        "dob": "07/05/1978",
+        "coverageStart": "01/01/2026",
+        "coverageEnd": "12/31/2026"
+      }
+    ],
     "months": [
       {
         "month": "1",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "2",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "3",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "4",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "5",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "6",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "7",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "8",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "9",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "10",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "11",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "12",
-        "premium": "1,094.81",
-        "slcsp": "1,359.12",
-        "advancePtc": "215.80"
+        "premium": "1,694.17",
+        "slcsp": "444.92",
+        "advancePtc": "177.68"
       },
       {
         "month": "13",
-        "premium": "13,137.72",
-        "slcsp": "16,309.44",
-        "advancePtc": "2,589.60"
+        "premium": "20,330.04",
+        "slcsp": "5,339.04",
+        "advancePtc": "2,132.16"
       }
     ]
   },

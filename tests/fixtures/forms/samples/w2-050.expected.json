@@ -10,9 +10,9 @@
     "employeeName": "Begoña P Pérez Ramírez",
     "employeeAddress": "2927 Ralston Glen Way\nWatsonville, CA 95076",
     "box1": "16,373.27",
-    "box2": "1,473.59",
+    "box2": "3,438.39",
     "box3": "17,788.24",
-    "box4": "847.17",
+    "box4": "851.91",
     "box5": "17,788.24",
     "box6": "257.93",
     "box7": null,
@@ -32,20 +32,33 @@
       {
         "code": "DD",
         "amount": "7,319.44"
+      },
+      {
+        "code": "TP",
+        "amount": "1,129.90"
       }
     ],
-    "box14": [
+    "box14a": [
       {
         "label": "CASDI",
         "amount": "231.25"
+      },
+      {
+        "label": "VPDI",
+        "amount": "90.76"
+      }
+    ],
+    "box14b": [
+      {
+        "code": "105"
       }
     ],
     "states": [
       {
         "state": "CA",
-        "stateId": "588-8166-0",
+        "stateId": "881-6607-1",
         "box16": "16,373.27",
-        "box17": "1,047.89",
+        "box17": "360.21",
         "box18": null,
         "box19": null,
         "locality": null
@@ -70,7 +83,8 @@
     },
     "tags": [
       "spanish_name",
-      "truncated_tin"
+      "truncated_tin",
+      "ttoc"
     ],
     "photos": [
       {

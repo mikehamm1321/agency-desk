@@ -42,12 +42,13 @@
         "amount": "76.34"
       }
     ],
-    "box14": [
+    "box14a": [
       {
         "label": "CASDI",
         "amount": "2,994.58"
       }
     ],
+    "box14b": [],
     "states": [
       {
         "state": "CA",

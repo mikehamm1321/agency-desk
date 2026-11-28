@@ -62,12 +62,32 @@ export function f1095a(rng: Rng, f: Flags): Draft {
   b.recipientTin = printTin(ssn(rng), !!f.maskTin);
   if (f.maskTin) tags.push("truncated_tin");
   b.recipientAddress = addressText(recipient);
+  const dob = (y0: number, y1: number) => `${String(rng.int(1, 12)).padStart(2, "0")}/${String(rng.int(1, 28)).padStart(2, "0")}/${rng.int(y0, y1)}`;
+  b.recipientDob = dob(1952, 2004);
+  const married = !!f.extras || rng.chance(0.3);
+  const spouse = married ? person(rng, { spanish: f.spanish }) : null;
+  if (spouse) spouse.last = who.last;
+  b.spouseName = spouse ? fullName(spouse) : null;
+  b.spouseTin = spouse ? ssn(rng) : null;
+  b.spouseDob = spouse ? dob(1950, 2004) : null;
   const first = rng.chance(0.75) ? 1 : rng.int(2, 9);
   const last = rng.chance(0.8) ? 12 : rng.int(first, 12);
   b.policyStart = `${String(first).padStart(2, "0")}/01/2026`;
   b.policyEnd = `${String(last).padStart(2, "0")}/${[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][last - 1]}/2026`;
   read.corrected = !!f.corrected;
   if (f.corrected) tags.push("corrected");
+  // Part II: everyone the policy covered, the recipient first.
+  const covered: Array<{ name: string; tin: string; dob: string }> = [{ name: fullName(who), tin: String(b.recipientTin), dob: String(b.recipientDob) }];
+  if (spouse) covered.push({ name: String(b.spouseName), tin: String(b.spouseTin), dob: String(b.spouseDob) });
+  const kids = rng.weighted([[0, 5], [1, 2], [2, 2], [3, 1]] as const);
+  for (let i = 0; i < kids && covered.length < 5; i++) {
+    const kid = person(rng, { spanish: f.spanish, suffix: false });
+    kid.last = who.last;
+    covered.push({ name: fullName(kid), tin: ssn(rng), dob: dob(2008, 2025) });
+  }
+  read.groups.coveredIndividuals = covered.map((c) => row("1095-A", "coveredIndividuals", {
+    name: c.name, tin: c.tin, dob: c.dob, coverageStart: b.policyStart as string, coverageEnd: b.policyEnd as string,
+  }));
   const premium = rng.int(28_000, 190_000);
   const slcsp = rng.int(30_000, 160_000);
   const aptc = rng.chance(0.85) ? Math.min(premium, rng.int(5_000, slcsp)) : 0;

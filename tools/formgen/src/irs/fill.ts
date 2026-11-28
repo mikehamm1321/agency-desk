@@ -52,6 +52,7 @@ function partyPart(p: Party, part: PartyPart, withPhone: boolean): string {
     case "streetLine": return streetLine(p);
     case "city": return p.city;
     case "state": return p.state;
+    case "country": return p.country ?? "";
     case "zip": return p.zip;
     case "cityLine": return cityLine(p);
     case "phone": return withPhone ? p.phone : "";

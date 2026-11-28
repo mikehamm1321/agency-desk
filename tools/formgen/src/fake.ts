@@ -21,6 +21,8 @@ export interface Address {
   state: string;
   zip: string;
   poBox: boolean;
+  /** Two-letter country code for a foreign address; absent for the US (every made-up address is in the US). */
+  country?: string;
 }
 
 export interface Party extends Address {
@@ -182,6 +184,33 @@ export function stateEmployerId(rng: Rng, state: string): string {
     case "AZ": return `${rng.digits(8)}`;
     default: return `${state}${rng.digits(7)}`;
   }
+}
+
+/**
+ * Made-up Treasury Tipped Occupation Codes (three digits, the 2026 format). Not checked against Treasury's list:
+ * the reader only copies them.
+ */
+export const TTOC = ["101", "102", "103", "104", "105", "106", "107", "108", "201", "202", "203", "301", "302", "303", "401", "402", "501", "502"];
+
+export function ttocCodes(rng: Rng): string[] {
+  const first = rng.pick(TTOC);
+  return rng.chance(0.25) ? [first, rng.pick(TTOC.filter((c) => c !== first))] : [first];
+}
+
+/** A nine-digit routing-style number that fails the ABA checksum, so it is never a real bank's. */
+export function fakeRtn(rng: Rng): string {
+  for (;;) {
+    const d = rng.digits(9);
+    const n = d.split("").map(Number);
+    const sum = 3 * ((n[0] ?? 0) + (n[3] ?? 0) + (n[6] ?? 0)) + 7 * ((n[1] ?? 0) + (n[4] ?? 0) + (n[7] ?? 0)) + ((n[2] ?? 0) + (n[5] ?? 0) + (n[8] ?? 0));
+    if (sum % 10 !== 0) return d;
+  }
+}
+
+export function isRealRtnChecksum(d: string): boolean {
+  if (!/^\d{9}$/.test(d)) return false;
+  const n = d.split("").map(Number);
+  return (3 * (n[0]! + n[3]! + n[6]!) + 7 * (n[1]! + n[4]! + n[7]!) + (n[2]! + n[5]! + n[8]!)) % 10 === 0;
 }
 
 export const INCOME_TAX_STATES = ["CA", "OR", "AZ", "ID", "UT", "CO", "NM"];

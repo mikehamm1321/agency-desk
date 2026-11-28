@@ -9,6 +9,7 @@
     "recipientAddress": "2481 Sundrift Rd\nLos Angeles, CA 90012",
     "recipientTin": "903-28-9793",
     "accountNumber": "XXXX771248561",
+    "payerRtn": null,
     "box1": "175.49",
     "box2": null,
     "box3": null,
@@ -22,19 +23,20 @@
     "box11": null,
     "box12": null,
     "box13": null,
-    "box14": null
+    "box14": null,
+    "fatca": false
   },
   "groups": {
     "states": [
       {
         "state": "CA",
-        "stateId": "710-2188-4",
-        "box17": "3.53"
+        "stateId": "021-8845-1",
+        "box17": "4.23"
       },
       {
         "state": "AZ",
-        "stateId": "74863832",
-        "box17": null
+        "stateId": "86383286",
+        "box17": "8.54"
       }
     ]
   },
