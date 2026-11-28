@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agency Office Desk (sample data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142850;--gold:#A97F1E;--bg:#F6F8FB;--surface:#FFFFFF;--rule:#D6DBE4;--rule-soft:#E8EBF1;--text:#1B2333;--muted:#5A6478;
+  --block:#A8261B;--warn:#8F5600;--ok:#1D6B45;--info:#1F5E8C;--link:#142850;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#0E1C3A;--gold:#D8B455;--bg:#0B1426;--surface:#12203D;--rule:#2A3A5E;--rule-soft:#1D2C4D;--text:#E6EAF2;--muted:#9AA6BD;
+  --block:#F08A80;--warn:#F2B860;--ok:#7FD1A4;--info:#7DB7E8;--link:#D8B455;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#0E1C3A;--gold:#D8B455;--bg:#0B1426;--surface:#12203D;--rule:#2A3A5E;--rule-soft:#1D2C4D;--text:#E6EAF2;--muted:#9AA6BD;
+  --block:#F08A80;--warn:#F2B860;--ok:#7FD1A4;--info:#7DB7E8;--link:#D8B455;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1;padding-bottom:64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{background:var(--ink);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:20px} header .brand span{font-weight:400;opacity:.75}
+.sample{margin-left:auto;background:var(--gold);color:#1B1300;font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:28px;margin:0 0 4px;text-wrap:balance} h2{font-size:21px;margin:34px 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.crumbs{font-size:15px;margin:0 0 18px}
+
+/* The brief: one list across every workspace, least slack first */
+.brief{display:flex;flex-direction:column;gap:8px}
+.bitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:var(--surface);border:1px solid var(--rule-soft);border-left:5px solid var(--rule);border-radius:8px;padding:12px 16px}
+.bitem:hover{border-color:var(--gold)}
+.bitem.t-block{border-left-color:var(--block)} .bitem.t-warn,.bitem.t-follow_up{border-left-color:var(--warn)} .bitem.t-you_owe{border-left-color:var(--block)}
+.bitem.t-ok,.bitem.t-reply{border-left-color:var(--ok)} .bitem.t-info{border-left-color:var(--info)}
+.bitem .who{font-weight:700} .bitem .when{color:var(--muted);font-size:15px}
+.bitem .side{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.slack{font-weight:700;font-size:15px;white-space:nowrap} .slack.late{color:var(--block)} .slack.today{color:var(--warn)} .slack.later{color:var(--muted);font-weight:600}
+@media (max-width:640px){.bitem{grid-template-columns:1fr}.bitem .side{justify-content:flex-start}}
+.more{background:none;border:1px solid var(--rule);color:inherit;font:inherit;font-size:15.5px;font-weight:600;border-radius:6px;padding:8px 14px;cursor:pointer;margin-top:10px}
+.quiet{background:var(--surface);border:1px dashed var(--rule);border-radius:8px;padding:14px 16px;color:var(--muted)}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:12px}
+.choice{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:var(--surface);border:1px solid var(--rule);border-top:6px solid var(--gold);border-radius:10px;padding:22px 22px;cursor:pointer;font:inherit;color:inherit}
+.choice:hover,.choice:focus-visible{border-color:var(--gold);outline:none;box-shadow:0 0 0 2px var(--gold)}
+.choice .t{font-size:23px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.choice .n{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.choice .n.hot{color:var(--block)}
+.choice .d{color:var(--muted)}
+.choice ul{margin:12px 0 0;padding-left:20px}
+.frame{position:fixed;inset:0;width:100%;height:calc(100% - 46px);border:0;background:var(--bg);z-index:20}
+.frame[hidden]{display:none}
+.standalone{padding-bottom:0} .standalone .frame{height:100%}
+#api-desk-bar{position:fixed;z-index:9999;bottom:0;left:0;right:0;height:46px;background:#123c59;color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px}
+#api-desk-status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#api-refresh{padding:6px 12px;background:#f6d118;color:#123c59;border:0;border-radius:4px;cursor:pointer;font:inherit;font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body class="standalone">
+<header><div class="brand">Sample Agency <span>Office desk</span></div><span class="sample" title="The sample accounts are frozen on this day so every clock reads the same.">Sample day: Wed, Oct 21</span></header>
+<main>
+    <h1>Good morning. Start at the top.</h1>
+  <p class="lead" id="brief-lead">Checking each desk…</p>
+  <div class="brief" id="brief" aria-live="polite"></div>
+
+  <h2>Workspaces</h2>
+  <p class="lead">Sample data in a public demonstration. Nothing here sends real email or texts, and it is not a protected staff system.</p>
+  <div class="choices">
+    <button class="choice" data-open="renewals"><div class="t">Renewals <span class="n" id="n-renewals"></span></div><div class="d">Follow-ups, carrier replies, quotes, and new requests from the website.</div>
+      <ul><li>Renew as offered or re-shop, decided on the numbers</li><li>Quotes side by side, and the options sent to the client in English or Spanish</li><li>After binding: the policy checked against the quote</li></ul></button>
+    <button class="choice" data-open="service"><div class="t">Service desk <span class="n" id="n-service"></span></div><div class="d">Certificates, cancellation notices and policy changes.</div>
+      <ul><li>Every certificate checked against the policy before it goes out</li><li>The same payment reminders for every client, each one logged</li><li>Changes tracked until the endorsement comes back right</li></ul></button>
+    <button class="choice" data-open="bills"><div class="t">Bills to pay <span class="n" id="n-bills"></span></div><div class="d">Agency-bill invoices from carriers and wholesalers.</div>
+      <ul><li>The commission math, checked</li><li>How much to send, and the Pay button</li><li>Every invoice marked paid or not paid</li></ul></button>
+  </div>
+</main>
+<iframe class="frame" id="f-renewals" title="Renewals" hidden></iframe>
+<iframe class="frame" id="f-service" title="Service desk" hidden></iframe>
+<iframe class="frame" id="f-bills" title="Bills to pay" hidden></iframe>
+<script>
+// Website requests used to be copied into browser storage here. They are now work items on the work list (AD-022):
+// the renewals desk reads them, and their details, through the desk store each time it opens.
+window.syncDemoRequests = async () => {};
+</script>
+<script>
+const DESKS = { renewals: "Renewals", service: "Service desk", bills: "Bills to pay" };
+const frame = (name) => document.getElementById("f-" + name);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Each workspace reports its open items with the days of slack each one has. The brief sorts
+// them into one list, so the most overdue thing is on top no matter which desk it lives on.
+const summary = {};
+let showAll = false, brief = [];
+const slackWord = (s) => (s < 0 ? `${-s} day${s === -1 ? "" : "s"} late` : s === 0 ? "Due today" : s === 1 ? "Due tomorrow" : `${s} days left`);
+function renderBrief() {
+  // Desks in a fixed order, so ties read the same however fast each desk loaded.
+  brief = Object.keys(DESKS).filter((d) => summary[d]).flatMap((desk) => summary[desk].map((x) => ({ ...x, desk }))).sort((a, b) => a.slack - b.slack);
+  for (const desk of Object.keys(DESKS)) { const el = document.getElementById("n-" + desk), items = summary[desk]; if (!items) continue;
+    const late = items.filter((x) => x.slack < 0).length;
+    el.textContent = items.length ? `${items.length} open${late ? `, ${late} late` : ""}` : "all clear"; el.classList.toggle("hot", late > 0); }
+  const waitingOn = Object.keys(DESKS).filter((d) => !summary[d]);
+  const today = brief.filter((x) => x.slack <= 0), late = brief.filter((x) => x.slack < 0);
+  document.getElementById("brief-lead").textContent = waitingOn.length ? "Checking each desk…"
+    : brief.length ? `${today.length} thing${today.length === 1 ? "" : "s"} need${today.length === 1 ? "s" : ""} someone today${late.length ? `, and ${late.length} ${late.length === 1 ? "is" : "are"} already late` : ""}. Everything from all three workspaces is in one list, most overdue first.`
+    : "Nothing is waiting on the office right now.";
+  const shown = showAll ? brief : brief.slice(0, 8);
+  document.getElementById("brief").innerHTML = shown.map((x, i) => `<button class="bitem t-${esc(x.tone)}" data-brief="${i}">
+      <span><span class="who">${esc(x.who)}</span><br>${esc(x.what)}<br><span class="when">${esc(x.when)}</span></span>
+      <span class="side"><span class="tag">${esc(DESKS[x.desk])}</span><span class="slack ${x.slack < 0 ? "late" : x.slack === 0 ? "today" : "later"}">${slackWord(x.slack)}</span></span></button>`).join("")
+    + (brief.length > 8 ? `<div><button class="more" id="brief-more">${showAll ? "Show the first 8" : `Show all ${brief.length}`}</button></div>` : "")
+    + (!brief.length && !waitingOn.length ? `<div class="quiet">All three desks are clear.</div>` : "");
+  document.querySelectorAll("[data-brief]").forEach((b) => (b.onclick = () => { const x = brief[Number(b.dataset.brief)];
+    open(x.desk, { type: "desk-goto", view: x.view, open: x.open, focus: x.focus, select: x.select }); }));
+  const more = document.getElementById("brief-more"); if (more) more.onclick = () => { showAll = !showAll; renderBrief(); };
+}
+
+// Each desk is its own page next to this one; ?backend=http is passed on so they all use the same backend.
+function load(name) { return new Promise((done) => { const f = frame(name); f.addEventListener("load", done, { once: true });
+  if (f.getAttribute("src")) f.contentWindow.location.reload(); else f.src = `${name}.html${location.search}`; }); }
+async function open(name, goto) {
+  const f = frame(name);
+  // Renewals reloads so that new website requests are imported; the others keep their place.
+  if (name === "renewals") { await window.syncDemoRequests(); await load(name); }
+  else if (!f.getAttribute("src")) await load(name);
+  if (goto) f.contentWindow.postMessage(goto, "*");
+  document.querySelectorAll(".frame").forEach((x) => (x.hidden = x !== f));
+  history.replaceState(null, "", "#" + name);
+}
+function home() { document.querySelectorAll(".frame").forEach((x) => (x.hidden = true)); history.replaceState(null, "", "#home"); scrollTo(0, 0); }
+document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => open(b.dataset.open)));
+addEventListener("message", (e) => {
+  if (![...document.querySelectorAll(".frame")].some((f) => f.contentWindow === e.source)) return; // only our own workspaces
+  if (e.data === "agr-home") home();
+  else if (e.data && e.data.type === "desk-summary" && DESKS[e.data.desk] && Array.isArray(e.data.items)) { summary[e.data.desk] = e.data.items.filter((x) => x && Number.isFinite(x.slack)); renderBrief(); }
+});
+
+(async () => {
+  const h = location.hash.slice(1);
+  // Load every workspace in the background so the brief can be filled in.
+  await window.syncDemoRequests();
+  await Promise.all(Object.keys(DESKS).map(load));
+  if (DESKS[h]) { document.querySelectorAll(".frame").forEach((x) => (x.hidden = x.id !== "f-" + h)); }
+})();
+</script>
+</body>
+</html>
