@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./contracts": "./src/contracts/index.ts" },
-  "dependencies": { "zod": "^4.6.7" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts": "./src/contracts/index.ts",
+    "./quote": "./src/quote/index.ts",
+    "./desk": "./src/desk/index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
 }
