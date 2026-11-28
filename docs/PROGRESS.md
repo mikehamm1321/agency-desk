@@ -59,3 +59,7 @@ Worktrees: each installs in about 8 s and passes `scripts/check.mjs` (checked fo
   non-superuser BYPASSRLS owner, as in the test shim; enable MFA (aal2) in Supabase Auth, since the database now refuses aal1.
   Choices kept: owner adds staff by user id (a wrong id only confirms a UUID the owner already holds); a reference of
   exactly nine bare digits is refused as a possible SSN.
+- **For AD-041 (Supabase stores):** fill `PublicOffice.phone` (quote side) and the upload store's `ResolvedLink.officePhone`
+  from office settings `phone` (migration 0010); quote rates from settings `rates` (production uses
+  `DEFAULT_RATE_SETTINGS` until then); the tax desk's `TaxDeskStore` keeps the reader's original flags and each field's
+  confirm/correct state in the transit payload (see `apps/web/src/lib/tax-desk/evaluate.ts`).
