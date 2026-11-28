@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@agency/core", "@agency/extract", "@agency/crosslink"],
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // The public calculator (AD-030) is framed by agencies' own sites; later rules win for the same key.
+      { source: "/q/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https:; base-uri 'self'; object-src 'none'; form-action 'self'" }] },
+    ];
   },
 };
 
