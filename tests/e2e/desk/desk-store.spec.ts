@@ -104,7 +104,7 @@ test("service: a change's status and dates, a notice's steps, a certificate sent
   expect(cert.apply({}, roundTrip(k1, cert.project({ issuedOn: "2026-10-21" })).next)).toMatchObject({ issuedOn: "2026-10-21" });
 });
 
-test("renewals: the decision and each task's status; website requests", () => {
+test("renewals: the decision and each task's status; the website requests' reply check", () => {
   const items = demoWork();
   const renewal = codecs.renewal as unknown as { project(c: object): never; apply(c: object, i: Item, q?: (t: object) => unknown): { decision: string | null; tasks: Record<string, unknown>[] } };
   const c3 = items.find((x) => x.refs[0]!.externalId === "c3")!;
@@ -139,6 +139,10 @@ test("quote requests: business days, the brief's slack, and each desk action as 
   expect(views.filter((v) => !v.delivered).map((v) => v.name)).toEqual(["Grace Kimura"]);
   expect(q.view(by("Grace Kimura"), now)).toMatchObject({ state: "new", delivered: false, deliveryRef: null, receivedOn: "2026-10-20", ageMin: 1160 });
   expect(q.view(by("Lucía Ortega"), now)).toMatchObject({ delivered: true, deliveryRef: expect.stringMatching(/^<.+@.+>$/), language: "es" });
+  // The insurance line is the work item's topic (AD-034); a work item without one shows none.
+  expect(views.map((v) => [v.name, v.topic]).sort()).toEqual([["Dan Whitaker", "Auto"], ["Grace Kimura", "Renters"], ["Lucía Ortega", "Home"],
+    ["Ramírez Framing", "Workers comp"], ["Sample Delivery Co", "Commercial auto"]]);
+  expect(q.view({ ...by("Dan Whitaker"), topic: undefined }, now).topic).toBeNull();
   // Due the business day they came in: yesterday's is a day late, today's is due today.
   expect(q.slack(by("Grace Kimura"), now)).toBe(-1);
   expect(q.slack(by("Dan Whitaker"), now)).toBe(0);
@@ -164,7 +168,7 @@ test("quote requests: business days, the brief's slack, and each desk action as 
   expect(q.project("called_back", { on: "2026-10-21", nextStep: "  " }).nextStep).toBe("Called back. Waiting on the client");
   expect(q.project("called_back", { on: "2026-10-21", nextStep: "x".repeat(300) }).nextStep).toHaveLength(200);
 
-  // On a website request the renewals desk also tracks, a call back also marks its reply, so both desks agree.
+  // On a website request from before the intake (it has a reply check), a call back also marks that reply.
   const site = by("Sample Delivery Co");
   const back = roundTrip(site, q.project("called_back", { on: "2026-10-21" }));
   expect(back.patch.checklist).toHaveLength(1);

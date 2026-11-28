@@ -5,7 +5,7 @@ export interface WorkRef { system: string; kind: string; externalId: string; url
 export interface ChecklistItem { id: string; expected: string; from: string | null; status: CheckStatus; updatedAt: string }
 export interface WorkItem {
   id: string; type: string; status: WorkStatus; label: string; language: "en" | "es"; dueOn: string | null;
-  assignee: string | null; nextStep: string | null; refs: WorkRef[]; checklist: ChecklistItem[];
+  assignee: string | null; nextStep: string | null; topic?: string | null; refs: WorkRef[]; checklist: ChecklistItem[];
   amountDueCents: number | null; createdAt: string; closedAt: string | null;
 }
 /** The only change a desk may make: work-list fields, and a checklist item's status. */
@@ -46,7 +46,7 @@ type Projection = { status?: WorkStatus; dueOn?: string | null; assignee?: strin
 interface Codec { checklist: string[] | ((record: never) => string[]); project(record: never): Projection; apply(...args: never[]): unknown }
 /** One quote request as the quotes desk shows it (AD-033): work-list fields only. */
 export interface QuoteView {
-  id: string; name: string; language: "en" | "es"; state: "new" | "called_back" | "quoted" | "closed"; status: WorkStatus;
+  id: string; name: string; topic: string | null; language: "en" | "es"; state: "new" | "called_back" | "quoted" | "closed"; status: WorkStatus;
   delivered: boolean; deliveryRef: string | null; requestRef: string | null; ageMin: number; receivedOn: string;
   assignee: string | null; nextStep: string | null; dueOn: string | null;
 }

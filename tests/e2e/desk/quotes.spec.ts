@@ -67,6 +67,10 @@ test("the quotes desk lists today's requests, not delivered first, from the work
   const names = await today.locator(".who").allTextContents();
   expect(names).toEqual(["Grace Kimura", "Ramírez Framing", "Sample Delivery Co", "Lucía Ortega", "Dan Whitaker"]);
   await expect(row(page, "Lucía Ortega")).toContainText("Spanish");
+  // Each request shows its insurance line, the work item's topic (AD-034).
+  for (const [name, topic] of [["Dan Whitaker", "Auto"], ["Lucía Ortega", "Home"], ["Grace Kimura", "Renters"], ["Ramírez Framing", "Workers comp"], ["Sample Delivery Co", "Commercial auto"]]) {
+    await expect(row(page, name!).locator(".tag.topic")).toHaveText(topic!);
+  }
   await expect(row(page, "Lucía Ortega")).toContainText("Details are in the email the agency received.");
   await expect(row(page, "Lucía Ortega")).toContainText("@intake.sample-agency.example>");
   await expect(row(page, "Dan Whitaker")).toContainText(/Received \d+ (min|hours?) ago|Received just now/);
@@ -123,8 +127,17 @@ test("called back, quoted, closed and assign go through updateWork and are still
 test("the home brief lists quote requests with the other desks, most overdue first, each once", async ({ page }) => {
   const errors = watchErrors(page);
   await mockApi(page);
+  // What each desk posts to the home page.
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    const w = window as unknown as { posted: { desk: string; items: { who: string; what: string }[] }[] };
+    w.posted = [];
+    addEventListener("message", (e) => { if (e.data && e.data.type === "desk-summary") w.posted.push(e.data); });
+  });
   await openShell(page);
   await expect(page.locator("#n-quotes")).toHaveText("5 open, 1 late");
+  // Here the tax desk shows its notice (no AGENCY_DEMO on this server) and posts nothing: its tile stays a link and the
+  // brief does not wait for it. tests/e2e/tax/home.spec.ts runs it where the sample season runs.
   await expect(page.locator("#n-tax")).toHaveText("Opens its own list");
   await expect(page.locator("#brief-lead")).toContainText("renewals, service, bills and quote requests");
   await page.locator("#brief-more").click();
@@ -137,9 +150,19 @@ test("the home brief lists quote requests with the other desks, most overdue fir
   await expect(grace).toContainText("Quote request not delivered: call back");
   await expect(grace).toContainText("Quote requests");
   await expect(grace).toContainText("1 day late");
-  // A website request both the renewals and the quotes desk know about is listed once, from the quotes desk.
+  // Website requests are on the Quote requests desk only (AD-034): listed once, from there.
   await expect(items.filter({ hasText: "Sample Delivery Co" })).toHaveCount(1);
   await expect(items.filter({ hasText: "Sample Delivery Co" })).toContainText("Quote requests");
+  await expect(items.filter({ hasText: "Ramírez Framing" })).toContainText("Quote requests");
+  const posted = await page.evaluate(() => (window as unknown as { posted: { desk: string; items: { who: string; what: string }[] }[] }).posted);
+  const renewals = posted.filter((p) => p.desk === "renewals");
+  expect(renewals.length).toBeGreaterThan(0);
+  for (const p of renewals) {
+    expect(p.items.length).toBeGreaterThan(0);
+    expect(p.items.filter((x) => /^Website request/.test(x.what) || ["Sample Delivery Co", "Ramírez Framing"].includes(x.who))).toEqual([]);
+  }
+  await expect(page.frameLocator("#f-renewals").locator("#app")).not.toContainText("Sample Delivery Co");
+  await expect(page.frameLocator("#f-renewals").locator("[data-leadclose], [data-leadreply], .k-lead")).toHaveCount(0);
   const desks = new Set((await items.locator(".tag").allTextContents()));
   for (const d of ["Renewals", "Service desk", "Bills to pay", "Quote requests"]) expect(desks).toContain(d);
 

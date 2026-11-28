@@ -171,6 +171,12 @@ describe("work list (facilitator principle)", async () => {
     expect(WorkItem.safeParse({ ...item, policy: { premium: 1200 } }).success).toBe(false);
     expect(WorkItem.safeParse({ ...item, checklist: [{ ...item.checklist[0], amount: "52,340.18" }] }).success).toBe(false);
   });
+  it("takes an optional short topic, never a long text", () => {
+    expect(WorkItem.safeParse({ ...item, topic: "Workers comp" }).success).toBe(true);
+    expect(WorkItem.safeParse({ ...item, topic: null }).success).toBe(true);
+    expect(WorkItem.safeParse({ ...item, topic: "x".repeat(41) }).success).toBe(false);
+    expect(WorkItem.safeParse({ ...item, topic: 7 }).success).toBe(false);
+  });
   it("keeps transit short", () => {
     expect(Math.max(...Object.values(TRANSIT_MAX_DAYS))).toBeLessThanOrEqual(7);
   });
@@ -199,6 +205,13 @@ describe("work patch and create", async () => {
     const ok = { type: "renewal", label: "Sample Co", language: "en", dueOn: "2027-02-01", nextStep: null, refs: [], checklist: [] };
     expect(WorkCreate.safeParse(ok).success).toBe(true);
     expect(WorkCreate.safeParse({ ...ok, id: "x" }).success).toBe(false);
+  });
+  it("creates with an optional topic of at most 40 characters", () => {
+    const ok = { type: "quote_request", label: "Sample Co", language: "en", dueOn: null, nextStep: null, refs: [], checklist: [] };
+    expect(WorkCreate.safeParse({ ...ok, topic: "Auto" }).success).toBe(true);
+    expect(WorkCreate.safeParse({ ...ok, topic: null }).success).toBe(true);
+    expect(WorkCreate.safeParse({ ...ok, topic: "x".repeat(41) }).success).toBe(false);
+    expect(WorkPatch.safeParse({ topic: "Auto" }).success).toBe(false);
   });
 });
 

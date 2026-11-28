@@ -194,18 +194,19 @@ const SEED_BANK = {
 };
 
 /* ===== Website quote requests (legacy shell.html wrote these into browser storage; now they are work items) ===== */
+// Work-list fields only: they live on the Quote requests desk (AD-034), which never reads a request's details.
 const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
 const seedLeads = () => [
-  { id: "lead-sample-1", type: "workers", name: "Ramírez Framing", email: "oficina@ramirezframing.example", zip: "95076", date: "2026-12-01", line: "Workers Comp", price: "$2,400.00", coverage: "Example employer liability; terms require review", answers: { employees: "6", payroll: "310000" }, notes: "Necesito un certificado para un contratista general.", language: "es", reply: null, createdAt: ago(14) },
-  { id: "lead-sample-2", type: "commercial", name: "Sample Delivery Co", email: "owner@sampledelivery.example", zip: "95019", date: "2026-11-20", line: "Commercial Auto", price: "$3,600.00", coverage: "Example $1 million combined single limit", answers: { vehicles: "3", operations: "Local produce delivery" }, notes: "", language: "en", reply: "Can someone call me after 3?", createdAt: ago(125) },
+  { id: "lead-sample-1", name: "Ramírez Framing", topic: "Workers comp", language: "es", createdAt: ago(14) },
+  { id: "lead-sample-2", name: "Sample Delivery Co", topic: "Commercial auto", language: "en", createdAt: ago(125) },
 ];
 
 /* ===== Quote requests from the intake (AD-033): work-list fields only; the contents went to the office mailbox ===== */
 // Made-up people. Times are on the frozen sample day (and the day before), so the brief reads the same at any hour.
 const SEED_QUOTE_REQUESTS = [
-  { request: "b7e4c1a9-d2f3-4e5a-8b6c-a1d2e3f4c5b6", name: "Lucía Ortega", language: "es", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:20:00.000Z" },
-  { request: "c9a2e5f1-b3d4-4c6e-9f7a-b2c3d4e5f6a7", name: "Dan Whitaker", language: "en", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:05:00.000Z" },
-  { request: "e1f3a7c2-c4b5-4d7f-a8e9-c3d4e5f6a7b8", name: "Grace Kimura", language: "en", delivered: false, nextStep: "Not delivered, call back from the desk", createdAt: "2026-10-20T21:40:00.000Z" },
+  { request: "b7e4c1a9-d2f3-4e5a-8b6c-a1d2e3f4c5b6", name: "Lucía Ortega", topic: "Home", language: "es", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:20:00.000Z" },
+  { request: "c9a2e5f1-b3d4-4c6e-9f7a-b2c3d4e5f6a7", name: "Dan Whitaker", topic: "Auto", language: "en", delivered: true, nextStep: "Call back", createdAt: "2026-10-21T00:05:00.000Z" },
+  { request: "e1f3a7c2-c4b5-4d7f-a8e9-c3d4e5f6a7b8", name: "Grace Kimura", topic: "Renters", language: "en", delivered: false, nextStep: "Not delivered, call back from the desk", createdAt: "2026-10-20T21:40:00.000Z" },
 ];
 
 /* ===== The connector's side: details by reference ===== */
@@ -243,7 +244,6 @@ export function demoDetails() {
   for (const n of SEED_NOTICES) put(REF.notice(n.id), without(n, "id"));
   for (const e of SEED_CHANGES) put(REF.change(e.id), without(e, "id"));
   for (const c of SEED_CASES) put(REF.renewal(c.id), { ...without(c, "id"), files: FILES[c.id] || [], bank: SEED_BANK[c.id] || [] });
-  for (const r of seedLeads()) put(REF.lead(r.id), without(r, "id"));
   return m;
 }
 
@@ -255,10 +255,10 @@ export function demoWork() {
   const at = (day, time = "16:00:00.000Z") => `${day}T${time}`;
   const created = at("2026-10-01", "15:00:00.000Z");
   const items = [];
-  function add({ type, label, language = "en", dueOn = null, refs, names, from = () => null, want, closedOn = null, createdAt = created }) {
+  function add({ type, label, language = "en", topic = null, dueOn = null, refs, names, from = () => null, want, closedOn = null, createdAt = created }) {
     const keys = keysFor(names), checks = want.checks || {}, status = want.status || "open";
     items.push({
-      id: uuid(), type, status, label, language, dueOn, assignee: want.assignee ?? null, nextStep: want.nextStep ?? null, refs,
+      id: uuid(), type, status, label, language, dueOn, assignee: want.assignee ?? null, nextStep: want.nextStep ?? null, topic, refs,
       checklist: names.map((expected, i) => {
         const w = checks[keys[i]], on = w && typeof w === "object" ? w.on : null;
         return { id: uuid(), expected, from: from(i), status: typeof w === "string" ? w : on ? "requested" : "expected", updatedAt: on ? at(on) : createdAt };
@@ -276,10 +276,10 @@ export function demoWork() {
     names: change.checklist, want: change.project(e), closedOn: e.doneOn });
   for (const c of SEED_CASES) add({ type: "renewal", label: c.insured, language: c.language, dueOn: c.renewalOn, refs: [REF.renewal(c.id)],
     names: renewal.checklist(c), from: (i) => c.tasks[i].carrier || null, want: renewal.project(c) });
-  for (const r of seedLeads()) add({ type: "quote_request", label: r.name, language: r.language, refs: [REF.lead(r.id), REF.delivery(r.id)],
+  for (const r of seedLeads()) add({ type: "quote_request", label: r.name, language: r.language, topic: r.topic, refs: [REF.lead(r.id), REF.delivery(r.id)],
     names: lead.checklist, want: lead.project(undefined), createdAt: r.createdAt });
   // AD-033: requests as the intake makes them. No details: the request went to the office mailbox (or did not).
-  for (const q of SEED_QUOTE_REQUESTS) add({ type: "quote_request", label: q.name, language: q.language,
+  for (const q of SEED_QUOTE_REQUESTS) add({ type: "quote_request", label: q.name, language: q.language, topic: q.topic,
     refs: [REF.lead(q.request), ...(q.delivered ? [REF.delivery(q.request)] : [])], names: [], want: { status: "open", nextStep: q.nextStep }, createdAt: q.createdAt });
   return items;
 }

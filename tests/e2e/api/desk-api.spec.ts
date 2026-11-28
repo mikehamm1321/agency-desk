@@ -87,7 +87,7 @@ test("happy path: create, list, patch, add a checklist item, read details", asyn
   expect(created.status).toBe(201);
   expect(created.headers.get("cache-control")).toContain("no-store");
   item = WorkItem.parse((created.json as { item: unknown }).item);
-  expect(item).toMatchObject({ type: "agency_bill", label: MARK, status: "open", amountDueCents: null });
+  expect(item).toMatchObject({ type: "agency_bill", label: MARK, status: "open", amountDueCents: null, topic: null });
 
   const list = await call("GET", "/api/desk/work", { token: aOwner });
   expect(list.status).toBe(200);
@@ -96,6 +96,10 @@ test("happy path: create, list, patch, add a checklist item, read details", asyn
   expect(items.map((x) => x.id).sort()).toEqual([item.id, tid("wi_a"), tid("wi_bill_a")].sort());
   const bills = (await call("GET", "/api/desk/work?type=agency_bill", { token: aOwner })).json as { items: WorkItem[] };
   expect(bills.items.map((x) => x.id).sort()).toEqual([item.id, tid("wi_bill_a")].sort());
+  // A short topic (AD-034) is stored with the item and read back.
+  const topical = await call("POST", "/api/desk/work", { token: aFront, body: newWork({ type: "quote_request", label: "Sample Caller", topic: "Workers comp", refs: [], checklist: [] }) });
+  expect(topical.status).toBe(201);
+  expect(WorkItem.parse((topical.json as { item: unknown }).item).topic).toBe("Workers comp");
   expect(bills.items.find((x) => x.id === item.id)).toEqual(item);
   expect((await call("GET", "/api/desk/work?type=renewal", { token: aOwner })).json).toEqual({ items: [] });
 
@@ -182,6 +186,8 @@ test("400 invalid_input for anything outside the contracts", async () => {
     ["POST", "/api/desk/work", { body: { ...newWork(), status: "done" } }],
     ["POST", "/api/desk/work", { body: { ...newWork(), officeId: tid("office_b") } }],
     ["POST", "/api/desk/work", { body: { ...newWork(), label: "Client 123-45-6789" } }],
+    ["POST", "/api/desk/work", { body: { ...newWork(), topic: "EIN 12-3456789" } }],
+    ["POST", "/api/desk/work", { body: { ...newWork(), topic: "x".repeat(41) } }],
     ["PATCH", `/api/desk/work/${item.id}`, { body: {} }],
     ["PATCH", `/api/desk/work/${item.id}`, { body: { label: "renamed" } }],
     ["PATCH", `/api/desk/work/${item.id}`, { body: { status: "paid" } }],

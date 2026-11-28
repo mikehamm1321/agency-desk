@@ -32,7 +32,7 @@ const iso = (v: unknown): string | null => (v == null ? null : v instanceof Date
 
 interface ItemRow {
   id: string; type: string; status: string; label: string; language: string; due_on: string | null;
-  assignee: string | null; next_step: string | null; amount_due_cents: string | null; created_at: Date; closed_at: Date | null;
+  assignee: string | null; next_step: string | null; topic: string | null; amount_due_cents: string | null; created_at: Date; closed_at: Date | null;
 }
 interface RefRow { work_item_id: string; system: string; kind: string; external_id: string; url: string | null }
 interface CheckRow { id: string; work_item_id: string; expected: string; from_name: string | null; status: string; updated_at: Date }
@@ -40,7 +40,7 @@ interface CheckRow { id: string; work_item_id: string; expected: string; from_na
 /** Work items matching `where` (a fragment), with their refs and checklists, in due-date order. */
 async function load(sql: TxSql, where: Fragment): Promise<WorkItem[]> {
   const rows = await sql<ItemRow[]>`
-    select w.id, w.type, w.status, w.label, w.language, w.due_on::text as due_on, s.name as assignee, w.next_step,
+    select w.id, w.type, w.status, w.label, w.language, w.due_on::text as due_on, s.name as assignee, w.next_step, w.topic,
            w.amount_due_cents::text as amount_due_cents, w.created_at, w.closed_at
       from public.work_items w
       left join public.staff s on s.office_id = w.office_id and s.id = w.assignee_id
@@ -63,6 +63,7 @@ async function load(sql: TxSql, where: Fragment): Promise<WorkItem[]> {
     dueOn: r.due_on,
     assignee: r.assignee,
     nextStep: r.next_step,
+    topic: r.topic,
     refs: refs.filter((x) => x.work_item_id === r.id).map((x) => ({
       system: x.system, kind: x.kind, externalId: x.external_id, ...(x.url ? { url: x.url } : {}),
     })),
@@ -121,14 +122,17 @@ export async function getWork(claims: StaffClaims, id: string): Promise<WorkItem
   return staff(claims, (sql) => loadOne(sql, id));
 }
 
+/** A topic as stored: trimmed, and null when there is none (the database refuses empty or padded text). */
+const topicOf = (topic: string | null | undefined): string | null => topic?.trim() || null;
+
 /** Creates a work item (with its refs and checklist) in the caller's office. */
 export async function createWork(claims: StaffClaims, input: unknown): Promise<WorkItem> {
   const w = parse(WorkCreate, input);
   return staff(claims, async (sql) => {
     const officeId = await myOffice(sql);
     const [row] = await sql<{ id: string }[]>`
-      insert into public.work_items (office_id, type, label, language, due_on, next_step)
-      values (${officeId}, ${w.type}, ${w.label}, ${w.language}, ${w.dueOn}, ${w.nextStep})
+      insert into public.work_items (office_id, type, label, language, due_on, next_step, topic)
+      values (${officeId}, ${w.type}, ${w.label}, ${w.language}, ${w.dueOn}, ${w.nextStep}, ${topicOf(w.topic)})
       returning id`;
     const id = row!.id;
     if (w.refs.length) {

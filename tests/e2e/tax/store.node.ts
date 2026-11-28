@@ -12,6 +12,7 @@ import { canOpenValues } from "../../../apps/web/src/lib/tax-desk/guard.ts";
 import { stillMissing } from "../../../apps/web/src/lib/tax-desk/missing.ts";
 import { createMockTaxDeskStore, type MockTaxDeskStore } from "../../../apps/web/src/lib/tax-desk/mock.ts";
 import { splitName } from "../../../apps/web/src/lib/tax-desk/names.ts";
+import { deskSummary, filingDeadline } from "../../../apps/web/src/lib/tax-desk/summary.ts";
 import { seedId } from "../../../apps/web/src/lib/tax-desk/seed.ts";
 import { SAMPLE_STAFF, sampleAllowed, sessionFrom, storeFor, cookiesFromHeader } from "../../../apps/web/src/lib/tax-desk/session.ts";
 import { deskRoute, json } from "../../../apps/web/src/lib/tax-desk/http.ts";
@@ -260,6 +261,45 @@ test("still missing: last season's checklist against this one, and unused links"
   const item = (expected: string, from: string | null, status: ChecklistItem["status"]): ChecklistItem => ({ id: seedId(999), expected, from, status, updatedAt: "2027-01-01T00:00:00Z" });
   expect(stillMissing([item("W-2", "ACME Inc", "received")], [{ expected: "w-2", from: "Acme, Inc." }])).toEqual([]);
   expect(stillMissing([item("W-2", "Acme", "not_needed"), item("1098", "Bank", "requested")], [{ expected: "W-2", from: "Acme" }])).toEqual([{ expected: "1098", from: "Bank", lastSeason: false }]);
+});
+
+test("the home brief's tax lines (AD-034): status only, the same for every role, due days from the office's calendar", async () => {
+  // Wednesday Oct 21 2026, 11:00 in the office: seven documents came in today, two yesterday morning.
+  const NOW = new Date("2026-10-21T18:00:00.000Z");
+  const store = await fresh(() => NOW);
+  const all = async (who: typeof preparer) => deskSummary(await store.today(who), await store.missing(who), NOW.toISOString());
+  const items = await all(preparer);
+  for (const who of [owner, front, agent]) expect(await all(who)).toEqual(items);
+  for (const x of items) expect(Object.keys(x).sort()).toEqual(["slack", "tone", "what", "when", "who"]);
+
+  // No value, issuer or tax ID anywhere: only client labels, form types, counts and days.
+  const rows = await store.today(preparer), missing = await store.missing(preparer);
+  const dump = JSON.stringify(items);
+  const issuers = [...rows.map((r) => r.view.issuer), ...missing.flatMap((m) => m.missing.map((x) => x.from))].filter((x): x is string => !!x);
+  expect(issuers.length).toBeGreaterThan(5);
+  for (const v of [...issuers, W2_TIN, W2_EIN, "949186324", "071396663", "6324", "6663"]) expect(dump, v).not.toContain(v);
+  expect(dump).not.toMatch(/\$|\d+\.\d{2}/);
+
+  const by = (who: string, what: RegExp) => items.filter((x) => x.who === who && what.test(x.what));
+  const waiting = rows.filter((r) => ["uploaded", "reading", "needs_check", "manual"].includes(r.view.status));
+  expect(items.filter((x) => x.what === "Documents to check").map((x) => x.who).sort())
+    .toEqual([...new Set(waiting.map((r) => r.client.label))].sort());
+  expect(by("Hernández Peña, Begoña", /^Documents to check$/)).toEqual([
+    { who: "Hernández Peña, Begoña", what: "Documents to check", when: "1 document, came in today", slack: 0, tone: "info" }]);
+  // A document from yesterday is a day late.
+  expect(by("Hernández Martínez, Noemí", /^Documents to check$/)[0]).toMatchObject({ when: "1 document, came in yesterday", slack: -1 });
+  // Missing documents count down to the filing deadline; a link sent and never opened is a warning.
+  expect(filingDeadline("2026-10-21")).toBe("2027-04-15");
+  expect(by("Ramírez, María", /^Missing/)).toEqual([{ who: "Ramírez, María", what: "Missing: 1099-R, SSA-1099",
+    when: "Upload link sent Oct 15, not opened yet", slack: 176, tone: "warn" }]);
+  expect(by("Ibáñez Rodríguez, Raúl", /^Missing/)[0]).toMatchObject({ what: "Missing: 1099-NEC", when: "No upload link sent", tone: "follow_up" });
+
+  // A document that came in on a Saturday is due on Monday; after April 15 the deadline is next year's.
+  const sat = { ...rows[0]!, view: { ...rows[0]!.view, createdAt: "2026-10-24T18:00:00.000Z" } };
+  expect(deskSummary([sat], [], "2026-10-26T18:00:00.000Z")[0]!.slack).toBe(0);
+  expect(deskSummary([sat], [], "2026-10-27T18:00:00.000Z")[0]!.slack).toBe(-1);
+  expect(filingDeadline("2027-04-16")).toBe("2028-04-17");
+  expect(deskSummary([], [], "not a time")).toEqual([]);
 });
 
 test("helpers: names, paths, blank rows, sessions", () => {

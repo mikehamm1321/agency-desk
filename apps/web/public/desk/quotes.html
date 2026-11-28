@@ -44,6 +44,7 @@ h2 .count{font-size:14px;font-weight:600;color:var(--muted)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .tag{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
 .tag.es{border-color:var(--info);color:var(--info)}
+.tag.topic{color:var(--text);border-color:var(--muted)}
 .delivery{margin-top:6px;font-size:15px} .delivery.no{color:var(--block);font-weight:700}
 .ref{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .step{margin-top:4px;font-size:15px;color:var(--muted)}
@@ -136,7 +137,7 @@ function row(item) {
       <button class="btn primary" type="submit" data-cbsave="${id}">Save</button><button class="btn" type="button" data-cbcancel>Cancel</button></form>` : "";
   return `<article class="qrow s-${v.state}${v.delivered ? "" : " undelivered"}${S.focus === v.id ? " focus" : ""}" data-row="${id}">
     <div><div class="who">${esc(v.name)}</div>
-      <div class="tags"><span class="tag${v.language === "es" ? " es" : ""}">${LANG[v.language]}</span><span class="tag">Received ${esc(ageWord(v.ageMin))}</span>${v.assignee ? `<span class="tag">Assigned to ${esc(v.assignee)}</span>` : ""}</div>
+      <div class="tags">${v.topic ? `<span class="tag topic">${esc(v.topic)}</span>` : ""}<span class="tag${v.language === "es" ? " es" : ""}">${LANG[v.language]}</span><span class="tag">Received ${esc(ageWord(v.ageMin))}</span>${v.assignee ? `<span class="tag">Assigned to ${esc(v.assignee)}</span>` : ""}</div>
       ${delivery}${step ? `<div class="step">${esc(step)}</div>` : ""}</div>
     <div class="actions">${actions.join("")}</div>${calling}</article>`;
 }
