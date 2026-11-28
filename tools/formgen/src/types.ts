@@ -115,4 +115,6 @@ export interface Flags {
   maskTin?: boolean;
   /** Empty money boxes printed as "0.00" instead of left blank. */
   zeros?: boolean;
+  /** Fill the boxes new on the 2026 forms (cash tips and TTOC, overtime, family leave, spouse...). */
+  extras?: boolean;
 }

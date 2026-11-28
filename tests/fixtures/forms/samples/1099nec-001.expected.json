@@ -9,17 +9,20 @@
     "recipientAddress": "3533 Paseo Brisa Rd\nSalinas, CA 93906",
     "recipientTin": "999-47-1409",
     "accountNumber": null,
-    "box1": "4,544.63",
+    "box1a": "4,544.63",
+    "box1b": null,
+    "box1d": "10,343.14",
     "box2": false,
     "box3": null,
     "box4": null
   },
   "groups": {
+    "box1c": [],
     "states": [
       {
-        "box5": null,
+        "box5": "131.79",
         "state": "CA",
-        "stateId": "997-5883-2",
+        "stateId": "588-3208-7",
         "box7": "4,544.63"
       }
     ]

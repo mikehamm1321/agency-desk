@@ -9,27 +9,28 @@
     "recipientAddress": "2428 Pellham Crest St\nPhoenix, AZ 85004",
     "recipientTin": "***-**-4925",
     "accountNumber": null,
-    "box1": "1,569.76",
-    "box2": "74.12",
-    "box3": "2025",
-    "box4": "156.98",
+    "box1": null,
+    "box2": null,
+    "box3": null,
+    "box4": "629.73",
     "box5": null,
     "box6": null,
-    "box7": null,
+    "box7": "8,797.43",
     "box8": false,
-    "box9": null
+    "box9": null,
+    "box10": "6,297.33"
   },
   "groups": {
     "states": [
       {
         "state": "AZ",
-        "stateId": "21964037",
-        "box11": "37.30"
+        "stateId": "21219640",
+        "box12": null
       },
       {
         "state": "NM",
-        "stateId": "NM4731214",
-        "box11": null
+        "stateId": "NM6447312",
+        "box12": "40.81"
       }
     ]
   },

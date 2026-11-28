@@ -8,89 +8,98 @@
     "issuerName": "Granite Arch Care Plan Inc.",
     "recipientName": "Itzel Pérez Márquez",
     "recipientTin": "918-46-3755",
-    "recipientAddress": "4931 Camino Lucero Ln\nGilroy, CA 95020",
+    "recipientDob": "09/22/1964",
+    "spouseName": "Ronan C Pérez Márquez",
+    "spouseTin": "370-00-9968",
+    "spouseDob": "05/14/2003",
     "policyStart": "01/01/2026",
-    "policyEnd": "12/31/2026"
+    "policyEnd": "09/30/2026",
+    "recipientAddress": "4931 Camino Lucero Ln\nGilroy, CA 95020"
   },
   "groups": {
+    "coveredIndividuals": [
+      {
+        "name": "Itzel Pérez Márquez",
+        "tin": "918-46-3755",
+        "dob": "09/22/1964",
+        "coverageStart": "01/01/2026",
+        "coverageEnd": "09/30/2026"
+      },
+      {
+        "name": "Ronan C Pérez Márquez",
+        "tin": "370-00-9968",
+        "dob": "05/14/2003",
+        "coverageStart": "01/01/2026",
+        "coverageEnd": "09/30/2026"
+      },
+      {
+        "name": "Inés C Pérez Márquez",
+        "tin": "927-46-8061",
+        "dob": "05/05/2025",
+        "coverageStart": "01/01/2026",
+        "coverageEnd": "09/30/2026"
+      }
+    ],
     "months": [
       {
         "month": "1",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "2",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "3",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "4",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "5",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "6",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "7",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "8",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "9",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
-      },
-      {
-        "month": "10",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
-      },
-      {
-        "month": "11",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
-      },
-      {
-        "month": "12",
-        "premium": "648.78",
-        "slcsp": "756.56",
-        "advancePtc": "498.03"
+        "premium": "796.54",
+        "slcsp": "1,041.49",
+        "advancePtc": "211.52"
       },
       {
         "month": "13",
-        "premium": "7,785.36",
-        "slcsp": "9,078.72",
-        "advancePtc": "5,976.36"
+        "premium": "7,168.86",
+        "slcsp": "9,373.41",
+        "advancePtc": "1,903.68"
       }
     ]
   },

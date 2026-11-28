@@ -6,8 +6,14 @@ import { z } from "zod";
  *   2. the preparer's review screen (fields in box order),
  *   3. the CrossLink data sheet (AD-043 adds CrossLink's input order on top of this list).
  *
- * Box layouts follow the IRS 2025 forms. BEFORE AD-021 is done, every list is checked against the tax-year-2026
- * forms (the ones clients receive in January 2027) and any changed box is updated here, with a golden fixture.
+ * Box layouts follow the tax year 2026 forms (the ones clients receive in January 2027), box for box, as printed on
+ * the official PDFs pinned in tools/formgen/irs-manifest.json: W-2 2026; 1099-NEC, 1099-MISC, 1099-G and 1099-K
+ * Rev. December 2026; 1099-R, 1098-T, 1098-E and 1095-A 2026; 1099-INT and 1099-DIV Rev. January 2024; 1098 Rev.
+ * April 2025. SSA-1099 follows the SSA's statement; ID is name and address only. Keys follow the printed box number
+ * (box1a, box14b); unnumbered boxes have names (fatca, payerRtn). A box printed with sub-fields (a name and address
+ * block, the W-2 employee name) is one text box whose lines the reader joins with "\n". Where one printed field holds
+ * two spec boxes (state and payer's state number on 1099-NEC box 6, 1099-MISC box 17, 1099-R box 15), the reader
+ * splits them. Treasury Tipped Occupation Codes (TTOC) are groups of up to two 3-digit codes.
  *
  * The reader returns every value as the text printed on the form (money too: "52,340.18"); code converts and
  * checks it (parseMoneyToCents). A model never does arithmetic we rely on.
@@ -54,17 +60,20 @@ const issuerAndRecipient = (issuer: string, recipient: string) => [
   b("accountNumber", "", "Account number", "text"),
 ];
 const stateLines = (max: number, boxes: BoxSpec[]): GroupSpec => ({ key: "states", label: "State", max, boxes });
+const ttoc = (key: string, box: string): GroupSpec => ({
+  key, label: `Box ${box} Treasury Tipped Occupation Code(s)`, max: 2, boxes: [b("code", box, "Treasury Tipped Occupation Code (TTOC)", "code")],
+});
 
 export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
   "W-2": {
     type: "W-2", title: "Wage and Tax Statement", issuer: "Employer",
     boxes: [
-      b("employeeTin", "a", "Employee's SSN", "tin"),
-      b("employerEin", "b", "Employer EIN", "tin"),
-      b("employerName", "c", "Employer name and address", "text"),
+      b("employeeTin", "a", "Employee's social security number", "tin"),
+      b("employerEin", "b", "Employer identification number (EIN)", "tin"),
+      b("employerName", "c", "Employer's name, address, and ZIP code", "text"),
       b("controlNumber", "d", "Control number", "text"),
-      b("employeeName", "e", "Employee name", "text"),
-      b("employeeAddress", "f", "Employee address", "text"),
+      b("employeeName", "e", "Employee's first name and initial, last name, suffix", "text"),
+      b("employeeAddress", "f", "Employee's address and ZIP code", "text"),
       m("1", "Wages, tips, other compensation"),
       m("2", "Federal income tax withheld"),
       m("3", "Social security wages"),
@@ -81,7 +90,8 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
     ],
     groups: [
       { key: "box12", label: "Box 12", max: 4, boxes: [b("code", "12", "Code", "code"), b("amount", "12", "Amount", "money")] },
-      { key: "box14", label: "Box 14 Other", max: 4, boxes: [b("label", "14", "Description", "text"), b("amount", "14", "Amount", "money")] },
+      { key: "box14a", label: "Box 14a Other", max: 4, boxes: [b("label", "14a", "Description", "text"), b("amount", "14a", "Amount", "money")] },
+      { key: "box14b", label: "Box 14b Treasury Tipped Occupation Code(s)", max: 2, boxes: [b("code", "14b", "Treasury Tipped Occupation Code", "code")] },
       stateLines(2, [
         b("state", "15", "State", "state"), b("stateId", "15", "Employer's state ID number", "text"),
         m("16", "State wages, tips, etc."), m("17", "State income tax"),
@@ -92,21 +102,29 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
   "1099-NEC": {
     type: "1099-NEC", title: "Nonemployee Compensation", issuer: "Payer",
     boxes: [...issuerAndRecipient("Payer", "Recipient"),
-      m("1", "Nonemployee compensation"),
-      b("box2", "2", "Direct sales of $5,000 or more", "checkbox"),
+      m("1a", "Nonemployee compensation"),
+      m("1b", "Cash tips"),
+      m("1d", "Overtime compensation"),
+      b("box2", "2", "Payer made direct sales totaling $5,000 or more of consumer products to recipient for resale", "checkbox"),
       m("3", "Excess golden parachute payments"),
       m("4", "Federal income tax withheld")],
-    groups: [stateLines(2, [m("5", "State tax withheld"), b("state", "6", "State", "state"), b("stateId", "6", "Payer's state no.", "text"), m("7", "State income")])],
+    groups: [
+      ttoc("box1c", "1c"),
+      // Box 6 prints the state and the payer's state number in one field per line: the reader splits them.
+      stateLines(2, [m("5", "State tax withheld"), b("state", "6", "State", "state"), b("stateId", "6", "Payer's state no.", "text"), m("7", "State income")]),
+    ],
   },
   "1099-INT": {
     type: "1099-INT", title: "Interest Income", issuer: "Payer",
     boxes: [...issuerAndRecipient("Payer", "Recipient"),
+      b("payerRtn", "", "Payer's RTN (optional)", "text"),
       m("1", "Interest income"), m("2", "Early withdrawal penalty"), m("3", "Interest on U.S. Savings Bonds and Treasury obligations"),
       m("4", "Federal income tax withheld"), m("5", "Investment expenses"), m("6", "Foreign tax paid"),
-      b("box7", "7", "Foreign country or U.S. possession", "text"), m("8", "Tax-exempt interest"),
+      b("box7", "7", "Foreign country or U.S. territory", "text"), m("8", "Tax-exempt interest"),
       m("9", "Specified private activity bond interest"), m("10", "Market discount"), m("11", "Bond premium"),
       m("12", "Bond premium on Treasury obligations"), m("13", "Bond premium on tax-exempt bond"),
-      b("box14", "14", "Tax-exempt and tax credit bond CUSIP no.", "text")],
+      b("box14", "14", "Tax-exempt and tax credit bond CUSIP no.", "text"),
+      b("fatca", "", "FATCA filing requirement", "checkbox")],
     groups: [stateLines(2, [b("state", "15", "State", "state"), b("stateId", "16", "State identification no.", "text"), m("17", "State tax withheld")])],
   },
   "1099-DIV": {
@@ -127,25 +145,36 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
     boxes: [...issuerAndRecipient("Payer", "Recipient"),
       m("1", "Rents"), m("2", "Royalties"), m("3", "Other income"), m("4", "Federal income tax withheld"),
       m("5", "Fishing boat proceeds"), m("6", "Medical and health care payments"),
-      b("box7", "7", "Direct sales of $5,000 or more", "checkbox"), m("8", "Substitute payments in lieu of dividends or interest"),
+      b("box7", "7", "Payer made direct sales totaling $5,000 or more of consumer products to recipient for resale", "checkbox"),
+      m("8", "Substitute payments in lieu of dividends or interest"),
       m("9", "Crop insurance proceeds"), m("10", "Gross proceeds paid to an attorney"), m("11", "Fish purchased for resale"),
-      m("12", "Section 409A deferrals"), b("box13", "13", "FATCA filing requirement", "checkbox"),
-      m("14", "Excess golden parachute payments"), m("15", "Nonqualified deferred compensation")],
-    groups: [stateLines(2, [m("16", "State tax withheld"), b("state", "17", "State", "state"), b("stateId", "17", "Payer's state no.", "text"), m("18", "State income")])],
+      m("12", "Section 409A deferrals"), m("13a", "Cash tips"), m("14", "Overtime compensation"),
+      m("15", "Nonqualified deferred compensation"),
+      b("fatca", "", "FATCA filing requirement", "checkbox")],
+    groups: [
+      ttoc("box13b", "13b"),
+      // Box 17 prints the state and the payer's state number in one field per line: the reader splits them.
+      stateLines(2, [m("16", "State tax withheld"), b("state", "17", "State", "state"), b("stateId", "17", "Payer's state no.", "text"), m("18", "State income")]),
+    ],
   },
   "1099-R": {
     type: "1099-R", title: "Distributions From Pensions, Annuities, Retirement or Profit-Sharing Plans, IRAs, Insurance Contracts, etc.", issuer: "Payer",
     boxes: [...issuerAndRecipient("Payer", "Recipient"),
       m("1", "Gross distribution"), m("2a", "Taxable amount"),
       b("box2bNotDetermined", "2b", "Taxable amount not determined", "checkbox"), b("box2bTotal", "2b", "Total distribution", "checkbox"),
-      m("3", "Capital gain"), m("4", "Federal income tax withheld"), m("5", "Employee contributions/Designated Roth contributions or insurance premiums"),
-      m("6", "Net unrealized appreciation in employer's securities"), b("box7", "7", "Distribution code(s)", "code"),
-      b("box7Ira", "7", "IRA/SEP/SIMPLE", "checkbox"), m("8", "Other"), b("box9a", "9a", "Your percentage of total distribution", "percent"),
-      m("9b", "Total employee contributions"), m("10", "Amount allocable to IRR within 5 years"),
-      b("box11", "11", "1st year of desig. Roth contrib.", "year"), b("box12", "12", "FATCA filing requirement", "checkbox"),
-      b("box13", "13", "Date of payment", "date")],
-    groups: [stateLines(2, [m("14", "State tax withheld"), b("state", "15", "State", "state"), b("stateId", "15", "Payer's state no.", "text"),
-      m("16", "State distribution"), m("17", "Local tax withheld"), b("locality", "18", "Name of locality", "text"), m("19", "Local distribution")])],
+      m("3", "Capital gain (included in box 2a)"), m("4", "Federal income tax withheld"),
+      m("5", "Employee contrib./desig. Roth contrib. or insurance premiums"),
+      m("6", "NUA in employer's securities"), b("box7a", "7a", "Dist. code(s)", "code"),
+      b("box7b", "7b", "IRA/SEP/SIMPLE", "checkbox"), b("box7c", "7c", "Trump account", "checkbox"), m("7d", "Earnings on excess contrib."),
+      m("8a", "Other"), b("box8b", "8b", "Percentage of annuity contract", "percent"),
+      b("box9a", "9a", "Percentage of total dist.", "percent"), m("9b", "Total employee contrib."),
+      m("10", "Amount allocable to IRR within 5 years"), b("box11", "11", "1st year of desig. Roth contrib.", "year"),
+      b("box12", "12", "FATCA filing requirement", "checkbox"), b("box13", "13", "Date of payment", "date")],
+    groups: [
+      // Box 15 prints the state and the payer's state number in one field per line: the reader splits them.
+      stateLines(2, [m("14", "State tax withheld"), b("state", "15", "State", "state"), b("stateId", "15", "Payer's state no.", "text"),
+        m("16", "State distribution"), m("17", "Local tax withheld"), b("locality", "18", "Name of locality", "text"), m("19", "Local distribution")]),
+    ],
   },
   "1099-G": {
     type: "1099-G", title: "Certain Government Payments", issuer: "Payer",
@@ -153,17 +182,27 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
       m("1", "Unemployment compensation"), m("2", "State or local income tax refunds, credits, or offsets"),
       b("box3", "3", "Box 2 amount is for tax year", "year"), m("4", "Federal income tax withheld"),
       m("5", "RTAA payments"), m("6", "Taxable grants"), m("7", "Agriculture payments"),
-      b("box8", "8", "Box 2 is trade or business income", "checkbox"), m("9", "Market gain")],
-    groups: [stateLines(2, [b("state", "10a", "State", "state"), b("stateId", "10b", "State identification no.", "text"), m("11", "State income tax withheld")])],
+      b("box8", "8", "If checked, box 2 is trade or business income", "checkbox"), m("9", "Market gain"),
+      m("10", "Family leave benefits")],
+    groups: [stateLines(2, [b("state", "11a", "State", "state"), b("stateId", "11b", "State identification no.", "text"), m("12", "State income tax withheld")])],
   },
   "1099-K": {
     type: "1099-K", title: "Payment Card and Third Party Network Transactions", issuer: "Filer",
     boxes: [...issuerAndRecipient("Filer", "Payee"),
-      m("1a", "Gross amount of payment card/third party network transactions"), m("1b", "Card not present transactions"),
+      b("filerPse", "", "FILER is a payment settlement entity (PSE)", "checkbox"),
+      b("filerEpf", "", "FILER is an electronic payment facilitator (EPF)/other third party", "checkbox"),
+      b("transactionsPaymentCard", "", "Transactions reported are payment card", "checkbox"),
+      b("transactionsThirdParty", "", "Transactions reported are third party network", "checkbox"),
+      b("pseNameAndPhone", "", "PSE's name and telephone number", "text"),
+      m("1a", "Gross amount of payment card/third party network transactions"), m("1b", "Card Not Present transactions"),
+      m("1c", "Cash tips"),
       b("box2", "2", "Merchant category code", "code"), b("box3", "3", "Number of payment transactions", "count"),
       m("4", "Federal income tax withheld"),
       ...["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"].map((x, i) => m(`5${x}`, `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][i]}`))],
-    groups: [stateLines(2, [b("state", "6", "State", "state"), b("stateId", "7", "State identification no.", "text"), m("8", "State income tax withheld")])],
+    groups: [
+      ttoc("box1d", "1d"),
+      stateLines(2, [m("6", "State income tax withheld"), b("stateId", "7", "State identification no.", "text"), b("state", "8", "State", "state")]),
+    ],
   },
   "SSA-1099": {
     type: "SSA-1099", title: "Social Security Benefit Statement", issuer: "Social Security Administration",
@@ -183,8 +222,8 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
       m("1", "Mortgage interest received from payer(s)/borrower(s)"), m("2", "Outstanding mortgage principal"),
       b("box3", "3", "Mortgage origination date", "date"), m("4", "Refund of overpaid interest"),
       m("5", "Mortgage insurance premiums"), m("6", "Points paid on purchase of principal residence"),
-      b("box7", "7", "Address of property same as payer's address", "checkbox"), b("box8", "8", "Address of property securing mortgage", "text"),
-      b("box9", "9", "Number of properties securing the mortgage", "count"), b("box10", "10", "Other (for example, property tax)", "text"),
+      b("box7", "7", "Address of property same as payer's address", "checkbox"), b("box8", "8", "Address or description of property securing mortgage", "text"),
+      b("box9", "9", "Number of properties securing the mortgage", "count"), b("box10", "10", "Other", "text"),
       b("box11", "11", "Mortgage acquisition date", "date")],
     groups: [],
   },
@@ -193,16 +232,16 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
     boxes: [...issuerAndRecipient("Filer", "Student"),
       m("1", "Payments received for qualified tuition and related expenses"), m("4", "Adjustments made for a prior year"),
       m("5", "Scholarships or grants"), m("6", "Adjustments to scholarships or grants for a prior year"),
-      b("box7", "7", "Includes amounts for an academic period beginning January-March of next year", "checkbox"),
-      b("box8", "8", "At least half-time student", "checkbox"), b("box9", "9", "Graduate student", "checkbox"),
-      m("10", "Insurance contract reimbursement/refund")],
+      b("box7", "7", "Checked if the amount in box 1 includes amounts for an academic period beginning January-March 2027", "checkbox"),
+      b("box8", "8", "Checked if at least half-time student", "checkbox"), b("box9", "9", "Checked if a graduate student", "checkbox"),
+      m("10", "Ins. contract reimb./refund")],
     groups: [],
   },
   "1098-E": {
     type: "1098-E", title: "Student Loan Interest Statement", issuer: "Lender",
     boxes: [...issuerAndRecipient("Recipient/Lender", "Borrower"),
       m("1", "Student loan interest received by lender"),
-      b("box2", "2", "Box 1 does not include loan origination fees and/or capitalized interest", "checkbox")],
+      b("box2", "2", "If checked, box 1 does not include loan origination fees and/or capitalized interest for loans made before September 1, 2004", "checkbox")],
     groups: [],
   },
   "1095-A": {
@@ -210,14 +249,25 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
     boxes: [
       b("marketplaceId", "1", "Marketplace identifier", "text"), b("policyNumber", "2", "Marketplace-assigned policy number", "text"),
       b("issuerName", "3", "Policy issuer's name", "text"), b("recipientName", "4", "Recipient's name", "text"),
-      b("recipientTin", "5", "Recipient's SSN", "tin"), b("recipientAddress", "8", "Recipient's address", "text"),
+      b("recipientTin", "5", "Recipient's SSN", "tin"), b("recipientDob", "6", "Recipient's date of birth", "date"),
+      b("spouseName", "7", "Recipient's spouse's name", "text"), b("spouseTin", "8", "Recipient's spouse's SSN", "tin"),
+      b("spouseDob", "9", "Recipient's spouse's date of birth", "date"),
       b("policyStart", "10", "Policy start date", "date"), b("policyEnd", "11", "Policy termination date", "date"),
+      b("recipientAddress", "12-15", "Recipient's address (12 street, 13 city or town, 14 state or province, 15 country and ZIP)", "text"),
     ],
-    groups: [{
-      key: "months", label: "Part III, monthly", max: 13,
-      boxes: [b("month", "", "Month (1-12, or 13 for the annual total)", "count"), b("premium", "A", "Monthly enrollment premiums", "money"),
-        b("slcsp", "B", "Monthly second lowest cost silver plan (SLCSP) premium", "money"), b("advancePtc", "C", "Monthly advance payment of premium tax credit", "money")],
-    }],
+    groups: [
+      {
+        key: "coveredIndividuals", label: "Part II, covered individuals (lines 16-20)", max: 5,
+        boxes: [b("name", "A", "Covered individual name", "text"), b("tin", "B", "Covered individual SSN", "tin"),
+          b("dob", "C", "Covered individual date of birth", "date"), b("coverageStart", "D", "Coverage start date", "date"),
+          b("coverageEnd", "E", "Coverage termination date", "date")],
+      },
+      {
+        key: "months", label: "Part III, monthly (lines 21-33)", max: 13,
+        boxes: [b("month", "", "Month (1-12, or 13 for the annual total)", "count"), b("premium", "A", "Monthly enrollment premiums", "money"),
+          b("slcsp", "B", "Monthly second lowest cost silver plan (SLCSP) premium", "money"), b("advancePtc", "C", "Monthly advance payment of premium tax credit", "money")],
+      },
+    ],
   },
   ID: {
     type: "ID", title: "Driver's license or state ID (name and address only)", issuer: null,

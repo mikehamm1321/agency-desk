@@ -9,24 +9,34 @@
     "recipientAddress": "4848 Hartsell St Apt 19\nReno, NV 89501",
     "recipientTin": "901-35-8066",
     "accountNumber": "46129",
-    "box1": "13,294",
+    "box1a": "13,294",
+    "box1b": "2,195",
+    "box1d": null,
     "box2": false,
     "box3": null,
     "box4": "3,191"
   },
   "groups": {
+    "box1c": [
+      {
+        "code": "102"
+      },
+      {
+        "code": "108"
+      }
+    ],
     "states": [
       {
-        "box5": null,
+        "box5": "146",
         "state": "CA",
-        "stateId": "412-3579-4",
-        "box7": "5,451"
+        "stateId": "794-2946-2",
+        "box7": "7,312"
       },
       {
         "box5": null,
         "state": "OR",
-        "stateId": "4621180-8",
-        "box7": "7,843"
+        "stateId": "8085788-6",
+        "box7": "5,982"
       }
     ]
   },
@@ -47,6 +57,7 @@
     },
     "tags": [
       "state_lines",
+      "ttoc",
       "whole_dollars"
     ],
     "photos": [

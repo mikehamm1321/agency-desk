@@ -2,7 +2,7 @@ import { Classification, parseMoneyToCents, readSchemaFor, FORM_SPECS, FORM_TYPE
 import { describe, expect, it } from "vitest";
 import { issues } from "../src/checks.ts";
 import { readParts } from "../src/expected.ts";
-import { isFakeEin, isNeverIssuedSsn } from "../src/fake.ts";
+import { isFakeEin, isNeverIssuedSsn, isRealRtnChecksum } from "../src/fake.ts";
 import { expectedSet } from "../src/generate.ts";
 import { COUNTS } from "../src/plan.ts";
 import { TRAP_TAGS, type ReadType } from "../src/types.ts";
@@ -32,7 +32,7 @@ describe("coverage", () => {
 
   it("includes every hard case on purpose", () => {
     const tags = new Set(set.flatMap((x) => x.expected.meta.tags));
-    for (const t of ["box12_four_codes", "two_state_lines", "state_lines", "whole_dollars", "zero_vs_blank", "corrected", "two_up", "multi_form", "long_name", "spanish_name", "po_box", "truncated_tin"]) {
+    for (const t of ["box12_four_codes", "two_state_lines", "state_lines", "whole_dollars", "zero_vs_blank", "corrected", "two_up", "multi_form", "long_name", "spanish_name", "po_box", "truncated_tin", "ttoc"]) {
       expect(tags.has(t), t).toBe(true);
     }
     const rich = parts.filter((p) => p.read.formType === "W-2" && p.read.groups.box12!.length === 4 && p.read.groups.states!.length === 2);
@@ -114,11 +114,37 @@ describe("expected files", () => {
         if (isEin) { eins++; expect(isFakeEin(v as string), `${p.id}.${b.key}`).toBe(true); }
         else { ssns++; expect(isNeverIssuedSsn(v as string), `${p.id}.${b.key}`).toBe(true); }
       }
+      for (const g of FORM_SPECS[p.read.formType].groups) for (const row of p.read.groups[g.key] ?? []) {
+        for (const b of g.boxes.filter((x) => x.kind === "tin")) {
+          ssns++;
+          expect(isNeverIssuedSsn(row[b.key] as string), `${p.id}.${g.key}.${b.key}`).toBe(true);
+        }
+      }
+      const rtn = p.read.boxes.payerRtn;
+      if (typeof rtn === "string") expect(isRealRtnChecksum(rtn), `${p.id} payerRtn`).toBe(false);
       const claim = p.read.boxes.claimNumber;
       if (typeof claim === "string") expect(isNeverIssuedSsn(claim.replace(/[A-Z]+$/, ""))).toBe(true);
     }
     expect(ssns).toBeGreaterThan(200);
     expect(eins).toBeGreaterThan(150);
+  });
+
+  it("fills the new 2026 boxes on some documents and leaves them blank on others", () => {
+    const filled = (type: ReadType, pick: (r: (typeof parts)[number]["read"]) => unknown) => {
+      const mine = parts.filter((p) => p.read.formType === type).map((p) => pick(p.read));
+      return [mine.filter((v) => v != null && v !== false && !(Array.isArray(v) && v.length === 0) && v !== "0.00" && v !== "0").length, mine.length];
+    };
+    const cases: Array<[ReadType, (r: (typeof parts)[number]["read"]) => unknown]> = [
+      ["W-2", (r) => r.groups.box14b], ["1099-NEC", (r) => r.boxes.box1b], ["1099-NEC", (r) => r.groups.box1c],
+      ["1099-INT", (r) => r.boxes.payerRtn], ["1099-MISC", (r) => r.boxes.box13a], ["1099-R", (r) => r.boxes.box7d],
+      ["1099-G", (r) => r.boxes.box10], ["1099-K", (r) => r.boxes.box1c], ["1099-K", (r) => r.boxes.pseNameAndPhone],
+      ["1095-A", (r) => r.boxes.spouseName], ["1095-A", (r) => r.groups.coveredIndividuals],
+    ];
+    for (const [type, pick] of cases) {
+      const [n, total] = filled(type, pick);
+      expect(n, `${type} ${pick.toString()}`).toBeGreaterThan(0);
+      if (!pick.toString().includes("coveredIndividuals")) expect(n, `${type} ${pick.toString()} has blanks`).toBeLessThan(total);
+    }
   });
 
   it("never-issued SSN check rejects issued-looking numbers", () => {

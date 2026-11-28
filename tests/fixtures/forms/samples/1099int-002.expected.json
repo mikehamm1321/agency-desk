@@ -9,6 +9,7 @@
     "recipientAddress": "1433 Thornapple Pl\nFreedom, CA 95019",
     "recipientTin": "519-00-5665",
     "accountNumber": "XXXX7542",
+    "payerRtn": "633356750",
     "box1": "1,613",
     "box2": null,
     "box3": null,
@@ -22,19 +23,20 @@
     "box11": null,
     "box12": null,
     "box13": null,
-    "box14": null
+    "box14": null,
+    "fatca": false
   },
   "groups": {
     "states": [
       {
         "state": "CA",
-        "stateId": "815-5617-9",
-        "box17": "39"
+        "stateId": "048-5357-9",
+        "box17": "30"
       },
       {
         "state": "OR",
-        "stateId": "3356750-3",
-        "box17": "21"
+        "stateId": "8694692-8",
+        "box17": "29"
       }
     ]
   },
@@ -66,13 +68,13 @@
         "shadow": 0.19,
         "blur": 0.55,
         "quality": 85,
-        "width": 1761,
-        "height": 1153,
+        "width": 1763,
+        "height": 1174,
         "filledBox": [
-          44,
-          30,
-          1611,
-          1088
+          43,
+          23,
+          1613,
+          1109
         ]
       }
     ]

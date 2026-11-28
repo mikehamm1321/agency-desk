@@ -71,10 +71,10 @@ describe.each(maps)("field map $type", (map) => {
         expect(f, `${ref} on page ${pageIndex + 1}`).toBeDefined();
         expect(kind === "check" ? f instanceof PDFCheckBox : f instanceof PDFTextField, `${ref} kind`).toBe(true);
       }
-      const unmapped = [...fields.keys()].filter((ref) => !placed.has(ref) && !map.unmapped.some(([re]) => re.test(ref)));
-      expect(unmapped, "fields with no spec box and no reason").toEqual([]);
-      for (const [re] of map.unmapped) expect([...fields.keys()].some((ref) => re.test(ref)), String(re)).toBe(true);
-      for (const [re] of map.unmapped) for (const ref of placed.keys()) expect(re.test(ref), `${ref} is both placed and unmapped`).toBe(false);
+      const unmapped = [...fields.keys()].filter((ref) => !placed.has(ref) && !map.notBoxes.some(([re]) => re.test(ref)));
+      expect(unmapped, "fields with no spec box").toEqual([]);
+      for (const [re] of map.notBoxes) expect([...fields.keys()].some((ref) => re.test(ref)), String(re)).toBe(true);
+      for (const [re] of map.notBoxes) for (const ref of placed.keys()) expect(re.test(ref), `${ref} is both placed and not a box`).toBe(false);
     }
   });
 
@@ -113,11 +113,19 @@ describe.each(maps)("field map $type", (map) => {
   });
 });
 
-it("lists contract mismatches with the box they concern", () => {
-  const all = maps.flatMap((m) => m.contractMismatches);
-  expect(all.length).toBeGreaterThan(0);
-  for (const m of maps) {
-    const nones = Object.values(m.boxes).filter((p) => p.kind === "none");
-    if (nones.length) expect(m.contractMismatches.length, m.type).toBeGreaterThan(0);
-  }
+describe("contract and 2026 forms agree", () => {
+  it.each(maps)("$type has no contract mismatch and every spec box has a printed field", (m) => {
+    expect(m.contractMismatches).toEqual([]);
+    const blanks = Object.entries(m.boxes).filter(([, p]) => p.kind === "none").map(([k]) => k);
+    expect(blanks, "spec boxes with no field").toEqual([]);
+  });
+
+  it("leaves out only fields that are not tax boxes", () => {
+    const reasons = maps.flatMap((m) => m.notBoxes.map(([re, why]) => `${m.type} ${String(re)}: ${why}`));
+    expect(reasons).toEqual([
+      "W-2 /^f17$/: box 9 (shaded, not used on the 2026 W-2)",
+      "W-2 /^f(4[5-9]|[5-8]\\d)$|^c[5-8]$/: second W-2 on the sheet (bottom copy, same boxes)",
+      "1095-A /^c1$/: VOID checkbox (a void form is never sent to a client)",
+    ]);
+  });
 });

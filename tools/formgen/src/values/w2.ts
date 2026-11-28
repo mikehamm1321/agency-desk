@@ -1,5 +1,5 @@
 // W-2 values that hang together like a real payroll year (tax year 2026).
-import { address, ein, fullName, INCOME_TAX_STATES, party, person, printTin, ssn, stateEmployerId, type Party } from "../fake.ts";
+import { address, ein, fullName, INCOME_TAX_STATES, party, person, printTin, ssn, stateEmployerId, ttocCodes, type Party } from "../fake.ts";
 import type { Rng } from "../rng.ts";
 import { addressText, blankRead, fit, money, partyText, pct, row, type Draft, type Flags } from "../types.ts";
 
@@ -53,11 +53,17 @@ export function w2(rng: Rng, f: Flags): Draft {
   if (f.rich || rng.chance(0.55)) codes.push({ code: "DD", cents: rng.cents(2_400, 26_000) });
   if (f.rich || rng.chance(0.08)) codes.push({ code: "C", cents: rng.cents(24, 900) });
   if (!f.rich && rng.chance(0.05) && codes.length < 4) codes.push({ code: "T", cents: rng.cents(150, 5_000) });
+  // 2026 codes: TT qualified overtime compensation (included in box 1).
+  const overtime = !f.rich && rng.chance(0.08) && codes.length < 4 ? rng.cents(300, 9_000) : 0;
+  if (overtime) codes.push({ code: "TT", cents: overtime });
   codes.splice(4);
   if (f.rich) tags.push("box12_four_codes");
 
   const tips = !highEarner && rng.chance(0.1) ? rng.cents(400, 18_000) : 0;
   if (tips) tags.push("ss_tips");
+  // A tipped worker's W-2 carries the Treasury Tipped Occupation Code(s) in box 14b and code TP (qualified tips) in box 12.
+  const tipped = tips > 0 || (!f.rich && (!!f.extras || rng.chance(0.06)));
+  if (tipped && codes.length < 4) codes.push({ code: "TP", cents: tips || rng.cents(300, 12_000) });
   const wagesNoTips = gross - cafeteria - hsa;
   const box5 = wagesNoTips + tips;
   let box3 = Math.min(wagesNoTips, SS_WAGE_BASE_2026 - tips);
@@ -118,7 +124,9 @@ export function w2(rng: Rng, f: Flags): Draft {
   const box14: Array<{ label: string; cents: number }> = [];
   if (states.includes("CA") && (f.rich || rng.chance(0.6))) box14.push({ label: "CASDI", cents: pct(box5, 13, 1000) });
   if (rng.chance(f.rich ? 0.6 : 0.1)) box14.push({ label: rng.pick(["UNION DUES", "UNIFORMS", "HEALTH", "VPDI"]), cents: rng.cents(60, 1_400) });
-  read.groups.box14 = box14.map((x) => row("W-2", "box14", { label: x.label, amount: m(x.cents) }));
+  read.groups.box14a = box14.map((x) => row("W-2", "box14a", { label: x.label, amount: m(x.cents) }));
+  read.groups.box14b = tipped ? ttocCodes(rng).map((code) => row("W-2", "box14b", { code })) : [];
+  if (tipped) tags.push("ttoc");
 
   return { read, trap: f.trap, tags, parties: { employerName: employer, employeeAddress: employee }, names: { employeeName: emp } };
 }

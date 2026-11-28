@@ -17,9 +17,12 @@
     "box4": "1,405",
     "box5": null,
     "box6": null,
-    "box7": "1",
-    "box7Ira": true,
-    "box8": null,
+    "box7a": "8",
+    "box7b": true,
+    "box7c": false,
+    "box7d": "114",
+    "box8a": null,
+    "box8b": null,
     "box9a": null,
     "box9b": null,
     "box10": null,
@@ -30,19 +33,19 @@
   "groups": {
     "states": [
       {
-        "box14": "667",
+        "box14": "706",
         "state": "CA",
-        "stateId": "870-3056-3",
-        "box16": "8,781",
+        "stateId": "703-0563-8",
+        "box16": "7,844",
         "box17": null,
         "locality": null,
         "box19": null
       },
       {
-        "box14": "141",
+        "box14": "100",
         "state": "ID",
-        "stateId": "ID9240012",
-        "box16": "2,927",
+        "stateId": "ID2400124",
+        "box16": "3,864",
         "box17": null,
         "locality": null,
         "box19": null

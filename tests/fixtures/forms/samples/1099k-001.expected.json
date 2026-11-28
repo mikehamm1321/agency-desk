@@ -9,9 +9,15 @@
     "recipientAddress": "9098 Kestrel Point Ave\nDenver, CO 80202",
     "recipientTin": "995-47-4856",
     "accountNumber": "ACCT-77381977",
+    "filerPse": false,
+    "filerEpf": true,
+    "transactionsPaymentCard": false,
+    "transactionsThirdParty": true,
+    "pseNameAndPhone": null,
     "box1a": "35,096.69",
     "box1b": "10,879.97",
-    "box2": "7230",
+    "box1c": null,
+    "box2": "5945",
     "box3": "535",
     "box4": null,
     "box5a": "1,653.77",
@@ -28,6 +34,7 @@
     "box5l": null
   },
   "groups": {
+    "box1d": [],
     "states": []
   },
   "unreadable": [],

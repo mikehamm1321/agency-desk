@@ -68,7 +68,8 @@
       "trap": null,
       "tags": [
         "spanish_name",
-        "two_state_lines",
+        "ss_tips",
+        "ttoc",
         "two_up"
       ]
     },
@@ -87,7 +88,8 @@
       "trap": "box4_not_6_2_percent",
       "tags": [
         "spanish_name",
-        "truncated_tin"
+        "truncated_tin",
+        "ttoc"
       ]
     },
     {
@@ -121,6 +123,7 @@
       "trap": null,
       "tags": [
         "state_lines",
+        "ttoc",
         "whole_dollars"
       ]
     },
@@ -334,7 +337,8 @@
       ],
       "trap": null,
       "tags": [
-        "state_lines"
+        "state_lines",
+        "ttoc"
       ]
     },
     {
@@ -366,7 +370,8 @@
       ],
       "trap": null,
       "tags": [
-        "state_lines"
+        "state_lines",
+        "ttoc"
       ]
     },
     {

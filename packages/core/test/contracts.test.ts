@@ -32,7 +32,7 @@ describe("tax form specs", () => {
     return {
       formType: "W-2", taxYear: "2026", corrected: false,
       boxes,
-      groups: { box12: [{ code: "D", amount: "1,500.00" }], box14: [], states: [{ state: "CA", stateId: "123-4567-8", box16: "52,340.18", box17: "2,100.00", box18: null, box19: null, locality: null }] },
+      groups: { box12: [{ code: "D", amount: "1,500.00" }], box14a: [], box14b: [{ code: "101" }], states: [{ state: "CA", stateId: "123-4567-8", box16: "52,340.18", box17: "2,100.00", box18: null, box19: null, locality: null }] },
       unreadable: [],
     };
   };
@@ -54,6 +54,35 @@ describe("tax form specs", () => {
     const tooMany = blankW2();
     tooMany.groups.box12 = Array.from({ length: 5 }, () => ({ code: "D", amount: "1" }));
     expect(schema.safeParse(tooMany).success).toBe(false);
+  });
+
+  it("follows the tax year 2026 boxes", () => {
+    const keys = (t: (typeof FORM_TYPES_READ)[number]) => [
+      ...FORM_SPECS[t].boxes.map((x) => x.key),
+      ...FORM_SPECS[t].groups.map((g) => g.key),
+    ];
+    const groupBoxes = (t: (typeof FORM_TYPES_READ)[number], g: string) => FORM_SPECS[t].groups.find((x) => x.key === g)?.boxes ?? [];
+    expect(keys("W-2")).toEqual(expect.arrayContaining(["box14a", "box14b"]));
+    expect(keys("W-2")).not.toContain("box14");
+    expect(keys("1099-NEC")).toEqual(expect.arrayContaining(["box1a", "box1b", "box1c", "box1d"]));
+    expect(keys("1099-NEC")).not.toContain("box1");
+    expect(keys("1099-INT")).toEqual(expect.arrayContaining(["payerRtn", "fatca"]));
+    expect(keys("1099-MISC")).toEqual(expect.arrayContaining(["box13a", "box13b", "box14", "fatca"]));
+    expect(keys("1099-MISC")).not.toContain("box13");
+    expect(FORM_SPECS["1099-MISC"].boxes.find((x) => x.key === "box14")?.label).toBe("Overtime compensation");
+    expect(keys("1099-R")).toEqual(expect.arrayContaining(["box7a", "box7b", "box7c", "box7d", "box8a", "box8b"]));
+    expect(keys("1099-R")).not.toEqual(expect.arrayContaining(["box7"]));
+    expect(keys("1099-G")).toContain("box10");
+    expect(groupBoxes("1099-G", "states").map((x) => `${x.key}:${x.box}`)).toEqual(["state:11a", "stateId:11b", "box12:12"]);
+    expect(groupBoxes("1099-K", "states").map((x) => `${x.key}:${x.box}`)).toEqual(["box6:6", "stateId:7", "state:8"]);
+    expect(keys("1099-K")).toEqual(expect.arrayContaining(["box1c", "box1d", "filerPse", "filerEpf", "transactionsPaymentCard", "transactionsThirdParty", "pseNameAndPhone"]));
+    expect(keys("1095-A")).toEqual(expect.arrayContaining(["recipientDob", "spouseName", "spouseTin", "spouseDob", "coveredIndividuals", "months"]));
+    expect(FORM_SPECS["1095-A"].boxes.find((x) => x.key === "recipientAddress")?.box).toBe("12-15");
+    for (const [t, g] of [["W-2", "box14b"], ["1099-NEC", "box1c"], ["1099-MISC", "box13b"], ["1099-K", "box1d"]] as const) {
+      const spec = FORM_SPECS[t].groups.find((x) => x.key === g);
+      expect(spec?.max, `${t} ${g}`).toBe(2);
+      expect(spec?.boxes.map((x) => x.kind)).toEqual(["code"]);
+    }
   });
 
   it("classification lists at least one page", () => {

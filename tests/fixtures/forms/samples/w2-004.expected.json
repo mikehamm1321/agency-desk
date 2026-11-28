@@ -9,13 +9,13 @@
     "controlNumber": "C622201",
     "employeeName": "Germán Martínez",
     "employeeAddress": "2620 Pellham Crest Ave\nMarina, CA 93933",
-    "box1": "92,168.29",
-    "box2": "2,765.05",
+    "box1": "92,812.70",
+    "box2": "12,993.78",
     "box3": "92,168.29",
-    "box4": "5,714.43",
-    "box5": "92,168.29",
-    "box6": "1,336.44",
-    "box7": null,
+    "box4": "5,754.39",
+    "box5": "92,812.70",
+    "box6": "1,345.78",
+    "box7": "644.41",
     "box8": null,
     "box10": null,
     "box11": null,
@@ -24,28 +24,29 @@
     "box13SickPay": false
   },
   "groups": {
-    "box12": [],
-    "box14": [
+    "box12": [
+      {
+        "code": "TP",
+        "amount": "644.41"
+      }
+    ],
+    "box14a": [
       {
         "label": "CASDI",
-        "amount": "1,198.19"
+        "amount": "1,206.57"
+      }
+    ],
+    "box14b": [
+      {
+        "code": "301"
       }
     ],
     "states": [
       {
         "state": "CA",
         "stateId": "092-7749-9",
-        "box16": "72,812.95",
-        "box17": "1,747.51",
-        "box18": null,
-        "box19": null,
-        "locality": null
-      },
-      {
-        "state": "ID",
-        "stateId": "ID3363191",
-        "box16": "19,355.34",
-        "box17": "1,354.87",
+        "box16": "92,812.70",
+        "box17": "2,227.50",
         "box18": null,
         "box19": null,
         "locality": null
@@ -69,7 +70,8 @@
     },
     "tags": [
       "spanish_name",
-      "two_state_lines",
+      "ss_tips",
+      "ttoc",
       "two_up"
     ],
     "photos": [

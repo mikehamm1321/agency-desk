@@ -65,6 +65,7 @@ function flagsFor(rng: Rng, type: ReadType, i: number, trap?: TrapTag): Flags {
   if (MASKABLE.includes(type) && (i % 9 === 4 || rng.chance(0.05))) f.maskTin = true;
   if (type !== "SSA-1099" && type !== "1095-A" && type !== "ID" && i % 7 === 2) f.zeros = true;
   if (i % 11 === 3) f.spanish = true;
+  if (i % 4 === 1) f.extras = true;
   return f;
 }
 

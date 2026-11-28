@@ -1,5 +1,5 @@
 // Values for the information returns (1099 family, 1098 family). Amounts are consistent the way real forms are.
-import { address, business, ein, fullName, INCOME_TAX_STATES, party, person, printTin, ssn, stateEmployerId, type Party } from "../fake.ts";
+import { address, business, ein, fakeRtn, fullName, INCOME_TAX_STATES, party, person, printTin, ssn, stateEmployerId, ttocCodes, type Party } from "../fake.ts";
 import type { Rng } from "../rng.ts";
 import { addressText, blankRead, fit, money, partyText, pct, row, type Draft, type Flags, type ReadType, type Row } from "../types.ts";
 
@@ -65,10 +65,15 @@ export function nec(rng: Rng, f: Flags): Draft {
   const b = s.draft.read.boxes;
   const box1 = s.fitc(rng.cents(600, 140_000));
   const backup = rng.chance(0.08) ? pct(box1, 24, 100) : 0;
-  b.box1 = s.m(box1);
+  const tips = f.extras || rng.chance(0.1) ? s.fitc(rng.cents(150, 9_000)) : 0; // service workers paid cash tips
+  b.box1a = s.m(box1);
+  b.box1b = s.opt(tips);
+  b.box1d = rng.chance(0.06) ? s.m(rng.cents(200, 12_000)) : s.opt(0);
   b.box2 = rng.chance(0.05);
   b.box3 = rng.chance(0.02) ? s.m(rng.cents(50_000, 300_000)) : null;
   b.box4 = s.opt(backup);
+  s.draft.read.groups.box1c = tips ? ttocCodes(rng).map((code) => row("1099-NEC", "box1c", { code })) : [];
+  if (tips) s.draft.tags.push("ttoc");
   s.draft.read.groups.states = stateRows("1099-NEC", s, rng, box1, (state, stateId, amount, tax) => ({
     box5: rng.chance(0.4) ? s.m(tax) : null, state, stateId, box7: s.m(amount),
   }));
@@ -99,6 +104,8 @@ export function int(rng: Rng, f: Flags): Draft {
   b.box12 = brokerage && rng.chance(0.3) ? s.m(rng.cents(5, 400)) : s.opt(0);
   b.box13 = box8 && rng.chance(0.3) ? s.m(rng.cents(5, 400)) : s.opt(0);
   b.box14 = box8 && rng.chance(0.5) ? "VARIOUS" : null;
+  b.payerRtn = f.extras || rng.chance(0.1) ? fakeRtn(rng) : null;
+  b.fatca = rng.chance(0.03);
   s.draft.read.groups.states = stateRows("1099-INT", s, rng, box1, (state, stateId, _a, tax) => ({
     state, stateId, box17: rng.chance(0.5) ? s.m(tax) : null,
   }));
@@ -156,8 +163,12 @@ export function misc(rng: Rng, f: Flags): Draft {
   for (const k of ["box1", "box2", "box3", "box5", "box6", "box8", "box9", "box10", "box11", "box12", "box15"]) b[k] = s.opt(v[k] ?? 0);
   b.box4 = rng.chance(0.06) ? s.m(pct(income, 24, 100)) : s.opt(0);
   b.box7 = rng.chance(0.04);
-  b.box13 = false;
-  b.box14 = null; // not on the December 2026 revision (box 14 is now overtime compensation)
+  const tips = f.extras || rng.chance(0.08) ? s.fitc(rng.cents(150, 6_000)) : 0;
+  b.box13a = s.opt(tips);
+  b.box14 = rng.chance(0.06) ? s.m(rng.cents(200, 9_000)) : s.opt(0); // overtime compensation (December 2026 revision)
+  b.fatca = rng.chance(0.03);
+  s.draft.read.groups.box13b = tips ? ttocCodes(rng).map((code) => row("1099-MISC", "box13b", { code })) : [];
+  if (tips) s.draft.tags.push("ttoc");
   s.draft.read.groups.states = stateRows("1099-MISC", s, rng, income, (state, stateId, amount, tax) => ({
     box16: rng.chance(0.4) ? s.m(tax) : null, state, stateId, box18: s.m(amount),
   }));
@@ -172,7 +183,8 @@ export function r(rng: Rng, f: Flags): Draft {
   const employeeContrib = scenario === "annuity" || (scenario === "pension" && rng.chance(0.3)) ? s.fitc(pct(gross, rng.int(5, 40), 100)) : 0;
   let taxable = scenario === "rollover" || scenario === "roth" ? 0 : gross - employeeContrib;
   if (f.trap === "r_2a_exceeds_1") taxable = gross + s.fitc(rng.cents(100, 9_000));
-  const code = { ira: "7", pension: "7", rollover: "G", early: "1", roth: "B", annuity: "7" }[scenario];
+  const excess = (scenario === "ira" || scenario === "early") && (f.extras || rng.chance(0.08)) ? s.fitc(rng.cents(20, 900)) : 0;
+  const code = excess ? "8" : { ira: "7", pension: "7", rollover: "G", early: "1", roth: "B", annuity: "7" }[scenario];
   const withheld = scenario === "rollover" ? 0 : s.fitc(pct(taxable || gross, rng.pick([0, 10, 12, 15, 20]), 100));
   b.box1 = s.m(gross);
   b.box2a = scenario === "roth" && rng.chance(0.5) ? null : s.m(taxable);
@@ -182,9 +194,13 @@ export function r(rng: Rng, f: Flags): Draft {
   b.box4 = s.opt(withheld);
   b.box5 = s.opt(employeeContrib);
   b.box6 = s.opt(0);
-  b.box7 = code;
-  b.box7Ira = scenario === "ira" || scenario === "early" ? true : false;
-  b.box8 = s.opt(0);
+  b.box7a = code;
+  b.box7b = scenario === "ira" || scenario === "early";
+  b.box7c = false; // Trump account: no distributions in 2026
+  b.box7d = s.opt(excess);
+  const annuity = scenario === "annuity" && rng.chance(0.3) ? s.fitc(rng.cents(500, 20_000)) : 0;
+  b.box8a = s.opt(annuity);
+  b.box8b = annuity ? String(rng.int(5, 100)) : null;
   b.box9a = scenario === "pension" && rng.chance(0.2) ? String(rng.int(10, 100)) : null;
   b.box9b = employeeContrib && rng.chance(0.4) ? s.m(employeeContrib * rng.int(3, 12)) : null;
   b.box10 = s.opt(0);
@@ -205,20 +221,22 @@ export function g(rng: Rng, f: Flags): Draft {
   agency.phone = rng.chance(0.7) ? agency.phone || "(916) 555-0100" : "";
   const b = s.draft.read.boxes;
   b.issuerName = partyText(agency, !!agency.phone);
-  const scenario = rng.pick(["unemployment", "refund", "both", "unemployment"] as const);
-  const box1 = scenario !== "refund" ? s.fitc(rng.cents(900, 21_000)) : 0;
-  const box2 = scenario !== "unemployment" ? s.fitc(rng.cents(40, 3_500)) : 0;
+  const scenario = f.extras ? "family_leave" : rng.pick(["unemployment", "refund", "both", "unemployment", "family_leave"] as const);
+  const box1 = scenario === "unemployment" || scenario === "both" ? s.fitc(rng.cents(900, 21_000)) : 0;
+  const box2 = scenario === "refund" || scenario === "both" ? s.fitc(rng.cents(40, 3_500)) : 0;
+  const box10 = scenario === "family_leave" ? s.fitc(rng.cents(800, 18_000)) : 0;
   b.box1 = s.opt(box1);
   b.box2 = s.opt(box2);
   b.box3 = box2 ? "2025" : null;
-  b.box4 = box1 && rng.chance(0.4) ? s.m(pct(box1, 10, 100)) : s.opt(0);
+  b.box4 = (box1 || box10) && rng.chance(0.4) ? s.m(pct(box1 || box10, 10, 100)) : s.opt(0);
   b.box5 = s.opt(0);
   b.box6 = rng.chance(0.04) ? s.m(rng.cents(500, 9_000)) : s.opt(0);
   b.box7 = rng.chance(0.04) ? s.m(rng.cents(500, 30_000)) : s.opt(0);
   b.box8 = !!box2 && rng.chance(0.05);
   b.box9 = s.opt(0);
-  s.draft.read.groups.states = stateRows("1099-G", s, rng, box1 || box2, (state, stateId, _a, tax) => ({
-    state, stateId, box11: box1 && rng.chance(0.5) ? s.m(tax) : null,
+  b.box10 = s.opt(box10);
+  s.draft.read.groups.states = stateRows("1099-G", s, rng, box1 || box2 || box10, (state, stateId, _a, tax) => ({
+    state, stateId, box12: (box1 || box10) && rng.chance(0.5) ? s.m(tax) : null,
   }));
   return s.draft;
 }
@@ -235,12 +253,23 @@ export function k(rng: Rng, f: Flags): Draft {
   const count = rng.int(12, 4_800);
   b.box1a = s.m(box1a);
   b.box1b = rng.chance(0.6) ? s.m(pct(total, rng.int(10, 100), 100)) : s.opt(0);
-  b.box2 = rng.pick(["5812", "5999", "7299", "5734", "4121", "5945", "7230"]);
+  const card = rng.chance(0.55); // a payment card processor (PSE), else a third party network (EPF)
+  b.filerPse = card;
+  b.filerEpf = !card;
+  b.transactionsPaymentCard = card;
+  b.transactionsThirdParty = !card;
+  b.pseNameAndPhone = !card && (f.extras || rng.chance(0.5)) ? `${business(rng, "network")} ${rng.pick(["(800)", "(888)", "(877)"])} 555-01${rng.digits(2)}` : null;
+  const mcc = f.extras ? "5812" : rng.pick(["5812", "5999", "7299", "5734", "4121", "5945", "7230"]);
+  const tips = (mcc === "5812" || mcc === "7230" || mcc === "4121") && (f.extras || rng.chance(0.4)) ? s.fitc(rng.cents(200, 9_000)) : 0;
+  b.box1c = s.opt(tips);
+  s.draft.read.groups.box1d = tips ? ttocCodes(rng).map((code) => row("1099-K", "box1d", { code })) : [];
+  if (tips) s.draft.tags.push("ttoc");
+  b.box2 = mcc;
   b.box3 = count >= 1000 && rng.chance(0.5) ? count.toLocaleString("en-US") : String(count);
   b.box4 = rng.chance(0.04) ? s.m(pct(total, 24, 100)) : s.opt(0);
   MONTHS.forEach((x, i) => { b[`box5${x}`] = s.opt(monthly[i] as number); });
   s.draft.read.groups.states = stateRows("1099-K", s, rng, total, (state, stateId, _a, tax) => ({
-    state, stateId, box8: rng.chance(0.3) ? s.m(tax) : null,
+    box6: rng.chance(0.3) ? s.m(tax) : null, stateId, state,
   }));
   return s.draft;
 }

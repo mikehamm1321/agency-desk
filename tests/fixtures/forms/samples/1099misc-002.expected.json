@@ -21,23 +21,29 @@
     "box10": null,
     "box11": null,
     "box12": null,
-    "box13": false,
+    "box13a": "568.64",
     "box14": null,
-    "box15": null
+    "box15": null,
+    "fatca": false
   },
   "groups": {
+    "box13b": [
+      {
+        "code": "202"
+      }
+    ],
     "states": [
       {
-        "box16": null,
+        "box16": "792.17",
         "state": "CO",
-        "stateId": "CO0159659",
-        "box18": "13,601.95"
+        "stateId": "CO5946150",
+        "box18": "16,854.59"
       },
       {
-        "box16": "303.38",
+        "box16": null,
         "state": "AZ",
-        "stateId": "15043614",
-        "box18": "15,967.50"
+        "stateId": "61410419",
+        "box18": "12,714.86"
       }
     ]
   },
@@ -57,7 +63,8 @@
       ]
     },
     "tags": [
-      "state_lines"
+      "state_lines",
+      "ttoc"
     ],
     "photos": [
       {
