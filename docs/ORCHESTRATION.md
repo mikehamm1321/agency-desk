@@ -51,7 +51,7 @@ agency-desk/
   packages/extract/        the form reader: per-form schemas and prompts, two reads, code checks, record/replay
   packages/crosslink/      hand-off: file names, data sheet (PDF, CSV), fill payload for the extension and helper
   packages/connectors/     one module per system (mailbox, QQCatalyst, transit store): read live, write back, scan; no copies
-  tools/browser-helper/    Chrome extension: fills CrossLink Online and BTIS/carrier forms from the work in front of it
+  tools/crosslink-extension/  Chrome extension: fills CrossLink Online from checked numbers (only if Q1 is Online)
   tools/formgen/           made-up W-2/1099 generator for the evaluation set
   tools/crosslink-extension/  Chrome extension that fills CrossLink Online (rung 2a)
   tools/crosslink-filler/  Windows fill helper for CrossLink Desktop (rung 2b, only if needed)
@@ -108,13 +108,14 @@ Dates assume the keys in section 8 arrive on time.
 | AD-004 | Feasibility, evidence only: can this container run Postgres for RLS tests, Playwright, a worktree build; how long each takes | Numbers written in `PROGRESS.md`; any blocker has a fallback |
 | AD-005 | Shared contracts: quote request, per-form tax document schemas (by box), desk records, API shapes | Contract tests pass; every later card builds against these |
 
-### Wave 1, checks and research (Dec 2 - Dec 5): 3 workers + 2 researchers
+### Wave 1, checks and research (Dec 2 - Dec 5): 3 workers + 3 researchers
 | Card | Agent | Owns | Depends | Done when | Size |
 |---|---|---|---|---|---|
 | AD-010 Golden tests, quote engine and desk helpers | Verifier, Opus | `scripts/golden-*.mjs`, `tests/golden/**`, `packages/core/test/*.golden.test.ts` | AD-002 | Expected outputs for at least 500 calculator inputs across all 8 lines and both languages, and for every shared desk helper | M |
 | AD-012 Made-up form fixtures | Verifier, Opus | `tools/formgen/**`, `tests/fixtures/forms/**` | AD-005 | 250+ forms covering the whole launch set (W-2 including two-up copies, 1099-NEC, -INT, -DIV, -MISC, -R, -G, -K, SSA-1099, 1098, 1098-T, 1098-E, 1095-A, sample IDs, and multi-page PDFs mixing forms), each as clean PDF and phone-photo variants (tilt, shadow, blur, crop), expected values valid against the contracts, same seed gives the same files, no real person or employer | L |
 | AD-014 Schema and RLS | Code worker, Opus | `supabase/migrations/**` (draft), `supabase/tests/**` | AD-005 | The facilitator schema (work list, refs, checklist, transit with expiry, connections, activity), RLS forced on all, purge function, the matrix and the no-copies schema test pass on local Postgres; the lead applies it | M |
 | AD-015 Connector facts | Researcher, Sonnet | `docs/research/connectors.md` | - | Sourced answers: QQCatalyst API (access route, auth, endpoints for customers, policies, notes, tasks, prospects, attachments, rate limits); BTIS (any API or partner feed, email types, portal terms on automated form filling); Gmail and Microsoft Graph read access for a single business (scopes, Google Workspace internal app vs public review, Microsoft admin consent) | S |
+| AD-016 Quoting APIs | Researcher, Sonnet | `docs/research/quoting-apis.md` | - | Sourced comparison of quoting platforms and carriers with APIs (CoverForce, Tarmika, Semsee, Zywave/TurboRater, EZLynx, PL Rating, Coterie, Pie, and others found): access terms, cost, lines, California and contractor appetite, appointment requirements, test environments, what can be read without storing; a recommendation |
 | AD-013 CrossLink facts and screen order | Researcher, Sonnet | `docs/research/crosslink.md` | - | Sourced answers: any CrossLink API, partner program or import format; Zapier events and fields; TaxPass languages; and, from CrossLink's manuals and tutorials, the input-screen order of every launch-set form for the data sheet; plus the question list for CrossLink support | S |
 
 ### Wave 2, core pieces (Dec 5 - Dec 11)
@@ -158,7 +159,7 @@ Dates assume the keys in section 8 arrive on time.
 | AD-060 Mailbox connector and sorting | Code worker, Opus | Reads the office mailbox with read-only scopes (Q4), sorts each new message (Opus 5.5, low effort), creates or moves work-list rows by reference; stores message IDs, never bodies; drafts sent only on a click from the office's own mailbox |
 | AD-061 QQCatalyst connector | Code worker, Opus | Live reads of customers and policies by ID (never stored), notes and tasks written back where the API allows, quote requests pushed as prospects (Q5); a contract test against recorded responses |
 | AD-062 Renewals and loss runs desk on live reads | Code worker, Opus | Renewal offers and loss runs from the mailbox tracked to due dates; follow-up drafts EN/ES; QQCatalyst note on send |
-| AD-063 Applications desk and browser helper for BTIS/carriers | Code worker, Opus | Submissions tracked by reference; the helper fills a portal form from answers read live (only portals whose terms allow it, Q6) |
+| AD-063 Applications desk with BTIS and carrier email tracking | Code worker, Opus | Submissions tracked by reference from BTIS and carrier emails (quote ready, more information needed, bound, issued, renewal) with due dates; quotes side by side read live from the emails; no portal filling |
 | AD-064 Service and Bills desks on live reads | Code worker, Opus | Certificates, notices and changes tracked by reference; agency-bill math checked against commission rules, paid or unpaid on the work list, the invoice left in the mailbox |
 AD-060 and AD-061 run in parallel (disjoint files); AD-062 to AD-064 follow, at most three at once.
 

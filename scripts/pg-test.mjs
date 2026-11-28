@@ -7,6 +7,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { ROOT, run } from "./lib/run.mjs";
 
@@ -42,7 +43,8 @@ function psql(name, db, file) {
 
 function runAll() {
   start();
-  const db = "agency_test";
+  // One database per worktree, so parallel workers never share a test database.
+  const db = `agency_test_${createHash("sha1").update(ROOT).digest("hex").slice(0, 8)}`;
   const admin = (sql) => spawnSync("psql", ["-h", DIR, "-p", PORT, "-U", "postgres", "-d", "postgres", "-qc", sql], { encoding: "utf8" });
   admin(`drop database if exists ${db} with (force)`);
   const c = admin(`create database ${db}`);

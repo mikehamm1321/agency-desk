@@ -13,7 +13,7 @@ The agency already has its systems of record, and we do not replace or copy any 
 | System | What lives there | How we reach it |
 |---|---|---|
 | **QQCatalyst** (Vertafore agency management) | Clients, policies, renewals, notes, tasks, documents | Its API (other vendors such as Levitate, Sonant and Sembley integrate with it: search customers, read policies and policy details). Access is likely through Vertafore's partner program: to confirm (Q5) |
-| **BTIS** (and other carrier or wholesaler portals) | Quotes, applications, binds | No public API (checked). Their emails (quote ready, bind confirmed, documents needed), and the browser helper filling their portal forms |
+| **BTIS** (and other carrier or wholesaler portals) | Quotes, applications, binds | No public API (checked). **Email tracking only** (Michael's decision, Nov 28): their emails (quote ready, bind confirmed, documents needed, renewal) move the work-list row; staff still work in the BTIS portal themselves. Quoting APIs from other carriers and platforms are researched in AD-016 |
 | **CrossLink** | Tax returns, client tax data, Document Archive | No public API (checked). The browser extension (CrossLink Online) or Windows fill helper (Desktop), or the data sheet |
 | **The office mailbox** (Google Workspace or Microsoft 365, Q4) | Carrier replies, loss runs, renewal offers, client replies, agency-bill invoices | Read through the provider's API with the office's consent (as the original Office Desk did with its email scan); drafts sent only on a person's click |
 
@@ -56,7 +56,7 @@ Holding documents briefly still counts as handling customer information, so the 
 | **Office Desk** | Staff (login with two-step sign-in) | One home list, most overdue first, built from the work list and live reads: Renewals, Applications and quotes (BTIS and carriers), Service, Bills, Quote requests, Tax documents. Opening an item shows live details from QQCatalyst, the email thread or the transit record |
 | **Quote calculator** | Website visitors (public); staff on a call | Ballpark from sample or office rates; the request goes to QQCatalyst as a prospect (Q5) or to the office mailbox, and onto the work list |
 | **Tax document upload** | Tax clients (personal link) and the front desk | Phone-first upload in English and Spanish; our reader on every form; preparer check; into CrossLink; then deleted |
-| **Browser helper** | Staff, in Chrome | One extension that fills forms from the work in front of it: CrossLink Online returns, and BTIS or carrier applications from answers read from QQCatalyst or the last application (Q6 checks each portal's terms first) |
+| **Browser extension** | Preparer, in Chrome, only if they use CrossLink Online | Fills the open CrossLink Online return from the checked numbers, then shows what it filled. (No portal filling for BTIS or carriers: too fragile for the value; BTIS is tracked by email) |
 | **Windows fill helper** | Preparer, only if they use CrossLink Desktop | Types checked numbers into CrossLink Desktop's screens |
 
 ## How each workflow runs
@@ -67,9 +67,10 @@ re-shop, client notice) in English or Spanish; a person reviews and sends from t
 API allows, a note or task goes onto the client's record there, so QQCatalyst stays complete.
 
 **Applications and quotes (BTIS and carriers).** Submissions are tracked by reference (BTIS submission number, carrier
-email thread). Quote and bind emails move the row along. The browser helper fills a BTIS or carrier application from
-answers read live from QQCatalyst or the previous application PDF (never from our own copy). Quotes side by side are
-read live from the quote emails when a person opens them.
+email thread). The email scan recognizes BTIS and carrier emails (quote ready, more information needed, bound, policy
+issued, renewal) and moves the row along with its due date; staff still submit in the BTIS portal themselves. Quotes side
+by side are read live from the quote emails when a person opens them. If AD-016 finds a quoting API the agency can use
+(through its carrier appointments), quotes from it are read live the same way and never stored.
 
 **Website quote requests.** The calculator posts to our server, which recomputes the ballpark, sends the request to
 QQCatalyst as a prospect (or to the office mailbox until Q5 is settled), keeps the work-list row, and deletes the
@@ -125,7 +126,7 @@ Never call any of this a certified, approved or partner integration.
                  │ office settings; transit records + transit bucket (encrypted, TTL)    │
                  └──────────────────────────────────────────────────────────────────────┘
      reads/writes │ QQCatalyst API     reads │ Office mailbox API (Gmail or Microsoft Graph)
-        fills via │ browser helper: BTIS, carrier portals, CrossLink Online; Windows helper: CrossLink Desktop
+        fills via │ browser extension: CrossLink Online; Windows helper: CrossLink Desktop (BTIS: email tracking only)
                   │ Claude API (reader), Resend (outgoing system email only: upload links, reminders)
 ```
 - **Connectors** (`packages/connectors`): one module per system with the same shape: `read(ref)` returns live details
@@ -170,7 +171,7 @@ Tax season still drives the dates; the email scan and QQCatalyst connector follo
 | 3. Tax upload and reader | Dec 14 - Jan 8 | Upload links, client page EN/ES, reader on every form, checklist, Tax documents desk | A test client uploads a made-up W-2 and a preparer checks it |
 | 4. CrossLink hand-off | Jan 4 - Jan 13 | Data sheet for every form; extension if Online | Numbers into a CrossLink return, then the document is deleted |
 | 5. Security pass and pilot | Jan 11 - Jan 22 | Independent review, restore test, dry run with made-up documents, then real clients | Universal Agency uses it on real returns |
-| 6. Email scan and QQCatalyst | Feb - Mar | Mailbox connector and sorting, QQCatalyst connector (read, notes and tasks), Renewals, Applications, Service and Bills desks on live reads, browser helper for BTIS/carrier forms | The insurance desks run on their real mail and QQCatalyst with nothing copied |
+| 6. Email scan and QQCatalyst | Feb - Mar | Mailbox connector and sorting (including BTIS and carrier email tracking), QQCatalyst connector (read, notes and tasks), Renewals, Applications, Service and Bills desks on live reads; a quoting API if AD-016 finds one the agency can use | The insurance desks run on their real mail and QQCatalyst with nothing copied |
 | 6b. Desktop fill helper | Late Jan - Feb | Only if Q1 is Desktop and no CrossLink import exists | One-click fill reviewed by the preparer |
 
 ## Open questions
@@ -181,7 +182,7 @@ Tax season still drives the dates; the email scan and QQCatalyst connector follo
 | Q3 | Do their tax clients need Spanish? Are they fine moving uploads from TaxPass to our page (TaxPass stays for signatures)? | Our page, EN/ES |
 | Q4 | **Office email: Google Workspace or Microsoft 365?** Their admin approves our read access (for Google, an app inside their own Workspace avoids Google's public-app review) | No email scan until set up |
 | Q5 | **QQCatalyst API access:** does the agency's QQCatalyst plan include API access, or do we apply to Vertafore's partner program (Vertafore 800-444-4813)? What can it write (notes, tasks, prospects, attachments)? | Read nothing from QQCatalyst; deep links only; quote requests to the mailbox |
-| Q6 | BTIS and the carriers they use: which portals; do the portals' terms allow a browser helper to fill forms? | No portal filling until checked |
+| Q6 | **Which carriers and wholesalers is the agency appointed with besides BTIS?** (decides which quoting APIs in AD-016 can return real quotes) Which BTIS emails do they get at each step? | Email tracking for BTIS; sample-rate calculator |
 | Q7 | How long to keep closed work-list rows and the activity log? | 12 months and 3 years |
 | Q8 | Zero data retention requested from Anthropic for this workspace? | Made-up documents only until then |
 | Q9 | Calculator prices: sample tables or their own ranges? | Sample tables, marked as a ballpark |

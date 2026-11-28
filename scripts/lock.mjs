@@ -7,9 +7,13 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { isAbsolute } from "node:path";
 import { ROOT } from "./lib/run.mjs";
 
-const DIR = join(ROOT, ".lock");
+// One lock for the whole machine: it lives in the git common dir, so every worktree of this repo shares it.
+const common = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).stdout.trim() || ".git";
+const DIR = join(isAbsolute(common) ? common : join(ROOT, common), "agency-lock");
 const FILE = join(DIR, "build.json");
 const STALE_MIN = 20;
 
@@ -51,7 +55,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       release();
       mkdirSync(DIR, { recursive: true });
       appendFileSync(join(DIR, "cleared.log"), `${new Date().toISOString()} cleared stale lock ${JSON.stringify(s.lock)}\n`);
-      console.log("stale lock cleared and logged in .lock/cleared.log");
+      console.log(`stale lock cleared and logged in ${join(DIR, "cleared.log")}`);
     }
   } else {
     const s = status();
