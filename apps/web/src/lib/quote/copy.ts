@@ -1,5 +1,7 @@
-// Calculator copy in English and Spanish, from the legacy demo's `T.en` and `T.es`. Every price is a ballpark an
-// agent confirms: never call it a quote, an offer or coverage. Demo-only lines say nothing is sent.
+// Calculator copy in English and Spanish, from the legacy demo's `T.en` and `T.es`, reviewed in AD-051/AD-052.
+// Every price is a rough price an agent confirms: never call it a quote, an offer, a firm price or coverage, and never
+// promise a callback. "the agency" / "la agencia" is the one name for the office. Spanish uses "usted".
+// Demo-only lines say nothing is sent.
 import type { Language, QuoteLine } from "@agency/core/contracts";
 import type { QuoteFactor } from "@agency/core/quote";
 
@@ -18,6 +20,14 @@ export interface Copy {
   zipHint: (demo: boolean) => string;
   seeEstimate: string;
   loading: string;
+  /** visually hidden word before a field error */
+  errorPrefix: string;
+  /** read aloud before a finished step's tick */
+  stepDone: string;
+  stepsLabel: string;
+  languageLabel: string;
+  /** read aloud between the two ends of a range instead of the dash */
+  to: string;
   changeType: string;
   estLabel: (demo: boolean, line: string) => string;
   agentConfirms: string;
@@ -26,6 +36,7 @@ export interface Copy {
   perEvent: (days: number) => string;
   compare: (demo: boolean) => string;
   lowest: string;
+  carrierHint: string;
   disclaimer: (demo: boolean) => string;
   whyH: string;
   request: string;
@@ -38,6 +49,7 @@ export interface Copy {
   best: { am: string; pm: string; text: string };
   send: string;
   sending: string;
+  retry: string;
   back: string;
   doneH: (office: string) => string;
   doneP: (demo: boolean) => string;
@@ -53,6 +65,8 @@ export interface Copy {
     network: string;
     name: string;
     phone: string;
+    /** the request did not reach the agency; the visitor can try again */
+    sendFailed: (office: string) => string;
   };
   footer: (demo: boolean) => string;
   notFoundH: string;
@@ -64,64 +78,73 @@ export interface Copy {
 
 const en: Copy = {
   demoBanner: "Demo with sample prices. Use made-up details. Nothing is sent or saved, and no coverage is created.",
-  tagline: "Ballpark price calculator",
-  h1: "Get a ballpark price in a minute.",
+  tagline: "Rough price calculator",
+  h1: "Get a rough price in a minute.",
   lede: (demo) => demo
-    ? "Pick a type of insurance, answer a few questions, and see a sample estimate from three carriers side by side. Then send it to the agency, and an agent confirms the real price."
-    : "Pick a type of insurance, answer a few questions, and see a ballpark estimate from several carriers side by side. Then send it to the agency, and an agent confirms the real price.",
+    ? "Pick a type of insurance, answer a few questions, and see sample prices from three carriers side by side. Then send it to the agency, and an agent will confirm the final price."
+    : "Pick a type of insurance, answer a few questions, and see rough prices from several carriers side by side. Then send it to the agency, and an agent will confirm the final price.",
   steps: ["Type", "A few questions", "Estimate", "Sent"],
   typeH: "What would you like to insure?",
   typeSub: "Pick one to start. You can come back for another.",
   personal: "For you and your family",
   business: "For your business",
-  infoSub: (demo) => demo ? "These are the questions an agent asks first. Estimates use sample rates." : "These are the questions an agent asks first.",
+  infoSub: (demo) => demo ? "These are the questions an agent asks first. Prices use sample rates." : "These are the questions an agent asks first.",
   zip: "ZIP code",
   zipHint: (demo) => demo ? "Used to show where you are; sample rates don't change by ZIP." : "Helps the agent check prices for your area.",
   seeEstimate: "See my estimate",
-  loading: "Working it out...",
+  loading: "Working it out…",
+  errorPrefix: "Error:",
+  stepDone: "Done:",
+  stepsLabel: "Steps",
+  languageLabel: "Language",
+  to: "to",
   changeType: "Change type",
-  estLabel: (demo, line) => `${demo ? "Sample ballpark" : "Ballpark estimate"} · ${line}`,
-  agentConfirms: "An agent confirms the real price.",
+  estLabel: (demo, line) => `${demo ? "Sample price" : "Rough price"} · ${line}`,
+  agentConfirms: "An agent will confirm the final price.",
   perMonth: "a month",
   perYear: "a year",
   perEvent: (d) => (d > 1 ? `for ${d} days` : "for one day"),
   compare: (demo) => (demo ? "Three sample carriers" : "Carriers side by side"),
-  lowest: "Lowest",
-  disclaimer: (demo) => demo
-    ? "A sample estimate for a demo, not a quote or an offer of coverage. Real prices come from the carriers through a licensed agent, after they confirm your details."
-    : "A ballpark estimate, not a quote or an offer of coverage. Real prices come from the carriers through a licensed agent, after they confirm your details.",
+  lowest: "Lowest estimate",
+  carrierHint: "Choose the carrier you want the agent to start with.",
+  disclaimer: (demo) => `${demo
+    ? "A sample price for a demo, not a quote or an offer of coverage."
+    : "A rough price, not a quote or an offer of coverage."} Final prices come from the carriers through a licensed agent, after they confirm your details. Sending this request does not give you coverage. You have coverage only when the agency tells you your policy is in effect.`,
   whyH: "What moves this price",
   request: "Send to an agent",
   changeAnswers: "Change answers",
-  contactH: "Where should the agent reach you?",
-  contactSub: (demo) => (demo ? "Use made-up details: this demo sends nothing." : "An agent calls or texts you with the real price."),
-  name: "Name",
-  phone: "Phone",
-  bestH: "Best time to call",
-  best: { am: "Morning", pm: "Afternoon", text: "Text me" },
+  contactH: "Your contact details",
+  contactSub: (demo) => (demo
+    ? "Use made-up details: this demo sends nothing."
+    : "An agent will contact you to go over prices from the carriers. Final prices can differ."),
+  name: "Full name",
+  phone: "Phone, 10 digits",
+  bestH: "How and when should we reach you?",
+  best: { am: "In the morning", pm: "In the afternoon", text: "Text me" },
   send: "Send request",
-  sending: "Sending...",
+  sending: "Sending…",
+  retry: "Try again",
   back: "Back",
   doneH: (office) => `Request sent to ${office}`,
-  doneP: (demo) => demo
-    ? "An agent checks the details, gets the real prices from the carriers and calls you back. Nothing was actually sent in this demo."
-    : "An agent checks the details, gets the real prices from the carriers and calls you back.",
+  doneP: (demo) => `An agent will check your details and contact you with prices from the carriers. Final prices can differ.${demo
+    ? " Nothing was actually sent in this demo." : ""}`,
   ticketH: "What the agency receives",
   deskP: "On the agency side, the request lands in the Office Desk with everything needed to price it, next to renewals and carrier replies.",
   again: "Start another estimate",
-  tk: { type: "Type", est: "Estimate", carrier: "Chosen", name: "Name", phone: "Phone", best: "Call", answers: "Answers" },
+  tk: { type: "Type", est: "Rough price", carrier: "Chosen", name: "Name", phone: "Phone", best: "Reach", answers: "Answers" },
   errors: {
-    fix: "Check the answers marked below.",
+    fix: "Check the answers marked above.",
     zip: "Enter a 5-digit ZIP code.",
     range: (min, max, step) => `Enter a whole number from ${min} to ${max}${step > 1 ? `, in steps of ${step}` : ""}.`,
     choice: "Pick one.",
     network: "Could not get an estimate. Check your connection and try again.",
     name: "Enter your name.",
     phone: "Enter a 10-digit phone number.",
+    sendFailed: (office) => `Your request was not sent. Check your connection and try again. If it keeps happening, call ${office}.`,
   },
   footer: (demo) => demo
     ? "A demo by Michael Hammill Consulting. Sample Agency, the carriers and the prices are made up; baselines come from published 2026 averages."
-    : "Estimates are ballparks. A licensed agent confirms every price.",
+    : "Prices here are rough. A licensed agent confirms every price.",
   notFoundH: "Calculator not found",
   notFoundP: "Check the link from the agency's website.",
   frameTitle: "Insurance price calculator",
@@ -133,10 +156,10 @@ const en: Copy = {
   },
   factors: {
     driver_age_and_record: "Youngest driver's age and the driving record move it the most",
-    full_coverage: "Full coverage adds collision and comprehensive",
-    dui_sr22: "A DUI needs an SR-22 filing, which raises the price",
+    full_coverage: "Full coverage adds collision and comprehensive (theft, fire and other damage)",
+    dui_sr22: "A DUI (driving under the influence) needs an SR-22 form, which raises the price",
     rebuild_cost: "Cost to rebuild, not the market price, sets the base",
-    brush_wildland: "Homes near brush or wildland cost more in California",
+    brush_wildland: "Homes near brush or wildfire areas cost more in California",
     higher_deductible: "A higher deductible lowers the price",
     belongings_value: "Mostly how much your things are worth",
     liability: "Liability covers someone hurt in your home",
@@ -145,7 +168,7 @@ const en: Copy = {
     medical_exam: "A medical exam can change the final price",
     business_type: "Type of work sets the base: contractors pay more than offices",
     revenue_and_employees: "Revenue and employees raise it",
-    bop: "A BOP adds your building and equipment",
+    bop: "A business owner's policy (BOP) adds your building and equipment",
     payroll_and_work_type: "Payroll and the type of work set the price",
     minimum_premium: "There is a minimum yearly premium",
     required_with_employees: "Required in California with even one employee",
@@ -161,85 +184,94 @@ const es: Copy = {
   tagline: "Calculadora de precio aproximado",
   h1: "Un precio aproximado en un minuto.",
   lede: (demo) => demo
-    ? "Elija un tipo de seguro, conteste unas preguntas y vea un estimado de muestra de tres aseguradoras lado a lado. Luego envíelo a la agencia y un agente confirma el precio real."
-    : "Elija un tipo de seguro, conteste unas preguntas y vea un estimado aproximado de varias aseguradoras lado a lado. Luego envíelo a la agencia y un agente confirma el precio real.",
-  steps: ["Tipo", "Unas preguntas", "Estimado", "Enviado"],
+    ? "Elija un tipo de seguro, conteste unas preguntas y vea precios de muestra de tres aseguradoras lado a lado. Luego envíelo a la agencia y un agente le confirmará el precio final."
+    : "Elija un tipo de seguro, conteste unas preguntas y vea precios aproximados de varias aseguradoras lado a lado. Luego envíelo a la agencia y un agente le confirmará el precio final.",
+  steps: ["Tipo", "Unas preguntas", "Precio", "Enviado"],
   typeH: "¿Qué desea asegurar?",
   typeSub: "Elija uno para empezar. Puede regresar por otro.",
   personal: "Para usted y su familia",
   business: "Para su negocio",
-  infoSub: (demo) => demo ? "Son las preguntas que un agente hace primero. Los estimados usan tarifas de muestra." : "Son las preguntas que un agente hace primero.",
+  infoSub: (demo) => demo ? "Son las preguntas que un agente hace primero. Los precios usan tarifas de muestra." : "Son las preguntas que un agente hace primero.",
   zip: "Código postal",
   zipHint: (demo) => demo ? "Solo muestra dónde está; las tarifas de muestra no cambian por código postal." : "Ayuda al agente a revisar precios para su zona.",
-  seeEstimate: "Ver mi estimado",
-  loading: "Calculando...",
+  seeEstimate: "Ver mi precio aproximado",
+  loading: "Calculando…",
+  errorPrefix: "Error:",
+  stepDone: "Hecho:",
+  stepsLabel: "Pasos",
+  languageLabel: "Idioma",
+  to: "a",
   changeType: "Cambiar tipo",
-  estLabel: (demo, line) => `${demo ? "Estimado aproximado de muestra" : "Estimado aproximado"} · ${line}`,
-  agentConfirms: "Un agente confirma el precio real.",
+  estLabel: (demo, line) => `${demo ? "Precio de muestra" : "Precio aproximado"} · ${line}`,
+  agentConfirms: "Un agente le confirmará el precio final.",
   perMonth: "al mes",
   perYear: "al año",
   perEvent: (d) => (d > 1 ? `por ${d} días` : "por un día"),
   compare: (demo) => (demo ? "Tres aseguradoras de muestra" : "Aseguradoras lado a lado"),
-  lowest: "Más bajo",
-  disclaimer: (demo) => demo
-    ? "Un estimado de muestra para una demostración, no una cotización ni una oferta de cobertura. Los precios reales vienen de las aseguradoras a través de un agente con licencia, después de confirmar sus datos."
-    : "Un estimado aproximado, no una cotización ni una oferta de cobertura. Los precios reales vienen de las aseguradoras a través de un agente con licencia, después de confirmar sus datos.",
+  lowest: "Precio más bajo",
+  carrierHint: "Elija la aseguradora con la que quiere que el agente empiece.",
+  disclaimer: (demo) => `${demo
+    ? "Un precio de muestra para una demostración, no una cotización ni una oferta de cobertura."
+    : "Un precio aproximado, no una cotización ni una oferta de cobertura."} Los precios finales vienen de las aseguradoras a través de un agente con licencia, después de confirmar sus datos. Enviar esta solicitud no le da cobertura. Tiene cobertura solo cuando la agencia le confirme que su póliza está vigente.`,
   whyH: "Qué mueve este precio",
   request: "Enviar a un agente",
   changeAnswers: "Cambiar respuestas",
-  contactH: "¿Dónde le contacta el agente?",
-  contactSub: (demo) => (demo ? "Use datos ficticios: esta demostración no envía nada." : "Un agente le llama o le manda texto con el precio real."),
-  name: "Nombre",
-  phone: "Teléfono",
-  bestH: "Mejor hora para llamar",
-  best: { am: "Mañana", pm: "Tarde", text: "Mándeme texto" },
+  contactH: "Sus datos de contacto",
+  contactSub: (demo) => (demo
+    ? "Use datos ficticios: esta demostración no envía nada."
+    : "Un agente se comunicará con usted para revisar los precios de las aseguradoras. El precio final puede cambiar."),
+  name: "Nombre completo",
+  phone: "Teléfono, 10 dígitos",
+  bestH: "¿Cómo y cuándo le podemos contactar?",
+  best: { am: "Por la mañana", pm: "Por la tarde", text: "Por mensaje de texto" },
   send: "Enviar solicitud",
-  sending: "Enviando...",
+  sending: "Enviando…",
+  retry: "Intentar de nuevo",
   back: "Atrás",
   doneH: (office) => `Solicitud enviada a ${office}`,
-  doneP: (demo) => demo
-    ? "Un agente revisa los datos, obtiene los precios reales de las aseguradoras y le llama. En esta demostración no se envió nada."
-    : "Un agente revisa los datos, obtiene los precios reales de las aseguradoras y le llama.",
+  doneP: (demo) => `Un agente revisará sus datos y se comunicará con usted con los precios de las aseguradoras. El precio final puede cambiar.${demo
+    ? " En esta demostración no se envió nada." : ""}`,
   ticketH: "Lo que recibe la agencia",
   deskP: "Del lado de la agencia, la solicitud llega al Office Desk con todo lo necesario para dar el precio, junto a renovaciones y respuestas de aseguradoras.",
-  again: "Hacer otro estimado",
-  tk: { type: "Tipo", est: "Estimado", carrier: "Elegida", name: "Nombre", phone: "Teléfono", best: "Llamar", answers: "Respuestas" },
+  again: "Hacer otro cálculo",
+  tk: { type: "Tipo", est: "Precio aproximado", carrier: "Elegida", name: "Nombre", phone: "Teléfono", best: "Contacto", answers: "Respuestas" },
   errors: {
-    fix: "Revise las respuestas marcadas abajo.",
+    fix: "Revise las respuestas marcadas arriba.",
     zip: "Escriba un código postal de 5 dígitos.",
     range: (min, max, step) => `Escriba un número entero de ${min} a ${max}${step > 1 ? `, de ${step} en ${step}` : ""}.`,
     choice: "Elija una opción.",
-    network: "No se pudo obtener un estimado. Revise su conexión e intente de nuevo.",
+    network: "No se pudo calcular el precio. Revise su conexión e intente de nuevo.",
     name: "Escriba su nombre.",
     phone: "Escriba un teléfono de 10 dígitos.",
+    sendFailed: (office) => `Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a ${office}.`,
   },
   footer: (demo) => demo
     ? "Una demostración de Michael Hammill Consulting. Sample Agency, las aseguradoras y los precios son ficticios; las bases vienen de promedios publicados de 2026."
-    : "Los estimados son aproximados. Un agente con licencia confirma cada precio.",
+    : "Los precios aquí son aproximados. Un agente con licencia confirma cada precio.",
   notFoundH: "Calculadora no encontrada",
   notFoundP: "Revise el enlace del sitio web de la agencia.",
   frameTitle: "Calculadora de precio de seguro",
   lines: {
     auto: ["Auto", "Autos y camionetas que maneja"], home: ["Casa", "La casa y lo que tiene"],
-    renters: ["Inquilinos", "Sus cosas y responsabilidad"], life: ["Vida", "Vida a plazo para su familia"],
-    gl: ["Responsabilidad general", "Lesiones y daños en el trabajo"], wc: ["Compensación laboral", "Obligatorio con empleados"],
+    renters: ["Inquilinos", "Sus cosas y responsabilidad civil"], life: ["Vida a término", "Seguro de vida por un número de años"],
+    gl: ["Responsabilidad civil general", "Lesiones y daños en el trabajo"], wc: ["Compensación laboral", "Obligatorio con empleados"],
     cauto: ["Auto comercial", "Camionetas y vans de trabajo"], event: ["Evento especial", "Bodas, quinceañeras, ferias"],
   },
   factors: {
     driver_age_and_record: "La edad del conductor más joven y el historial pesan más",
-    full_coverage: "Cobertura completa agrega choque y daños",
-    dui_sr22: "Un DUI requiere SR-22, lo que sube el precio",
+    full_coverage: "Cobertura completa agrega colisión y cobertura amplia (robo, incendio y otros daños)",
+    dui_sr22: "Un DUI (manejar bajo la influencia) requiere un formulario SR-22 y sube el precio",
     rebuild_cost: "El costo de reconstruir, no el valor de mercado, fija la base",
-    brush_wildland: "En California, cerca de maleza cuesta más",
+    brush_wildland: "En California, vivir cerca de monte o zona forestal cuesta más",
     higher_deductible: "Un deducible más alto baja el precio",
     belongings_value: "Sobre todo cuánto valen sus cosas",
-    liability: "La responsabilidad cubre si alguien se lastima en su casa",
+    liability: "La responsabilidad civil cubre si alguien se lastima en su casa",
     age_and_tobacco: "La edad y el tabaco pesan más",
     term_length: "Plazos más largos cuestan más al mes",
     medical_exam: "Un examen médico puede cambiar el precio final",
     business_type: "El tipo de trabajo fija la base: contratistas pagan más que oficinas",
     revenue_and_employees: "Ingresos y empleados lo suben",
-    bop: "Un BOP agrega su local y equipo",
+    bop: "Un paquete para negocio (BOP) agrega su local y equipo",
     payroll_and_work_type: "La nómina y el tipo de trabajo fijan el precio",
     minimum_premium: "Hay una prima anual mínima",
     required_with_employees: "Obligatorio en California con un solo empleado",
@@ -253,6 +285,37 @@ const es: Copy = {
 export const COPY: Record<Language, Copy> = { en, es };
 
 export const parseLanguage = (s: unknown): Language => (s === "es" ? "es" : "en");
+
+// Page language for both public pages (the calculator and the tax upload), chosen on the server for each request:
+// `?lang=`, then the language cookie the pages set when a language is shown, then the browser's Accept-Language.
+// The pages put the result on <html lang> before the first paint (HtmlLang in components/quote/HtmlLang.tsx).
+
+/** The cookie that remembers the visitor's language between visits. Holds "en" or "es" only. */
+export const LANG_COOKIE = "agency_lang";
+
+/** "en" or "es" when the value is exactly one of them, else null. */
+export const languageOrNull = (s: unknown): Language | null => (s === "en" || s === "es" ? s : null);
+
+/** The first of English or Spanish in an Accept-Language header, by q-value, then order; null when neither is listed. */
+export function languageFromAccept(header: string | null | undefined): Language | null {
+  if (!header) return null;
+  let best: { lang: Language; q: number } | null = null;
+  for (const part of header.slice(0, 500).split(",")) {
+    const [tag = "", ...params] = part.trim().toLowerCase().split(";");
+    const base = tag.trim().split("-")[0];
+    if (base !== "en" && base !== "es") continue;
+    const qp = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+    const q = qp ? Number(qp.slice(2)) : 1;
+    if (!Number.isFinite(q) || q <= 0) continue;
+    if (!best || q > best.q) best = { lang: base, q };
+  }
+  return best?.lang ?? null;
+}
+
+/** The language a public page shows: the first of query, cookie, stored (a link's language), Accept-Language, else English. */
+export function pageLanguage(i: { query?: unknown; cookie?: unknown; stored?: Language | null; accept?: string | null }): Language {
+  return languageOrNull(i.query) ?? languageOrNull(i.cookie) ?? i.stored ?? languageFromAccept(i.accept) ?? "en";
+}
 
 /** Whole-dollar display for estimates (they are rounded to $5 steps on the server). */
 export function dollars(cents: number): string {

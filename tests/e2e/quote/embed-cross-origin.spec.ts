@@ -9,7 +9,7 @@ test("an agency's own https site can frame the calculator", async ({ page, baseU
   await page.route("https://agency-site.example/", (r) => r.fulfill({ contentType: "text/html", body: hostPage(`${baseURL}/embed/quote.js`, 'data-office="demo"') }));
   await page.goto("https://agency-site.example/");
   const calc = page.frameLocator("iframe[data-agency-desk-quote]");
-  await expect(calc.getByRole("heading", { level: 1 })).toHaveText("Get a ballpark price in a minute.");
+  await expect(calc.getByRole("heading", { level: 1 })).toHaveText("Get a rough price in a minute.");
   await calc.locator('[data-line="renters"]').click();
   await calc.getByRole("button", { name: "See my estimate" }).click();
   await expect(calc.getByTestId("range")).toBeVisible();

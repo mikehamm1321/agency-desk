@@ -3,7 +3,8 @@
 // cookie that only the server reads. The page never shows a file name or anything read from a file.
 import type { Language } from "@agency/core/contracts";
 import { useRef, useState } from "react";
-import { COPY, toUploadError, type UploadError } from "@/lib/upload/copy";
+import { HtmlLang } from "@/components/quote/HtmlLang";
+import { COPY, formLabel, toUploadError, type UploadError } from "@/lib/upload/copy";
 import { ACCEPT_ATTR, MAX_UPLOAD_BYTES, SNIFF_BYTES, sniffType, type AcceptedType } from "@/lib/upload/filetype";
 import { UPLOAD_PATH } from "@/lib/upload/session";
 import { LangToggle } from "./LangToggle";
@@ -45,7 +46,11 @@ function sendFile(file: File, mimeType: AcceptedType, language: Language, onProg
 export function UploadPage(props: { officeName: string; items: ClientChecklistItem[]; initialLang: Language; awaitingConfirmation: boolean }) {
   const [lang, setLang] = useState<Language>(props.initialLang);
   const [sent, setSent] = useState<Sent[]>([]);
-  const [error, setError] = useState<UploadError | null>(null);
+  /** the last error, and which file it was about when one had started sending */
+  const [error, setErrorState] = useState<{ code: UploadError; file?: { n: number; pdf: boolean }; seq: number } | null>(null);
+  const errSeq = useRef(0);
+  // A new key per error, so the same message twice in a row is announced again.
+  const setError = (e: { code: UploadError; file?: { n: number; pdf: boolean } } | null) => setErrorState(e && { ...e, seq: ++errSeq.current });
   const [gone, setGone] = useState(false);
   const count = useRef(0);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -59,24 +64,27 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
     e.target.value = "";
     if (!file) return;
     setError(null);
-    if (file.size > MAX_UPLOAD_BYTES) return setError("too_large");
+    if (file.size > MAX_UPLOAD_BYTES) return setError({ code: "too_large" });
     const type = sniffType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
-    if (!type || file.size === 0) return setError("wrong_type");
+    if (!type || file.size === 0) return setError({ code: "wrong_type" });
     const n = ++count.current;
-    setSent((s) => [...s, { n, pdf: type === "application/pdf", state: "sending", progress: 0 }]);
+    const pdf = type === "application/pdf";
+    setSent((s) => [...s, { n, pdf, state: "sending", progress: 0 }]);
     const update = (patch: Partial<Sent>) => setSent((s) => s.map((x) => (x.n === n ? { ...x, ...patch } : x)));
     const result = await sendFile(file, type, lang, (progress) => update({ progress }));
     if (result === null) return update({ state: "received", progress: 100 });
     setSent((s) => s.filter((x) => x.n !== n));
     if (result === "link_gone") return setGone(true);
-    setError(result);
+    setError({ code: result, file: { n, pdf } });
   }
 
   const anyReceived = sent.some((s) => s.state === "received");
   const btn = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold";
+  const errorText = error && `${error.file ? `${c.fileLabel(error.file.n, error.file.pdf)}: ` : ""}${c.errors[error.code](props.officeName)}`;
 
   return (
     <main lang={lang} className="mx-auto min-h-dvh max-w-md bg-surface sm:my-6 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-rule sm:shadow-lg">
+      <HtmlLang lang={lang} />
       <header className="flex items-start justify-between gap-3 bg-ink px-4 py-4 text-white">
         <div className="min-w-0">
           <p className="truncate text-lg font-bold" data-testid="office-name">{props.officeName}</p>
@@ -91,25 +99,26 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
           <p className="m-0 rounded-xl border border-rule px-3 py-2 text-sm text-warn" data-testid="pending-note">{c.pending(props.officeName)}</p>
         )}
 
+        <p className="m-0 text-sm text-text" data-testid="privacy-note">{c.privacy(props.officeName)}</p>
+
         <div className="grid gap-3">
-          <button type="button" className={`${btn} bg-ink text-white`} onClick={() => photoInput.current?.click()}>
+          <button type="button" className={`${btn} bg-ink text-white`} aria-describedby="upload-hint" onClick={() => photoInput.current?.click()}>
             <CameraIcon /> {c.takePhoto}
           </button>
-          <button type="button" className={`${btn} border border-rule bg-surface text-text`} onClick={() => fileInput.current?.click()}>
+          <button type="button" className={`${btn} border border-control bg-surface text-text`} aria-describedby="upload-hint" onClick={() => fileInput.current?.click()}>
             <FileIcon /> {c.chooseFile}
           </button>
           <input ref={photoInput} data-testid="photo-input" type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} />
           <input ref={fileInput} data-testid="file-input" type="file" accept={ACCEPT_ATTR} className="hidden" onChange={onPick} />
-          <p className="m-0 text-sm text-muted">{c.hint}</p>
+          <p id="upload-hint" className="m-0 text-sm text-muted">{c.hint}</p>
         </div>
 
-        <div aria-live="assertive">
-          {error && (
-            <p role="alert" data-testid="upload-error" className="m-0 rounded-xl border border-block px-3 py-2 text-sm font-semibold text-block" data-error={error}>
-              {c.errors[error]}
-            </p>
-          )}
-        </div>
+        {/* role="alert" announces it once; no aria-live wrapper as well, or it is read twice. */}
+        {error && (
+          <p key={error.seq} role="alert" data-testid="upload-error" className="m-0 rounded-xl border border-block px-3 py-2 text-sm font-semibold text-block" data-error={error.code}>
+            {errorText}
+          </p>
+        )}
 
         {sent.length > 0 && (
           <section aria-labelledby="sent-h" className="grid gap-2">
@@ -121,10 +130,10 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
                     <span className="font-semibold text-text">{c.fileLabel(s.n, s.pdf)}</span>
                     {s.state === "received"
                       ? <span className="flex items-center gap-1 font-semibold text-ok"><TickIcon /> {c.received}</span>
-                      : <span className="text-sm text-muted">{c.sending}</span>}
+                      : <span className="text-sm text-muted">{c.sending} <span className="tabular-nums" aria-hidden="true" data-testid="sent-percent">{s.progress}%</span></span>}
                   </div>
                   {s.state === "sending" && (
-                    <progress className="mt-2 h-2 w-full" max={100} value={s.progress} aria-label={c.fileLabel(s.n, s.pdf)} />
+                    <progress className="mt-2 h-2 w-full" max={100} value={s.progress} aria-label={c.fileLabel(s.n, s.pdf)} aria-valuetext={`${s.progress}%`} />
                   )}
                 </li>
               ))}
@@ -142,7 +151,10 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
               {props.items.map((i) => (
                 <li key={i.id} data-testid="checklist-item" data-received={i.received} className="flex items-center justify-between gap-3 rounded-xl border border-rule bg-bg px-3 py-2">
                   <div className="min-w-0">
-                    <b className="block text-text">{i.expected}</b>
+                    <b className="block text-text">
+                      {i.expected}
+                      {formLabel(i.expected, lang) && <span className="font-normal text-muted" data-testid="form-label"> ({formLabel(i.expected, lang)})</span>}
+                    </b>
                     {i.from && <span className="block truncate text-sm text-muted">{i.from}</span>}
                   </div>
                   {i.received
@@ -153,8 +165,6 @@ export function UploadPage(props: { officeName: string; items: ClientChecklistIt
             </ul>
           )}
         </section>
-
-        <p className="m-0 text-xs text-muted">{c.privacy(props.officeName)}</p>
       </div>
     </main>
   );

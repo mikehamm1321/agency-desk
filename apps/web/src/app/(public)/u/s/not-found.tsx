@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { LinkGone } from "@/components/upload/LinkGone";
 
-export const metadata: Metadata = { title: "Link no longer works · Enlace vencido", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Link no longer works · Enlace que ya no funciona", referrer: "no-referrer" };
 
 export default function UploadLinkNotFound() {
   return <LinkGone />;

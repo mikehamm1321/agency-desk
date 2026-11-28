@@ -4,7 +4,7 @@ import { QuoteAnswers } from "../../../packages/core/src/contracts/quote.ts";
 import { QUOTE_FACTORS } from "../../../packages/core/src/quote/index.ts";
 import { answerProblems, answerSummary, defaultRaw, toAnswers } from "../../../apps/web/src/lib/quote/answers.ts";
 import { buildIntake } from "../../../apps/web/src/lib/quote/client.ts";
-import { COPY, dollars, parseLanguage } from "../../../apps/web/src/lib/quote/copy.ts";
+import { COPY, dollars, languageFromAccept, languageOrNull, pageLanguage, parseLanguage } from "../../../apps/web/src/lib/quote/copy.ts";
 import { EMBED_HEIGHT_MESSAGE, EMBED_TOP_MESSAGE } from "../../../apps/web/src/lib/quote/embed.ts";
 import { handleEstimate } from "../../../apps/web/src/lib/quote/estimate-api.ts";
 import { getQuoteOffice, toPublicOffice } from "../../../apps/web/src/lib/quote/offices.ts";
@@ -100,4 +100,73 @@ test("the embed script listens for the same message names the page sends", () =>
   expect(js).toContain(`"${EMBED_HEIGHT_MESSAGE}"`);
   expect(js).toContain(`"${EMBED_TOP_MESSAGE}"`);
   expect(js).toContain("e.origin !== origin || e.source !== frame.contentWindow");
+});
+
+test("page language: ?lang=, then the cookie, then a link's language, then Accept-Language, else English", () => {
+  expect(languageFromAccept("es-MX,es;q=0.9,en;q=0.8")).toBe("es");
+  expect(languageFromAccept("en-US,en;q=0.9,es;q=0.8")).toBe("en");
+  expect(languageFromAccept("fr-FR, es;q=0.5, en;q=0.4")).toBe("es");
+  expect(languageFromAccept("en;q=0.2, ES-us;q=0.7")).toBe("es");
+  expect(languageFromAccept("es;q=0, en;q=0.1")).toBe("en");
+  expect(languageFromAccept("fr, de")).toBeNull();
+  expect(languageFromAccept("")).toBeNull();
+  expect(languageFromAccept(null)).toBeNull();
+  expect(languageFromAccept("esperanto")).toBeNull();
+  expect(languageOrNull("es")).toBe("es");
+  expect(languageOrNull("ES")).toBeNull();
+  expect(pageLanguage({ query: "en", cookie: "es", stored: "es", accept: "es" })).toBe("en");
+  expect(pageLanguage({ query: "fr", cookie: "es", accept: "en" })).toBe("es");
+  expect(pageLanguage({ cookie: "nope", stored: "es", accept: "en" })).toBe("es");
+  expect(pageLanguage({ accept: "es-MX" })).toBe("es");
+  expect(pageLanguage({})).toBe("en");
+});
+
+test("the copy never reads as a firm price, a promised callback or coverage, and the disclaimer says so", () => {
+  for (const lang of ["en", "es"] as const) {
+    const c = COPY[lang];
+    const all = [JSON.stringify(c), ...[true, false].flatMap((d) => [c.lede(d), c.disclaimer(d), c.contactSub(d), c.doneP(d), c.estLabel(d, "x"), c.footer(d)])].join(" ");
+    expect(all).not.toMatch(/real price|precio real|calls you back|le llama|ballpark|estimado aproximado|maleza|a plazo|M[aá]ndeme/i);
+    for (const demo of [true, false]) {
+      expect(c.disclaimer(demo)).toContain(lang === "es" ? "Enviar esta solicitud no le da cobertura." : "Sending this request does not give you coverage.");
+      expect(c.doneP(demo)).toContain(lang === "es" ? "El precio final puede cambiar." : "Final prices can differ.");
+    }
+    expect(c.contactSub(false)).toContain(lang === "es" ? "El precio final puede cambiar." : "Final prices can differ.");
+    expect(c.errors.sendFailed("Sample Agency")).toContain("Sample Agency");
+    expect(all).not.toContain("...");
+  }
+  expect(COPY.es.errors.fix).toBe("Revise las respuestas marcadas arriba.");
+  expect(COPY.en.errors.fix).toBe("Check the answers marked above.");
+});
+
+/** WCAG relative luminance of #rrggbb. */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+
+test("--control borders are at least 3:1 against the page and panel backgrounds, light and dark", () => {
+  const css = readFileSync(join(process.cwd(), "apps/web/src/app/globals.css"), "utf8");
+  const dark = css.slice(css.indexOf("prefers-color-scheme: dark"));
+  const light = css.slice(0, css.indexOf("prefers-color-scheme: dark"));
+  const token = (block: string, name: string) => {
+    const m = block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+    expect(m, `${name} token`).not.toBeNull();
+    return m![1]!;
+  };
+  for (const block of [light, dark]) {
+    for (const bg of ["surface", "bg"]) {
+      expect(contrast(token(block, "control"), token(block, bg)), `control on ${bg}`).toBeGreaterThanOrEqual(3);
+    }
+    // --rule stays a light divider; it is not good enough for a control, which is why --control exists.
+    expect(contrast(token(block, "rule"), token(block, "surface"))).toBeLessThan(3);
+  }
+  // The calculator and the upload pages use it for their controls.
+  for (const f of ["components/quote/QuoteCalculator.tsx", "components/upload/UploadPage.tsx", "components/upload/NewClientForm.tsx"]) {
+    expect(readFileSync(join(process.cwd(), "apps/web/src", f), "utf8"), f).toContain("border-control");
+  }
 });

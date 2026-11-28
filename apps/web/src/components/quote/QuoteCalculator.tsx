@@ -1,6 +1,7 @@
 "use client";
 // The public calculator: type, a few questions, the estimate, then the contact step and "sent".
-// Every price on this page comes from POST /api/quote/estimate; the browser only shows it.
+// Every price on this page comes from POST /api/quote/estimate; the browser only shows it. "Sent" is shown only
+// when the agency's server said it received the request.
 import { useEffect, useRef, useState } from "react";
 import type { Language, QuoteAnswers, QuoteLine } from "@agency/core/contracts";
 import type { QuoteEstimate } from "@agency/core/quote";
@@ -10,8 +11,10 @@ import { COPY, dollars } from "@/lib/quote/copy";
 import { EMBED_HEIGHT_MESSAGE, EMBED_TOP_MESSAGE, postToParent } from "@/lib/quote/embed";
 import type { PublicOffice } from "@/lib/quote/offices";
 import { LINES, QUESTIONS, type Question } from "@/lib/quote/questions";
-import { submitIntake, turnstileTokenStub } from "@/lib/quote/submit";
+import { submitIntake } from "@/lib/quote/submit";
+import { HtmlLang } from "./HtmlLang";
 import { LineIcon, ShieldMark } from "./Icons";
+import { Turnstile, type TurnstileHandle } from "./Turnstile";
 import styles from "./quote.module.css";
 
 type Screen = "type" | "info" | "estimate" | "contact" | "done";
@@ -40,9 +43,13 @@ interface Sent {
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-[18px] py-2.5 text-[15px] font-bold disabled:opacity-60";
 const btnPrimary = `${btn} bg-[var(--qc-brand)] text-[var(--qc-on-brand)]`;
 const btnGold = `${btn} bg-[var(--qc-gold-btn)] text-[var(--qc-on-gold)]`;
-const btnQuiet = `${btn} border border-rule bg-surface text-text`;
+// Controls take the --control border (3:1 or more); --rule stays for panels and dividers.
+const btnQuiet = `${btn} border border-control bg-surface text-text`;
 const panel = "rounded-[14px] border border-rule bg-surface p-4 shadow-sm sm:p-[22px]";
-const inputCls = "min-h-11 w-full rounded-[10px] border border-rule bg-surface px-3 py-2.5 text-text aria-[invalid=true]:border-block";
+const inputCls = "min-h-11 w-full rounded-[10px] border border-control bg-surface px-3 py-2.5 text-text aria-[invalid=true]:border-block";
+const errCls = "text-[13px] font-semibold text-block";
+
+const fieldId = (k: string) => `q-${k}`;
 
 const fmtPhone = (digits: string) => (digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : digits);
 
@@ -63,7 +70,9 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
   const [best, setBest] = useState<BestTime>("pm");
   const [contactErrors, setContactErrors] = useState<{ name?: boolean; phone?: boolean }>({});
   const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
+  const turnstileRef = useRef<TurnstileHandle | null>(null);
 
   const t = COPY[lang];
   const pick = (w: readonly [string, string]) => w[lang === "es" ? 1 : 0];
@@ -71,18 +80,24 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
   const moved = useRef(false);
   const busy = useRef(false);
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
   // After a step change made by the visitor: focus the new heading and bring the top into view.
   useEffect(() => {
     if (!moved.current) return;
     const h = rootRef.current?.querySelector<HTMLElement>("[data-screen] h2");
     h?.focus({ preventScroll: true });
     if (embed) postToParent({ type: EMBED_TOP_MESSAGE });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    else window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [screen, embed]);
+
+  /** After a failed check: move to the first field to fix (its error is tied to it by aria-describedby). */
+  const focusFirst = (ids: string[]) => {
+    requestAnimationFrame(() => {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) return el.focus();
+      }
+    });
+  };
 
   // Embedded: tell the host page how tall the calculator is, whenever it changes.
   useEffect(() => {
@@ -121,7 +136,8 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
     const found = answerProblems(line, raw);
     setProblems(found);
     setFailure(null);
-    if (found.length) return;
+    // A chip group's first chip carries the question's id, so every kind of question can take the focus.
+    if (found.length) return focusFirst(found.map((p) => fieldId(p.k)));
     busy.current = true;
     setLoading(true);
     const r = await fetchEstimate(office.slug, toAnswers(line, raw));
@@ -139,24 +155,36 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
 
   const send = async () => {
     if (!result || busy.current) return;
-    const built = buildIntake({
+    const input = {
       requestId: result.requestId, office: office.slug, answers: result.answers, chosenCarrier: chosen,
-      name, phone, best, language: lang, turnstileToken: turnstileTokenStub(),
-    });
-    if (!built.success) {
-      const paths = built.error.issues.map((i) => i.path.join("."));
-      setContactErrors({ name: paths.includes("contact.name"), phone: paths.includes("contact.phone") });
-      return;
-    }
-    setContactErrors({});
+      name, phone, best, language: lang,
+    };
+    // The contact details first: only their problems are shown here (the token comes after them).
+    const check = buildIntake({ ...input, turnstileToken: "" });
+    const paths = check.success ? [] : check.error.issues.map((i) => i.path.join("."));
+    const errs = { name: paths.includes("contact.name"), phone: paths.includes("contact.phone") };
+    setContactErrors(errs);
+    if (errs.name || errs.phone) return focusFirst([...(errs.name ? ["c-name"] : []), ...(errs.phone ? ["c-phone"] : [])]);
     busy.current = true;
     setSending(true);
+    setSendFailed(false);
+    let ok = false;
+    let data: ReturnType<typeof buildIntake> | null = null;
     try {
-      await submitIntake(built.data);
+      const token = (await turnstileRef.current?.token()) ?? null;
+      data = token ? buildIntake({ ...input, turnstileToken: token }) : null;
+      if (data?.success) ok = (await submitIntake(data.data, { token: async () => token })).ok;
     } finally {
+      // A token is good for one send; a retry needs a fresh one.
+      turnstileRef.current?.reset();
       busy.current = false;
       setSending(false);
     }
+    if (!ok || !data?.success) {
+      setSendFailed(true);
+      return;
+    }
+    const built = data;
     const c = result.estimate.carriers.find((x) => x.carrier === chosen) ?? result.estimate.carriers[0];
     setSent({
       requestId: result.requestId, line: result.answers.line, answers: result.answers, carrier: c?.carrier ?? "",
@@ -174,6 +202,7 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
     setName("");
     setPhone("");
     setSent(null);
+    setSendFailed(false);
     go("type");
   };
 
@@ -182,6 +211,7 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
 
   return (
     <div ref={rootRef} lang={lang} className={`${styles.qc} ${embed ? styles.embed : ""} text-text`} data-embed={embed ? "1" : undefined}>
+      <HtmlLang lang={lang} />
       {demo && <div className="bg-ink px-4 py-2 text-center text-[13px] text-white" data-testid="demo-banner">{t.demoBanner}</div>}
       <header className="border-b border-rule bg-surface">
         <div className="mx-auto flex max-w-[1080px] flex-wrap items-center gap-3.5 px-4 py-3">
@@ -190,11 +220,11 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
             <div>{office.name}<small className="block text-xs font-medium text-muted">{t.tagline}</small></div>
           </div>
           <div className="flex-1" />
-          <div role="group" aria-label={lang === "es" ? "Idioma" : "Language"} className="inline-flex rounded-full border border-rule bg-bg p-[3px]">
+          <div role="group" aria-label={t.languageLabel} className="inline-flex rounded-full border border-control bg-bg p-[3px]">
             {(["en", "es"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}
+              <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
                 className="min-h-11 min-w-11 rounded-full px-3.5 text-sm font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-sm">
-                {l.toUpperCase()}
+                {l === "en" ? "English" : "Español"}
               </button>
             ))}
           </div>
@@ -205,7 +235,7 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
         <h1 className="mb-2 text-[clamp(25px,4.2vw,36px)] font-bold leading-[1.12] tracking-[-0.4px]">{t.h1}</h1>
         <p className="max-w-[64ch] text-muted">{t.lede(demo)}</p>
 
-        <ol className="my-5 flex list-none flex-wrap gap-2 p-0" aria-label={lang === "es" ? "Pasos" : "Steps"}>
+        <ol className="my-5 flex list-none flex-wrap gap-2 p-0" aria-label={t.stepsLabel}>
           {t.steps.map((label, i) => {
             const n = i + 1;
             const state = n === step ? "on" : n < step ? "done" : "todo";
@@ -213,7 +243,7 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
               <li key={label} aria-current={state === "on" ? "step" : undefined}
                 className={`flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-1.5 pr-3 text-sm ${state === "on" ? "border-gold text-text" : "border-rule text-muted"}`}>
                 <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${state === "on" ? "bg-[var(--qc-brand)] text-white" : state === "done" ? "bg-[var(--qc-pick)] text-text" : "bg-bg"}`}>
-                  {state === "done" ? "✓" : n}
+                  {state === "done" ? <><span aria-hidden="true">✓</span><span className="sr-only">{t.stepDone} </span></> : n}
                 </span>
                 {label}
               </li>
@@ -227,11 +257,11 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
             <p className="mb-4 text-[15px] text-muted">{t.typeSub}</p>
             {(["personal", "business"] as const).map((g) => (
               <div key={g}>
-                <p className="mb-1.5 text-[13px] font-bold uppercase tracking-[.6px] text-muted">{g === "personal" ? t.personal : t.business}</p>
+                <p className="mb-1.5 text-sm font-bold text-muted">{g === "personal" ? t.personal : t.business}</p>
                 <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
                   {LINES.filter((l) => l.group === g).map((l) => (
                     <button key={l.id} type="button" data-line={l.id} onClick={() => chooseLine(l.id)}
-                      className="grid gap-1.5 rounded-xl border-[1.5px] border-rule bg-[var(--qc-soft)] p-3.5 text-left text-text hover:border-gold">
+                      className="grid gap-1.5 rounded-xl border-[1.5px] border-control bg-[var(--qc-soft)] p-3.5 text-left text-text hover:border-gold">
                       <span className="grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-[var(--qc-pick)] text-text"><LineIcon line={l.id} /></span>
                       <b className="text-base">{t.lines[l.id][0]}</b>
                       <small className="text-[13px] leading-[1.35] text-muted">{t.lines[l.id][1]}</small>
@@ -258,9 +288,10 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
               <p role="alert" data-testid="form-error" className="mt-4 text-sm font-semibold text-block">{failure ?? t.errors.fix}</p>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button type="button" className={btnPrimary} onClick={() => void seeEstimate()} disabled={loading} data-action="see-estimate">
+              <button type="button" className={btnPrimary} onClick={() => void seeEstimate()} disabled={loading} aria-busy={loading || undefined} data-action="see-estimate">
                 {loading ? t.loading : t.seeEstimate}
               </button>
+              <span role="status" className="sr-only">{loading ? t.loading : ""}</span>
               <button type="button" className={btnQuiet} onClick={() => go("type")}>{t.changeType}</button>
             </div>
           </section>
@@ -274,32 +305,35 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
                   data-low-cents={result.estimate.range.lowCents} data-high-cents={result.estimate.range.highCents}>
                   <h2 tabIndex={-1} className="text-sm font-normal opacity-90">{t.estLabel(demo, t.lines[result.estimate.line][0])}</h2>
                   <div className="my-1 text-[clamp(30px,6vw,42px)] font-extrabold leading-[1.1] tracking-[-0.6px]">
-                    {dollars(result.estimate.range.lowCents)} – {dollars(result.estimate.range.highCents)}
+                    <Range low={result.estimate.range.lowCents} high={result.estimate.range.highCents} to={t.to} />
                   </div>
                   <div className="text-[15px] opacity-90">
                     {unit(result.estimate.period, result.estimate.days)}
-                    {result.estimate.yearRange && ` · ${dollars(result.estimate.yearRange.lowCents)} – ${dollars(result.estimate.yearRange.highCents)} ${t.perYear}`}
+                    {result.estimate.yearRange && <>{" · "}<Range low={result.estimate.yearRange.lowCents} high={result.estimate.yearRange.highCents} to={t.to} /> {t.perYear}</>}
                   </div>
                   <div className="mt-2 text-sm font-semibold">{t.agentConfirms}</div>
                 </div>
-                <h3 className="mt-[18px] text-base font-bold">{t.compare(demo)}</h3>
-                <div className="mt-3.5 grid gap-2.5" role="group" aria-label={t.compare(demo)}>
+                <h3 id="carriers-h" className="mt-[18px] text-base font-bold">{t.compare(demo)}</h3>
+                <p id="carriers-hint" className="mt-1 text-sm text-muted">{t.carrierHint}</p>
+                {/* Native radios: one choice, read as "1 of 3", arrow keys move between them. */}
+                <div className="mt-3.5 grid gap-2.5" role="radiogroup" aria-labelledby="carriers-h" aria-describedby="carriers-hint">
                   {result.estimate.carriers.map((c) => {
                     const note = office.carrierNotes[c.carrier];
                     return (
-                      <button key={c.carrier} type="button" aria-pressed={chosen === c.carrier} onClick={() => setChosen(c.carrier)}
-                        data-carrier={c.carrier} data-cents={c.cents}
-                        className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl border-[1.5px] border-rule bg-surface px-3.5 py-3 text-left text-text aria-pressed:border-gold aria-pressed:bg-[var(--qc-pick)]">
+                      <label key={c.carrier} data-carrier={c.carrier} data-cents={c.cents}
+                        className="relative grid min-h-11 cursor-pointer grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl border-[1.5px] border-control bg-surface px-3.5 py-3 text-left text-text has-checked:border-gold has-checked:bg-[var(--qc-pick)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold">
+                        <input type="radio" name="carrier" value={c.carrier} checked={chosen === c.carrier} onChange={() => setChosen(c.carrier)}
+                          className="pointer-events-none absolute opacity-0" />
                         <b className="text-base">
                           {c.carrier}
-                          {c.lowest && <span className="ml-1.5 inline-block rounded-full bg-[color-mix(in_srgb,var(--ok)_14%,transparent)] px-2 py-0.5 align-[2px] text-[11px] font-bold text-ok">{t.lowest}</span>}
+                          {c.lowest && <span className="ml-1.5 inline-block rounded-full bg-[color-mix(in_srgb,var(--ok)_14%,transparent)] px-2 py-0.5 align-[2px] text-xs font-bold text-ok">{t.lowest}</span>}
                         </b>
                         <span className="text-right text-lg font-extrabold">
                           {dollars(c.cents)}
                           <small className="block text-right text-[13px] font-medium text-muted">{unit(c.period === "event" ? "event" : "month", result.estimate.days)}</small>
                         </span>
                         {note && <small className="col-span-2 text-[13px] text-muted">{pick(note)}</small>}
-                      </button>
+                      </label>
                     );
                   })}
                 </div>
@@ -328,17 +362,17 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
             <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate onSubmit={(e) => { e.preventDefault(); void send(); }}>
               <div className="grid gap-1.5">
                 <label htmlFor="c-name" className="text-[15px] font-semibold">{t.name}</label>
-                <input id="c-name" name="name" type="text" autoComplete={demo ? "off" : "name"} placeholder="Alex Sample" maxLength={100}
-                  className={inputCls} value={name} onChange={(e) => setName(e.target.value)}
+                <input id="c-name" name="name" type="text" autoComplete={demo ? "off" : "name"} placeholder={demo ? "Alex Sample" : undefined} maxLength={100}
+                  className={inputCls} value={name} onChange={(e) => setName(e.target.value)} aria-required="true"
                   aria-invalid={contactErrors.name || undefined} aria-describedby={contactErrors.name ? "c-name-err" : undefined} />
-                {contactErrors.name && <span id="c-name-err" className="text-[13px] text-block">{t.errors.name}</span>}
+                {contactErrors.name && <FieldError id="c-name-err" prefix={t.errorPrefix}>{t.errors.name}</FieldError>}
               </div>
               <div className="grid gap-1.5">
                 <label htmlFor="c-phone" className="text-[15px] font-semibold">{t.phone}</label>
-                <input id="c-phone" name="phone" type="tel" inputMode="tel" autoComplete={demo ? "off" : "tel"} placeholder="(555) 010-0100" maxLength={32}
-                  className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)}
+                <input id="c-phone" name="phone" type="tel" inputMode="tel" autoComplete={demo ? "off" : "tel"} placeholder={demo ? "(555) 010-0100" : undefined} maxLength={32}
+                  className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} aria-required="true"
                   aria-invalid={contactErrors.phone || undefined} aria-describedby={contactErrors.phone ? "c-phone-err" : undefined} />
-                {contactErrors.phone && <span id="c-phone-err" className="text-[13px] text-block">{t.errors.phone}</span>}
+                {contactErrors.phone && <FieldError id="c-phone-err" prefix={t.errorPrefix}>{t.errors.phone}</FieldError>}
               </div>
               <fieldset className="sm:col-span-2">
                 <legend className="mb-1.5 text-[15px] font-semibold">{t.bestH}</legend>
@@ -348,13 +382,18 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
                   ))}
                 </div>
               </fieldset>
+              <Turnstile language={lang} handleRef={turnstileRef} />
               <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
             </form>
+            {sendFailed && (
+              <p role="alert" data-testid="send-error" className="mt-4 text-sm font-semibold text-block">{t.errors.sendFailed(office.name)}</p>
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button type="button" className={btnPrimary} onClick={() => void send()} disabled={sending} data-action="send">
-                {sending ? t.sending : t.send}
+              <button type="button" className={btnPrimary} onClick={() => void send()} disabled={sending} aria-busy={sending || undefined} data-action="send">
+                {sending ? t.sending : sendFailed ? t.retry : t.send}
               </button>
               <button type="button" className={btnQuiet} onClick={() => go("estimate")}>{t.back}</button>
+              <span role="status" className="sr-only">{sending ? t.sending : ""}</span>
             </div>
           </section>
         )}
@@ -397,10 +436,10 @@ export function QuoteCalculator(props: { office: PublicOffice; initialLang: Lang
   );
 }
 
-function Chip(props: { name: string; value: string; checked: boolean; onChange: () => void; label: string }) {
+function Chip(props: { id?: string; name: string; value: string; checked: boolean; onChange: () => void; label: string }) {
   return (
-    <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-rule bg-surface px-3.5 py-2 text-sm font-semibold has-checked:border-gold has-checked:bg-[var(--qc-pick)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold">
-      <input type="radio" className="pointer-events-none absolute opacity-0" name={props.name} value={props.value} checked={props.checked}
+    <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-control bg-surface px-3.5 py-2 text-sm font-semibold has-checked:border-gold has-checked:bg-[var(--qc-pick)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold">
+      <input id={props.id} type="radio" className="pointer-events-none absolute opacity-0" name={props.name} value={props.value} checked={props.checked}
         onChange={props.onChange} />
       {props.label}
     </label>
@@ -411,19 +450,21 @@ function QuestionField(props: { q: Question; value: string; lang: Language; demo
   const { q, value, lang, demo, problem, onChange } = props;
   const t = COPY[lang];
   const pick = (w: readonly [string, string]) => w[lang === "es" ? 1 : 0];
-  const id = `q-${q.k}`;
+  const id = fieldId(q.k);
   const errId = `${id}-err`;
+  const hintId = `${id}-hint`;
   const invalid = problem ? true : undefined;
-  const described = problem ? errId : undefined;
+  /** the hint (when there is one) and the error (when there is one), so the hint is never lost */
+  const describedBy = (hint: boolean) => [hint ? hintId : "", problem ? errId : ""].filter(Boolean).join(" ") || undefined;
 
   if (q.t === "zip") {
     return (
       <div className="grid content-start gap-1.5">
         <label htmlFor={id} className="text-[15px] font-semibold">{t.zip}</label>
         <input id={id} name="zip" type="text" inputMode="numeric" autoComplete={demo ? "off" : "postal-code"} maxLength={5} className={inputCls}
-          value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={described ?? `${id}-hint`} />
-        <span id={`${id}-hint`} className="text-[13px] text-muted">{t.zipHint(demo)}</span>
-        {problem && <span id={errId} className="text-[13px] text-block">{t.errors.zip}</span>}
+          value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={describedBy(true)} />
+        <span id={hintId} className="text-[13px] text-muted">{t.zipHint(demo)}</span>
+        {problem && <FieldError id={errId} prefix={t.errorPrefix}>{t.errors.zip}</FieldError>}
       </div>
     );
   }
@@ -432,9 +473,9 @@ function QuestionField(props: { q: Question; value: string; lang: Language; demo
       <div className="grid content-start gap-1.5">
         <label htmlFor={id} className="text-[15px] font-semibold">{pick(q.label)}</label>
         <input id={id} name={q.k} type="number" inputMode="numeric" min={q.min} max={q.max} step={q.step ?? 1} className={inputCls}
-          value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={described} />
-        {q.hint && <span className="text-[13px] text-muted">{pick(q.hint)}</span>}
-        {problem && <span id={errId} className="text-[13px] text-block">{t.errors.range(q.min, q.max, q.step ?? 1)}</span>}
+          value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={describedBy(!!q.hint)} />
+        {q.hint && <span id={hintId} className="text-[13px] text-muted">{pick(q.hint)}</span>}
+        {problem && <FieldError id={errId} prefix={t.errorPrefix}>{t.errors.range(q.min, q.max, q.step ?? 1)}</FieldError>}
       </div>
     );
   }
@@ -442,22 +483,36 @@ function QuestionField(props: { q: Question; value: string; lang: Language; demo
     return (
       <div className="grid content-start gap-1.5">
         <label htmlFor={id} className="text-[15px] font-semibold">{pick(q.label)}</label>
-        <select id={id} name={q.k} className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={described}>
+        <select id={id} name={q.k} className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} aria-describedby={describedBy(false)}>
           {Object.entries(q.o).map(([v, w]) => <option key={v} value={v}>{pick(w)}</option>)}
         </select>
-        {problem && <span id={errId} className="text-[13px] text-block">{t.errors.choice}</span>}
+        {problem && <FieldError id={errId} prefix={t.errorPrefix}>{t.errors.choice}</FieldError>}
       </div>
     );
   }
   return (
-    <fieldset className={q.wide ? "sm:col-span-2" : undefined} aria-describedby={described}>
+    <fieldset className={q.wide ? "sm:col-span-2" : undefined} aria-describedby={describedBy(false)}>
       <legend className="mb-1.5 text-[15px] font-semibold">{pick(q.label)}</legend>
       <div className="flex flex-wrap gap-2">
-        {Object.entries(q.o).map(([v, w]) => (
-          <Chip key={v} name={id} value={v} checked={value === v} onChange={() => onChange(v)} label={pick(w)} />
+        {Object.entries(q.o).map(([v, w], i) => (
+          <Chip key={v} id={i === 0 ? id : undefined} name={id} value={v} checked={value === v} onChange={() => onChange(v)} label={pick(w)} />
         ))}
       </div>
-      {problem && <span id={errId} className="mt-1 block text-[13px] text-block">{t.errors.choice}</span>}
+      {problem && <FieldError id={errId} prefix={t.errorPrefix} className="mt-1 block">{t.errors.choice}</FieldError>}
     </fieldset>
   );
+}
+
+/** A field's error: red, with a hidden "Error:" first so it is not told apart by colour only. */
+function FieldError(props: { id: string; prefix: string; className?: string; children: React.ReactNode }) {
+  return (
+    <span id={props.id} className={`${errCls} ${props.className ?? ""}`}>
+      <span className="sr-only">{props.prefix} </span>{props.children}
+    </span>
+  );
+}
+
+/** "$100 – $200", read aloud as "$100 to $200". */
+function Range({ low, high, to }: { low: number; high: number; to: string }) {
+  return <>{dollars(low)}<span aria-hidden="true"> – </span><span className="sr-only"> {to} </span>{dollars(high)}</>;
 }

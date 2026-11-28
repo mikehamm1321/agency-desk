@@ -23,7 +23,7 @@ const BIZ: Record<string, Words> = {
   cleaning: ["Cleaning", "Limpieza"], construction: ["Contractor", "Contratista"], auto: ["Auto repair", "Taller mecánico"],
 };
 const RECORD: Record<string, Words> = {
-  clean: ["Clean", "Limpio"], ticket: ["1 ticket", "1 multa"], accident: ["1 at-fault accident", "1 accidente con culpa"],
+  clean: ["Clean", "Limpio"], ticket: ["1 ticket", "1 multa"], accident: ["1 at-fault accident", "1 accidente por su culpa"],
   dui: ["DUI or suspension (SR-22)", "DUI o suspensión (SR-22)"],
 };
 const YES_NO: Record<string, Words> = { no: ["No", "No"], yes: ["Yes", "Sí"] };
@@ -37,7 +37,7 @@ export const QUESTIONS: Record<QuoteLine, readonly Question[]> = {
       o: { "16": ["16 to 20", "16 a 20"], "21": ["21 to 24", "21 a 24"], "25": ["25 to 64", "25 a 64"], "65": ["65+", "65+"] } },
     { k: "record", t: "chips", v: "clean", label: ["Driving record (3 years)", "Historial de manejo (3 años)"], o: RECORD, wide: true },
     { k: "cov", t: "chips", v: "full", label: ["Coverage", "Cobertura"], wide: true,
-      o: { min: ["State minimum", "Mínimo estatal"], mid: ["Liability 100/300", "Responsabilidad 100/300"], full: ["Full coverage", "Cobertura completa"] } },
+      o: { min: ["State minimum", "Mínimo estatal"], mid: ["Liability 100/300", "Responsabilidad civil 100/300"], full: ["Full coverage", "Cobertura completa"] } },
     { k: "miles", t: "chips", v: "mid", label: ["Miles a year", "Millas al año"], wide: true,
       o: { low: ["Under 7,500", "Menos de 7,500"], mid: ["7,500 to 15,000", "7,500 a 15,000"], high: ["Over 15,000", "Más de 15,000"] } },
   ],
@@ -50,7 +50,7 @@ export const QUESTIONS: Record<QuoteLine, readonly Question[]> = {
     { k: "ded", t: "chips", v: "1000", label: ["Deductible", "Deducible"], o: { "500": ["$500", "$500"], "1000": ["$1,000", "$1,000"], "2500": ["$2,500", "$2,500"] } },
     { k: "claims", t: "chips", v: "0", label: ["Claims in the last 5 years", "Reclamos en los últimos 5 años"],
       o: { "0": ["None", "Ninguno"], "1": ["One", "Uno"], "2": ["Two or more", "Dos o más"] } },
-    { k: "brush", t: "chips", v: "no", label: ["Near brush or wildland?", "¿Cerca de maleza o zona silvestre?"], o: YES_NO },
+    { k: "brush", t: "chips", v: "no", label: ["Near brush or wildfire areas?", "¿Cerca de monte, matorral o zona de incendios forestales?"], o: YES_NO },
   ],
   renters: [
     ZIP,
@@ -72,7 +72,7 @@ export const QUESTIONS: Record<QuoteLine, readonly Question[]> = {
     { k: "rev", t: "chips", v: "b", label: ["Yearly revenue", "Ingresos anuales"], wide: true,
       o: { a: ["Under $100k", "Menos de $100k"], b: ["$100k to $500k", "$100k a $500k"], c: ["$500k to $1M", "$500k a $1M"], d: ["Over $1M", "Más de $1M"] } },
     { k: "emp", t: "num", min: 0, max: 50, v: 3, label: ["Employees", "Empleados"] },
-    { k: "bop", t: "chips", v: "no", label: ["Add business property (BOP)?", "¿Agregar propiedad del negocio (BOP)?"], o: YES_NO },
+    { k: "bop", t: "chips", v: "no", label: ["Add your building and equipment (BOP package)?", "¿Agregar su local y equipo (paquete BOP)?"], o: YES_NO },
   ],
   wc: [
     ZIP,

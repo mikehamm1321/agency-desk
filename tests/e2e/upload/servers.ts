@@ -41,20 +41,30 @@ async function startServer(demo: boolean): Promise<{ url: string; stop: () => vo
   throw new Error("upload test server did not start");
 }
 
-function withServer(demo: boolean) {
-  return base.extend<object, { uploadServer: string }>({
-    uploadServer: [
-      // eslint-disable-next-line no-empty-pattern
-      async ({}, use) => {
-        const s = await startServer(demo);
-        try { await use(s.url); } finally { s.stop(); }
-      },
-      { scope: "worker" },
-    ],
-    baseURL: async ({ uploadServer }, use) => use(uploadServer),
-  });
-}
+// Each kind has its own fixture name: with one shared name, a worker that runs both kinds would reuse the first
+// kind's server for the second (Playwright keys worker fixtures by name), so a bare test could hit a demo server.
+export const test = base.extend<object, { uploadDemoServer: string }>({
+  uploadDemoServer: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      const s = await startServer(true);
+      try { await use(s.url); } finally { s.stop(); }
+    },
+    { scope: "worker" },
+  ],
+  baseURL: async ({ uploadDemoServer }, use) => use(uploadDemoServer),
+});
 
-export const test = withServer(true);
-export const bareTest = withServer(false);
+export const bareTest = base.extend<object, { uploadBareServer: string }>({
+  uploadBareServer: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      const s = await startServer(false);
+      try { await use(s.url); } finally { s.stop(); }
+    },
+    { scope: "worker" },
+  ],
+  baseURL: async ({ uploadBareServer }, use) => use(uploadBareServer),
+});
+
 export { expect } from "@playwright/test";
