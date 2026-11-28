@@ -4,8 +4,10 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 
 ## Now
 - **Facilitator principle adopted (2026-11-28):** we are not the database (PLAN.md). Contracts gained `work.ts`; AD-014 rewritten for the work-list schema; AD-015 added (connector facts).
-- **Wave 0 done (2026-11-28).** Wave 1 cards are written and ready: AD-010, AD-012, AD-013, AD-014, AD-015 (`docs/tasks/`).
-  Not started: waiting for Michael's "go" on wave 1.
+- **Wave 1 running (started 2026-11-28):** AD-010, AD-012, AD-014 (Opus workers in `.claude/worktrees/AD-0xx`,
+  branches `task/AD-0xx`), AD-013, AD-015, AD-016 (Sonnet researchers writing `docs/research/`). Each is reviewed with
+  `scripts/review-pack.mjs` and merged one at a time with `scripts/merge-card.mjs`.
+- **BTIS: email tracking only** (Michael, 2026-11-28); no portal filling. The only browser extension is for CrossLink Online.
 - Working branch: `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in use. No real data anywhere.
 
 ## Wave 0 (lead)
@@ -27,11 +29,10 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 | `scripts/check.mjs --full` total | 15 s |
 | Local PostgreSQL 16 start (no Docker; `/var/lib/postgresql/agency-desk-test`, port 54329) | 2 s |
 | IRS fillable PDFs (fw2, f1099*, f1098*, f1095a) | reachable from the container |
-Worktree builds not yet exercised (first worker card will).
+Worktrees: each installs in about 8 s and passes `scripts/check.mjs` (checked for AD-010, AD-012, AD-014). The build lock lives in the git common dir, so all worktrees share it; each worktree gets its own RLS test database.
 
 ## Decisions waiting (Michael)
-- **Go for wave 1** (3 workers + 2 researchers). Recommended: yes; none of it needs keys or spends money.
-- Office questions (`docs/PLAN.md`): Q1 CrossLink Desktop or Online, Q4 Google Workspace or Microsoft 365, Q5 QQCatalyst API access (ask Vertafore now; approval can take weeks).
+- Office questions (`docs/PLAN.md`): Q1 CrossLink Desktop or Online, Q4 Google Workspace or Microsoft 365, Q5 QQCatalyst API access (ask Vertafore now; approval can take weeks), Q6 the agency's carrier appointments besides BTIS.
 - K2/K4 spending approvals (Supabase Pro about $25/month; reader evaluation budget about $25) before wave 2.
 
 ## Notes for the lead
