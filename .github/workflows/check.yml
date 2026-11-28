@@ -20,6 +20,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils   # pdftoppm/pdftotext for the made-up tax forms (tools/formgen)
       - run: node scripts/check.mjs --full
       - if: always()
         uses: actions/upload-artifact@v4
