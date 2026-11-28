@@ -2,6 +2,7 @@
 // (legacy/tax/index.html, T.en and T.es), reviewed in AD-051/AD-052. Plain and short, no em dashes, "usted" in
 // Spanish, and "the agency" / "la agencia" (or its name) as the one name for the office.
 import type { Language } from "@agency/core/contracts";
+import { callEn, callEs } from "../quote/copy.ts";
 
 export type UploadError = "link_gone" | "wrong_type" | "too_large" | "rate_limited" | "bad_request" | "server_error" | "network";
 
@@ -22,8 +23,11 @@ export interface UploadCopy {
   sending: string;
   fileLabel: (n: number, pdf: boolean) => string;
   doneNote: string;
-  /** every error says what to do next; `office` is the agency's name */
-  errors: Record<UploadError, (office: string) => string>;
+  /**
+   * Every error says what to do next; `office` is the agency's name and `phone` its phone, when it has one. A page
+   * shows the phone as a tel: link (components/quote/TelText.tsx).
+   */
+  errors: Record<UploadError, (office: string, phone?: string | null) => string>;
   goneH: string;
   goneP: string;
   langGroup: string;
@@ -66,13 +70,13 @@ export const COPY: Record<Language, UploadCopy> = {
     fileLabel: (n, pdf) => (pdf ? `PDF ${n}` : `Photo ${n}`),
     doneNote: "Your tax preparer will check every number before anything is filed. The agency will tell you if it needs anything else.",
     errors: {
-      link_gone: (office) => `This link no longer works. Ask ${office} for a new one.`,
+      link_gone: (office, phone) => `This link no longer works. Ask ${callEn(office, phone)} for a new one.`,
       wrong_type: () => "This file type is not accepted. Send a photo (JPEG, PNG or HEIC) or a PDF.",
       too_large: () => "This file is too large. The limit is 20 MB. Try a smaller photo.",
       rate_limited: () => "Too many files at once. Wait a few minutes and try again.",
-      bad_request: (office) => `That file did not send. Try again. If it keeps happening, call ${office}.`,
-      server_error: (office) => `Something went wrong on our end. Try again in a few minutes. If it keeps happening, call ${office}.`,
-      network: (office) => `It did not send. Check your connection and try again. If it keeps happening, call ${office}.`,
+      bad_request: (office, phone) => `That file did not send. Try again. If it keeps happening, call ${callEn(office, phone)}.`,
+      server_error: (office, phone) => `Something went wrong on our end. Try again in a few minutes. If it keeps happening, call ${callEn(office, phone)}.`,
+      network: (office, phone) => `It did not send. Check your connection and try again. If it keeps happening, call ${callEn(office, phone)}.`,
     },
     goneH: "This link no longer works",
     goneP: "Ask the agency that sent it for a new link.",
@@ -113,13 +117,13 @@ export const COPY: Record<Language, UploadCopy> = {
     fileLabel: (n, pdf) => (pdf ? `PDF ${n}` : `Foto ${n}`),
     doneNote: "Su preparador de impuestos revisará cada número antes de presentar su declaración. La agencia le avisará si necesita algo más.",
     errors: {
-      link_gone: (office) => `Este enlace ya no funciona. Pídale uno nuevo a ${office}.`,
+      link_gone: (office, phone) => `Este enlace ya no funciona. Pídale uno nuevo a ${callEs(office, phone)}.`,
       wrong_type: () => "No aceptamos este tipo de archivo. Envíe una foto (JPEG, PNG o HEIC) o un PDF.",
       too_large: () => "Este archivo es demasiado grande. El límite es 20 MB. Pruebe con una foto más pequeña.",
       rate_limited: () => "Demasiados archivos a la vez. Espere unos minutos e intente de nuevo.",
-      bad_request: (office) => `Ese archivo no se envió. Intente de nuevo. Si sigue pasando, llame a ${office}.`,
-      server_error: (office) => `Hubo un problema de nuestra parte. Intente de nuevo en unos minutos. Si sigue pasando, llame a ${office}.`,
-      network: (office) => `No se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a ${office}.`,
+      bad_request: (office, phone) => `Ese archivo no se envió. Intente de nuevo. Si sigue pasando, llame a ${callEs(office, phone)}.`,
+      server_error: (office, phone) => `Hubo un problema de nuestra parte. Intente de nuevo en unos minutos. Si sigue pasando, llame a ${callEs(office, phone)}.`,
+      network: (office, phone) => `No se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a ${callEs(office, phone)}.`,
     },
     goneH: "Este enlace ya no funciona",
     goneP: "Pida un enlace nuevo a la agencia que se lo mandó.",

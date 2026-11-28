@@ -65,8 +65,8 @@ export interface Copy {
     network: string;
     name: string;
     phone: string;
-    /** the request did not reach the agency; the visitor can try again */
-    sendFailed: (office: string) => string;
+    /** the request did not reach the agency; the visitor can try again. `phone` is the agency's, when it has one */
+    sendFailed: (office: string, phone?: string | null) => string;
   };
   footer: (demo: boolean) => string;
   notFoundH: string;
@@ -75,6 +75,13 @@ export interface Copy {
   lines: Record<QuoteLine, readonly [string, string]>;
   factors: Record<QuoteFactor, string>;
 }
+
+// The agency's phone in a "call the agency" next step: "Sample Agency at (555) 010-0100", or the name alone when the
+// agency has no phone. The pages turn the number into a tel: link (telParts below).
+/** "<name> at <phone>", or the name alone. */
+export const callEn = (office: string, phone?: string | null) => (phone ? `${office} at ${phone}` : office);
+/** "<name> al <phone>", or the name alone (after "llame a" / "a"). */
+export const callEs = (office: string, phone?: string | null) => (phone ? `${office} al ${phone}` : office);
 
 const en: Copy = {
   demoBanner: "Demo with sample prices. Use made-up details. Nothing is sent or saved, and no coverage is created.",
@@ -140,7 +147,7 @@ const en: Copy = {
     network: "Could not get an estimate. Check your connection and try again.",
     name: "Enter your name.",
     phone: "Enter a 10-digit phone number.",
-    sendFailed: (office) => `Your request was not sent. Check your connection and try again. If it keeps happening, call ${office}.`,
+    sendFailed: (office, phone) => `Your request was not sent. Check your connection and try again. If it keeps happening, call ${callEn(office, phone)}.`,
   },
   footer: (demo) => demo
     ? "A demo by Michael Hammill Consulting. Sample Agency, the carriers and the prices are made up; baselines come from published 2026 averages."
@@ -243,7 +250,7 @@ const es: Copy = {
     network: "No se pudo calcular el precio. Revise su conexión e intente de nuevo.",
     name: "Escriba su nombre.",
     phone: "Escriba un teléfono de 10 dígitos.",
-    sendFailed: (office) => `Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a ${office}.`,
+    sendFailed: (office, phone) => `Su solicitud no se envió. Revise su conexión e intente de nuevo. Si sigue pasando, llame a ${callEs(office, phone)}.`,
   },
   footer: (demo) => demo
     ? "Una demostración de Michael Hammill Consulting. Sample Agency, las aseguradoras y los precios son ficticios; las bases vienen de promedios publicados de 2026."
@@ -315,6 +322,41 @@ export function languageFromAccept(header: string | null | undefined): Language 
 /** The language a public page shows: the first of query, cookie, stored (a link's language), Accept-Language, else English. */
 export function pageLanguage(i: { query?: unknown; cookie?: unknown; stored?: Language | null; accept?: string | null }): Language {
   return languageOrNull(i.query) ?? languageOrNull(i.cookie) ?? i.stored ?? languageFromAccept(i.accept) ?? "en";
+}
+
+/** An office phone ready to show: the words on the page and the tel: address it dials. */
+export interface OfficePhone {
+  display: string;
+  href: string;
+}
+
+/**
+ * The office's phone from its settings, or null when it has none or it is not a phone number. A US number (10 digits,
+ * or 11 starting with 1) shows as "(555) 010-0100" and dials +1; anything else with 7 to 15 digits shows as written.
+ */
+export function officePhone(raw: unknown): OfficePhone | null {
+  if (typeof raw !== "string") return null;
+  const written = raw.trim().slice(0, 40);
+  if (!/^\+?[\d\s().-]+$/.test(written)) return null;
+  const plus = written.startsWith("+");
+  const digits = written.replace(/\D/g, "");
+  const us = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : !plus && digits.length === 10 ? digits : null;
+  if (us) return { display: `(${us.slice(0, 3)}) ${us.slice(3, 6)}-${us.slice(6)}`, href: `tel:+1${us}` };
+  if (digits.length < 7 || digits.length > 15) return null;
+  return { display: written, href: `tel:${plus ? "+" : ""}${digits}` };
+}
+
+/** A message split around the office's phone, so a page can render each number as a tel: link. */
+export type TextPart = string | { tel: string; text: string };
+
+export function telParts(text: string, phone: OfficePhone | null): TextPart[] {
+  if (!phone) return [text];
+  const out: TextPart[] = [];
+  text.split(phone.display).forEach((piece, i) => {
+    if (i > 0) out.push({ tel: phone.href, text: phone.display });
+    if (piece) out.push(piece);
+  });
+  return out;
 }
 
 /** Whole-dollar display for estimates (they are rounded to $5 steps on the server). */

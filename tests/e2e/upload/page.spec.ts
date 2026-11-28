@@ -9,6 +9,9 @@ import { recordLangAtFirstPaint } from "../quote/helpers.ts";
 
 const GONE = COPY.en.goneP;
 const OFFICE = "Sample Tax Office";
+/** the demo office's made-up phone, and the tel: address its link dials */
+const PHONE = "(555) 010-0100";
+const TEL = "tel:+15550100100";
 
 test.beforeEach(async ({ page }) => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": testIp() });
@@ -144,13 +147,23 @@ test("a wrong file type and an oversize file are refused with plain messages", a
   await expect(page.getByTestId("sent-item")).toHaveCount(0);
 });
 
-test("a file that fails to send says which one, and what to do next", async ({ page }) => {
+test("a file that fails to send says which one, and what to do next, with the agency's phone as a link", async ({ page }) => {
   await page.goto(`/u/${DEMO_TOKENS.valid}`);
   await page.route("**/u/upload", (route) => route.abort("internetdisconnected"));
   await chooseFile(page, FILE_NAMES.jpeg, "image/jpeg", JPEG, "photo");
-  await expect(page.getByTestId("upload-error")).toHaveText(`${COPY.en.fileLabel(1, false)}: ${COPY.en.errors.network(OFFICE)}`);
-  await expect(page.getByTestId("upload-error")).toContainText(`call ${OFFICE}`);
+  await expect(page.getByTestId("upload-error")).toHaveText(`${COPY.en.fileLabel(1, false)}: ${COPY.en.errors.network(OFFICE, PHONE)}`);
+  await expect(page.getByTestId("upload-error")).toContainText(`call ${OFFICE} at ${PHONE}.`);
+  await expect(page.getByTestId("upload-error").getByRole("link", { name: PHONE })).toHaveAttribute("href", TEL);
   await expect(page.getByTestId("sent-item")).toHaveCount(0);
+});
+
+test("a server error in Spanish gives the agency's phone as a link", async ({ page }) => {
+  await page.goto(`/u/${DEMO_TOKENS.valid}?lang=es`);
+  await page.route("**/u/upload", (route) => route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"server_error"}' }));
+  await page.getByTestId("photo-input").setInputFiles({ name: FILE_NAMES.jpeg, mimeType: "image/jpeg", buffer: JPEG });
+  await expect(page.getByTestId("upload-error")).toHaveText(`${COPY.es.fileLabel(1, false)}: ${COPY.es.errors.server_error(OFFICE, PHONE)}`);
+  await expect(page.getByTestId("upload-error")).toContainText(`llame a ${OFFICE} al ${PHONE}.`);
+  await expect(page.getByTestId("upload-error").getByRole("link", { name: PHONE })).toHaveAttribute("href", TEL);
 });
 
 test("expired, revoked, used-up, unknown and malformed links all look the same", async ({ page }) => {
@@ -260,7 +273,8 @@ test("a new-client send that fails names the agency and says what to do", async 
   await page.getByLabel(COPY.en.name).fill("Sam Example");
   await page.getByLabel(COPY.en.phone).fill("(831) 555-0100");
   await page.getByRole("button", { name: COPY.en.continue }).click();
-  await expect(page.getByTestId("new-client-error")).toHaveText(COPY.en.errors.network(OFFICE));
+  await expect(page.getByTestId("new-client-error")).toHaveText(COPY.en.errors.network(OFFICE, PHONE));
+  await expect(page.getByTestId("new-client-error").getByRole("link", { name: PHONE })).toHaveAttribute("href", TEL);
 });
 
 test("the new-client page in Spanish, and an unknown office", async ({ page }) => {

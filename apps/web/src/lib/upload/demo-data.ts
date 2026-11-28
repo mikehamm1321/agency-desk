@@ -6,6 +6,8 @@ export const DEMO_OFFICE = {
   id: "4f1c2a8e-0b5d-4c3e-9a71-2d6e8f0a1b23",
   slug: "demo",
   name: "Sample Tax Office",
+  /** made up: 555-01xx numbers are reserved for fiction */
+  phone: "(555) 010-0100",
 } as const;
 
 export const DEMO_WORK_ITEM_ID = "9b2e4d61-7c3a-4f58-8e10-5a6b7c8d9e0f";

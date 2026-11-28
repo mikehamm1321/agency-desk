@@ -4,6 +4,8 @@
 import type { Language } from "@agency/core/contracts";
 import { useRef, useState } from "react";
 import { HtmlLang } from "@/components/quote/HtmlLang";
+import { TelText } from "@/components/quote/TelText";
+import { officePhone as toPhone } from "@/lib/quote/copy";
 import { COPY, toUploadError, type UploadError } from "@/lib/upload/copy";
 import { SESSION_PATH } from "@/lib/upload/session";
 import { LangToggle } from "./LangToggle";
@@ -20,7 +22,7 @@ function problems(v: Record<Field, string>): Field[] {
   return out;
 }
 
-export function NewClientForm({ office, officeName, initialLang }: { office: string; officeName: string; initialLang: Language }) {
+export function NewClientForm({ office, officeName, officePhone, initialLang }: { office: string; officeName: string; officePhone: string | null; initialLang: Language }) {
   const [lang, setLang] = useState<Language>(initialLang);
   const [preferred, setPreferred] = useState<Language>(initialLang);
   const [values, setValues] = useState<Record<Field, string>>({ name: "", phone: "", email: "" });
@@ -29,6 +31,8 @@ export function NewClientForm({ office, officeName, initialLang }: { office: str
   const [saving, setSaving] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const c = COPY[lang];
+  /** as the page shows it, so the error's words and its tel: link match */
+  const phone = toPhone(officePhone)?.display ?? null;
   const errFor: Record<Field, string> = { name: c.errName, phone: c.errPhone, email: c.errEmail };
 
   async function submit(e: React.FormEvent) {
@@ -103,7 +107,7 @@ export function NewClientForm({ office, officeName, initialLang }: { office: str
             <option value="es" lang="es">{c.spanish}</option>
           </select>
         </div>
-        {error && <p role="alert" data-testid="new-client-error" className="m-0 rounded-xl border border-block px-3 py-2 text-sm font-semibold text-block">{c.errors[error](officeName)}</p>}
+        {error && <p role="alert" data-testid="new-client-error" className="m-0 rounded-xl border border-block px-3 py-2 text-sm font-semibold text-block"><TelText text={c.errors[error](officeName, phone)} phone={phone} /></p>}
         <button type="submit" disabled={saving} className="min-h-12 rounded-xl bg-ink px-4 text-base font-semibold text-white disabled:opacity-60">
           {saving ? c.saving : c.continue}
         </button>

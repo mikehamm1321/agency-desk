@@ -30,6 +30,7 @@ export default async function UploadSessionPage({ searchParams }: Props) {
   return (
     <UploadPage
       officeName={link.officeName}
+      officePhone={link.officePhone}
       items={items}
       initialLang={lang}
       awaitingConfirmation={link.awaitingConfirmation}
