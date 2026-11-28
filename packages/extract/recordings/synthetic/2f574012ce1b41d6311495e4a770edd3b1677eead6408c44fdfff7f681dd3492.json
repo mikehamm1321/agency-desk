@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "2f574012ce1b41d6311495e4a770edd3b1677eead6408c44fdfff7f681dd3492",
+ "synthetic": true,
+ "scenario": "read2_drops_box14a_row",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "5642ed5e1236361c74b1274ff05e0b6f585795fcbf7074ba26a52a4de53b8ab1",
+  "schemaHash": "6d36959ac29e39152a78f53c7510197ac328a14c4de206dcc4eef8cffb5ada82",
+  "formType": "W-2",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_2f574012ce1b41d63114",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"W-2\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"employeeTin\":\"986-19-1904\",\"employerEin\":\"07-4665634\",\"employerName\":\"Ashgrove Home Health Services Inc.\\n4471 Quenby St\\nFresno, CA 93721\",\"controlNumber\":\"C622201\",\"employeeName\":\"Germán Martínez\",\"employeeAddress\":\"2620 Pellham Crest Ave\\nMarina, CA 93933\",\"box1\":\"92,812.70\",\"box2\":\"12,993.78\",\"box3\":\"92,168.29\",\"box4\":\"5,754.39\",\"box5\":\"92,812.70\",\"box6\":\"1,345.78\",\"box7\":\"644.41\",\"box8\":null,\"box10\":null,\"box11\":null,\"box13Statutory\":false,\"box13Retirement\":false,\"box13SickPay\":false},\"groups\":{\"box12\":[{\"code\":\"TP\",\"amount\":\"644.41\"}],\"box14a\":[{\"label\":\"CASDI\",\"amount\":\"1,206.57\"}],\"box14b\":[{\"code\":\"301\"}],\"states\":[{\"state\":\"CA\",\"stateId\":\"092-7749-9\",\"box16\":\"92,812.70\",\"box17\":\"2,227.50\",\"box18\":null,\"box19\":null,\"locality\":null}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 838,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "6b94e42d3bc6ab63e61619381db0c3a30c136a6e5126ff3062d5044079035c9b",
+ "synthetic": true,
+ "scenario": "read2_served_by_fallback",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "classify",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "f0b95b5340057d1d93648d23fa5bb20868b702e7ddafae9c86937ef1336ca89e",
+  "schemaHash": "9cd2471b2074f39f90be1aadcecf7c3d39e4c7082c98d7c0d25c78d7908273cf",
+  "formType": null,
+  "page": 0,
+  "readIndex": 0,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_6b94e42d3bc6ab63e616",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"pages\":[{\"page\":1,\"formType\":\"1099-K\",\"copies\":1}]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1050,
+   "output_tokens": 616,
+   "cache_creation_input_tokens": 2600,
+   "cache_read_input_tokens": 0
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

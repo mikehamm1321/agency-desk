@@ -201,3 +201,10 @@ describe("work patch and create", async () => {
     expect(WorkCreate.safeParse({ ...ok, id: "x" }).success).toBe(false);
   });
 });
+
+describe("tax IDs hidden in other boxes", () => {
+  it("treats the SSA-1099 claim number (SSN plus a letter) as a tax ID", () => {
+    const box = FORM_SPECS["SSA-1099"].boxes.find((x) => x.key === "claimNumber");
+    expect(box?.kind).toBe("tin");
+  });
+});

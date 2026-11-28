@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "e8959cec1994de73b7a968acfc71bf4f70357fa8ca43c306618c68f4cae4a975",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "48ea2acda709add5a43d67b8b680e3b0be826b0a42cf945d7ffa0ed7bdd77517",
+  "schemaHash": "9c70dd96e529f87e9a1955603420c104c537e72ccd4a8bf7ed4d231dfd55dd70",
+  "formType": "1098-E",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_e8959cec1994de73b7a9",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1098-E\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Loan Servicing Inc.\\n3392 Ashgrove Bend Ln Suite 804\\nLos Angeles, CA 90012\\n(408) 555-0175\",\"issuerTin\":\"09-1390383\",\"recipientName\":\"Avery Vandermeer\",\"recipientAddress\":\"3943 Avenida Solano Norte St\\nSalinas, CA 93906\",\"recipientTin\":\"949-20-7332\",\"accountNumber\":\"4988391\",\"box1\":\"63.70\",\"box2\":false},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 722,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

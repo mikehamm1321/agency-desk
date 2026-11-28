@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "5b8d878107a1661e3ace748760232d42f575c13b11b7ac208778be7fbd8619d9",
+ "synthetic": true,
+ "scenario": "read2_wrong_box2",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "8b5d8f9003f57271770450c8f7a26ad9660e00ccaa4a55c7ca1a98c3043856a3",
+  "schemaHash": "6d36959ac29e39152a78f53c7510197ac328a14c4de206dcc4eef8cffb5ada82",
+  "formType": "W-2",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_5b8d878107a1661e3ace",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"W-2\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"employeeTin\":\"949-18-6324\",\"employerEin\":\"07-1396663\",\"employerName\":\"Harborlight Logistics LLC\\n6357 Ashgrove Bend Blvd Suite 768\\nSan José, CA 95112\",\"controlNumber\":null,\"employeeName\":\"Begoña Hernández Peña\",\"employeeAddress\":\"1398 Paseo Brisa Blvd\\nKing City, CA 93930\",\"box1\":\"225,679.81\",\"box2\":\"9,527.19\",\"box3\":\"184,500.00\",\"box4\":\"11,439.00\",\"box5\":\"230,352.64\",\"box6\":\"3,613.28\",\"box7\":null,\"box8\":null,\"box10\":null,\"box11\":null,\"box13Statutory\":false,\"box13Retirement\":true,\"box13SickPay\":false},\"groups\":{\"box12\":[{\"code\":\"D\",\"amount\":\"4,672.83\"},{\"code\":\"W\",\"amount\":\"361.76\"},{\"code\":\"DD\",\"amount\":\"2,957.89\"},{\"code\":\"C\",\"amount\":\"76.34\"}],\"box14a\":[{\"label\":\"CASDI\",\"amount\":\"2,994.58\"}],\"box14b\":[],\"states\":[{\"state\":\"CA\",\"stateId\":\"250-6616-1\",\"box16\":\"72,217.54\",\"box17\":\"3,105.35\",\"box18\":null,\"box19\":null,\"locality\":null},{\"state\":\"OR\",\"stateId\":\"9246058-9\",\"box16\":\"153,462.27\",\"box17\":\"6,752.34\",\"box18\":null,\"box19\":null,\"locality\":null}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 899,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

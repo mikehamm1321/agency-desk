@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "004b6cee1d2cfb6d502c47c2eb30b9dd700bdf38bcb99111e8173030159811e1",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "ae5560f61ad2356e5475d6c56347ef6f007f5929f3b43db780a5782e19b431dc",
+  "schemaHash": "3fe41cd504356fd0df984f7ab409bb82164730cea85c766e2080be70c47cc955",
+  "formType": "ID",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_004b6cee1d2cfb6d502c",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"ID\",\"taxYear\":null,\"corrected\":false,\"boxes\":{\"fullName\":\"AMARA NAKASHIMA\",\"address\":\"9740 CAMINO LUCERO CT\\nSANTA CRUZ, CA 95060\",\"state\":\"CA\"},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 654,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

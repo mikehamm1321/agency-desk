@@ -108,8 +108,10 @@ describe("expected files", () => {
     let ssns = 0, eins = 0;
     for (const p of parts) {
       for (const b of FORM_SPECS[p.read.formType].boxes.filter((x) => x.kind === "tin")) {
-        const v = p.read.boxes[b.key];
-        if (v == null) continue;
+        const raw = p.read.boxes[b.key];
+        if (raw == null) continue;
+        // SSA-1099 claim number = the SSN plus a letter suffix: the SSN part must be never-issued too.
+        const v = b.key === "claimNumber" ? String(raw).replace(/\s?[A-Z]{1,2}\d?$/, "") : raw;
         const isEin = b.key === "employerEin" || b.key === "issuerTin";
         if (isEin) { eins++; expect(isFakeEin(v as string), `${p.id}.${b.key}`).toBe(true); }
         else { ssns++; expect(isNeverIssuedSsn(v as string), `${p.id}.${b.key}`).toBe(true); }

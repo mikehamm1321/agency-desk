@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "8cec1ece6d5f0fb6c2eb9a90403c4940f79fa700f2ffc9f51d1b50130e55540d",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "157be00dc75ad7c3b7e852a08f3e14acd91578f95f211accc67178a487919a9d",
+  "schemaHash": "2c669ae8f4c67dc9a6951dc4d2df019b17f7bb72ca6f8500cae92c3962e1772f",
+  "formType": "SSA-1099",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_8cec1ece6d5f0fb6c2eb",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"SSA-1099\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"recipientName\":\"LUCÍA NÚÑEZ AVENDAÑO\",\"recipientTin\":\"911-15-9030\",\"box3\":\"28,946.52\",\"box4\":\"0.00\",\"box5\":\"28,946.52\",\"box6\":\"0.00\",\"recipientAddress\":\"747 PASEO BRISA BLVD\\nFRESNO, CA 93721\",\"claimNumber\":\"911-15-9030A\",\"medicarePartB\":\"2,434.80\",\"medicarePartD\":null},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 705,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

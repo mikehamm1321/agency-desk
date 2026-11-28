@@ -38,6 +38,9 @@ const MASKED_TIN = /^(?:[*xX]{3}-?[*xX]{2}-?|[*xX]{2}-?[*xX]{3}|[*xX]{5})\d{4}$/
 /** Keys whose tax ID must be an EIN; every other `tin` box may hold an SSN, ITIN or EIN, masked or not. */
 const EIN_ONLY = new Set(["employerEin"]);
 const SSN_ONLY = new Set(["employeeTin"]);
+/** SSA-1099 box 8: the claim number is the beneficiary's SSN plus a letter suffix (BIC), so it is a tax ID (kind tin). */
+const CLAIM_NUMBER = /^\d{3}-?\d{2}-?\d{4}\s?[A-Z]{1,2}\d?$/;
+const MASKED_CLAIM = /^(?:[*xX]{3}-?[*xX]{2}-?|[*xX]{5})\d{4}\s?[A-Z]{1,2}\d?$/;
 
 /** Money text to cents for the arithmetic; blank and "NONE" are zero; text that will not parse is null. */
 export function moneyCents(v: unknown): number | null {
@@ -83,6 +86,7 @@ function validDate(v: string): boolean {
 function tinCheck(f: Field, key: string): CheckName | null {
   if (f.kind !== "tin" || typeof f.value !== "string" || isBlank("tin", f.value)) return null;
   const v = f.value.trim();
+  if (key === "claimNumber") return CLAIM_NUMBER.test(v) || MASKED_CLAIM.test(v) ? null : "tin_format";
   if (EIN_ONLY.has(key)) return EIN.test(v) ? null : "ein_format";
   if (SSN_ONLY.has(key)) return SSN.test(v) || MASKED_TIN.test(v) ? null : "ssn_format";
   return SSN.test(v) || EIN.test(v) || MASKED_TIN.test(v) ? null : "tin_format";

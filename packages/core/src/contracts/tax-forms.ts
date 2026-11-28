@@ -210,7 +210,7 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
       b("recipientName", "1", "Name", "text"), b("recipientTin", "2", "Beneficiary's Social Security number", "tin"),
       m("3", "Benefits paid"), m("4", "Benefits repaid to SSA"), m("5", "Net benefits"),
       m("6", "Voluntary federal income tax withheld"), b("recipientAddress", "7", "Address", "text"),
-      b("claimNumber", "8", "Claim number", "text"),
+      b("claimNumber", "8", "Claim number", "tin"),
       b("medicarePartB", "", "Medicare Part B premiums (description of amount in box 3)", "money"),
       b("medicarePartD", "", "Medicare Part D premiums (description of amount in box 3)", "money"),
     ],
@@ -245,7 +245,7 @@ export const FORM_SPECS: Record<FormSpec["type"], FormSpec> = {
     groups: [],
   },
   "1095-A": {
-    type: "1095-A", title: "Health Insurance Marketplace Statement", issuer: "Marketplace",
+    type: "1095-A", title: "Health Insurance Marketplace Statement", issuer: "Policy issuer",
     boxes: [
       b("marketplaceId", "1", "Marketplace identifier", "text"), b("policyNumber", "2", "Marketplace-assigned policy number", "text"),
       b("issuerName", "3", "Policy issuer's name", "text"), b("recipientName", "4", "Recipient's name", "text"),

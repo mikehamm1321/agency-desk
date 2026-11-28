@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "d651280a41db033e6b7f5d1b7549d62a28b5e1b2efdfe4b92b329071b6aec0b5",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+  "fileHash": "ce95fd1c1e58b10574f96c4488d7fabbbaaa0fd9f4f08422d1c79b80db285419",
+  "schemaHash": "65ab3cdc44ba294cbf59c0682354687ee8c5ee1816358351c65fc8378b0ba46a",
+  "formType": "1098-T",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_d651280a41db033e6b7f",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1098-T\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Bluefern Community College (SAMPLE)\\n7617 Orvella Blvd\\nSoledad, CA 93960\\n(650) 555-0120\",\"issuerTin\":\"09-6487110\",\"recipientName\":\"Ronan Nakashima\",\"recipientAddress\":\"9710 Larkmoor Ct Unit 287\\nGreenfield, CA 93927\",\"recipientTin\":\"952-40-9388\",\"accountNumber\":null,\"box1\":\"6,519\",\"box4\":null,\"box5\":\"5,932\",\"box6\":null,\"box7\":false,\"box8\":false,\"box9\":false,\"box10\":null},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 738,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}
