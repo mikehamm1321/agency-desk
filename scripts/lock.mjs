@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One build-and-test lock for this machine: whoever runs next build or Playwright takes it first.
 //   node scripts/lock.mjs take <owner> <card>   exit 1 if held by someone else and not stale
-//   node scripts/lock.mjs release
+//   node scripts/lock.mjs release <owner> <card>   only removes a lock held for that card
 //   node scripts/lock.mjs status
 //   node scripts/lock.mjs clear-stale           only clears a lock older than STALE_MIN; logs it
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
@@ -34,8 +34,11 @@ export function take(owner, card) {
   return { ok: true, message: "lock taken" };
 }
 
-export function release() {
-  if (existsSync(FILE)) rmSync(FILE);
+/** Removes the lock only if this process holds it, or the caller names the card that holds it (CLI). */
+export function release(card) {
+  const s = status();
+  if (!s.held) return;
+  if (s.lock.pid === process.pid || (card && s.lock.card === card)) rmSync(FILE);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -45,14 +48,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(r.message);
     process.exit(r.ok ? 0 : 1);
   } else if (cmd === "release") {
-    release();
-    console.log("lock released");
+    // From the CLI the pid differs from the taker's, so the card must match: `release <owner> <card>`.
+    const before = status();
+    release(card);
+    const after = status();
+    console.log(before.held && after.held ? `not released: held by ${before.lock.owner} (${before.lock.card}), not ${card}` : "lock released");
+    if (before.held && after.held) process.exit(1);
   } else if (cmd === "clear-stale") {
     const s = status();
     if (!s.held) console.log("no lock");
     else if (!s.stale) { console.log(`lock is ${s.ageMin.toFixed(0)} min old, not stale; not cleared`); process.exit(1); }
     else {
-      release();
+      rmSync(FILE);
       mkdirSync(DIR, { recursive: true });
       appendFileSync(join(DIR, "cleared.log"), `${new Date().toISOString()} cleared stale lock ${JSON.stringify(s.lock)}\n`);
       console.log(`stale lock cleared and logged in ${join(DIR, "cleared.log")}`);

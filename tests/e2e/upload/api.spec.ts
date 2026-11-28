@@ -104,3 +104,8 @@ test.describe("POST /api/upload/new-client", () => {
     expect([office.status(), await office.json()]).toEqual([404, { error: "office_not_found" }]);
   });
 });
+
+test("the upload pages send no referrer", async ({ request }) => {
+  const res = await request.get("/u/gone", { maxRedirects: 0 });
+  expect(res.headers()["referrer-policy"]).toBe("no-referrer");
+});
