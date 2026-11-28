@@ -20,7 +20,7 @@ import {
   createTurnstileVerifier, demoTurnstileVerifier, SITEVERIFY_URL, TURNSTILE_DUMMY_TOKEN, TURNSTILE_TEST_SECRETS, verifyTurnstile,
 } from "../../../apps/web/src/lib/intake/turnstile.ts";
 import { createMemoryRateLimiter } from "../../../apps/web/src/lib/upload/rate-limit.ts";
-import { stubRequestCount, submitIntake, turnstileTokenStub } from "../../../apps/web/src/lib/quote/submit.ts";
+import { stubRequestCount, submitIntake } from "../../../apps/web/src/lib/quote/submit.ts";
 
 const APP = "https://desk.sample.example";
 const AGENCY_SITE = "https://agency.sample.example";
@@ -121,7 +121,7 @@ test("verifyTurnstile posts the token to siteverify and believes only success: t
 
 test("the demo verifier accepts only the token Cloudflare's test site keys produce", async () => {
   expect(await demoTurnstileVerifier(TURNSTILE_DUMMY_TOKEN, null, "r")).toBe(true);
-  for (const t of ["", "token", "XXXX.DUMMY.TOKEN.XXXY", turnstileTokenStub()]) expect(await demoTurnstileVerifier(t, null, "r")).toBe(false);
+  for (const t of ["", "token", "XXXX.DUMMY.TOKEN.XXXY", "turnstile-pending"]) expect(await demoTurnstileVerifier(t, null, "r")).toBe(false);
 });
 
 // ---- Mailers and the email ------------------------------------------------------------------------------------
@@ -402,7 +402,7 @@ test("submitIntake: a fresh token replaces the placeholder, a double tap sends o
   }) as typeof fetch;
   let tokens = 0;
   const token = async () => `fresh-token-${++tokens}`;
-  const intake = { ...intakeFor({ turnstileToken: turnstileTokenStub() }) } as unknown as QuoteIntake;
+  const intake = { ...intakeFor({ turnstileToken: "turnstile-pending" }) } as unknown as QuoteIntake;
   const before = stubRequestCount();
   const [a, b] = [submitIntake(intake, { fetch: fetchImpl, token }), submitIntake(intake, { fetch: fetchImpl, token })];
   expect(b).toBe(a);

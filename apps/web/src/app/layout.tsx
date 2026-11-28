@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,13 +9,14 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-// <html lang> starts as English (the desk is English only). The public pages choose their language on the server
-// for each request (?lang=, the language cookie, then Accept-Language; lib/quote/copy.ts pageLanguage) and set it
-// here before the first paint with an inline script (components/quote/HtmlLang.tsx): a layout cannot read ?lang= or
-// know which page it wraps. suppressHydrationWarning is for that one attribute only; it does not reach the children.
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// <html lang>: the proxy (src/proxy.ts) decides it on the server for the public pages (/q, /u) and passes it in the
+// x-agency-lang request header; everything else (the desk) is English. The pages' inline script
+// (components/quote/HtmlLang.tsx) still corrects it for the upload link's own language. suppressHydrationWarning is
+// for that one attribute only; it does not reach the children.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = (await headers()).get("x-agency-lang") === "es" ? "es" : "en";
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

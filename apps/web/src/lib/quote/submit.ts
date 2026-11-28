@@ -3,14 +3,6 @@
 import type { QuoteIntake } from "@agency/core/contracts";
 import { getTurnstileToken } from "../intake/turnstile-client.ts";
 
-/**
- * No app code uses this any more: the calculator builds its request with the token from the Turnstile widget in its
- * contact step (components/quote/Turnstile.tsx, AD-052). Kept only because tests/e2e/intake/lib.spec.ts still
- * imports it as a placeholder value; submitIntake always replaces the token before anything is sent.
- * @deprecated remove once tests/e2e/intake/lib.spec.ts no longer imports it (outside AD-052's paths).
- */
-export const turnstileTokenStub = () => "turnstile-pending";
-
 export type SubmitError = "turnstile" | "network" | "invalid_input" | "forbidden_origin" | "turnstile_failed" | "not_found"
   | "rate_limited" | "not_configured" | "session_required" | "server_error";
 

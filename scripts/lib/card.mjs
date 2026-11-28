@@ -15,7 +15,9 @@ export function readCard(id) {
     const m = text.match(new RegExp(`^## ${name}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, "m"));
     return m ? m[1] : "";
   };
-  const owns = [...section("Owns").matchAll(/^- `([^`]+)`/gm)].map((m) => m[1]);
+  // Every backticked path on an Owns bullet counts (a bullet may list several, comma separated).
+  const owns = section("Owns").split("\n").filter((l) => l.startsWith("- "))
+    .flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]));
   const verifyBlock = section("Verify").match(/```(?:sh|bash)?\n([\s\S]*?)```/);
   const verify = verifyBlock ? verifyBlock[1].split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : [];
   const done = [...section("Done when").matchAll(/^- \[[ x]\] (.+)$/gm)].map((m) => m[1]);
