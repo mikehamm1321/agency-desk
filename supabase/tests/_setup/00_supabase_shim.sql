@@ -16,11 +16,21 @@ begin
     end;
   end loop;
 end $$;
-alter role service_role bypassrls;
-alter role anon nobypassrls;
-alter role authenticated nobypassrls;
-alter role db_owner nosuperuser nocreaterole bypassrls;
-grant anon, authenticated, service_role to db_owner;
+-- Change shared role rows only when they are not already right: parallel worktrees setting up their own databases
+-- at the same moment otherwise collide on the same catalog rows ("tuple concurrently updated").
+do $$
+begin
+  if not (select rolbypassrls from pg_roles where rolname = 'service_role') then alter role service_role bypassrls; end if;
+  if (select rolbypassrls from pg_roles where rolname = 'anon') then alter role anon nobypassrls; end if;
+  if (select rolbypassrls from pg_roles where rolname = 'authenticated') then alter role authenticated nobypassrls; end if;
+  if exists (select 1 from pg_roles where rolname = 'db_owner' and (rolsuper or rolcreaterole or not rolbypassrls)) then
+    alter role db_owner nosuperuser nocreaterole bypassrls;
+  end if;
+  if not pg_has_role('db_owner', 'anon', 'member') or not pg_has_role('db_owner', 'authenticated', 'member')
+     or not pg_has_role('db_owner', 'service_role', 'member') then
+    grant anon, authenticated, service_role to db_owner;
+  end if;
+end $$;
 do $$ begin
   execute format('grant create, temporary on database %I to db_owner', current_database());
 end $$;

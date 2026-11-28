@@ -21,12 +21,18 @@ export function status() {
   if (!existsSync(FILE)) return { held: false };
   const lock = JSON.parse(readFileSync(FILE, "utf8"));
   const ageMin = (Date.now() - Date.parse(lock.since)) / 60000;
-  return { held: true, lock, ageMin, stale: ageMin > STALE_MIN };
+  // A lock whose process is gone (a stopped run) is dead: it may be taken over at once, and the takeover is logged.
+  let dead = false;
+  try { process.kill(lock.pid, 0); } catch (e) { dead = e.code === "ESRCH"; }
+  return { held: true, lock, ageMin, stale: ageMin > STALE_MIN, dead };
 }
 
 export function take(owner, card) {
   const s = status();
-  if (s.held && s.lock.pid !== process.pid) {
+  if (s.held && s.dead) {
+    mkdirSync(DIR, { recursive: true });
+    appendFileSync(join(DIR, "cleared.log"), `${new Date().toISOString()} took over dead-pid lock ${JSON.stringify(s.lock)}\n`);
+  } else if (s.held && s.lock.pid !== process.pid) {
     return { ok: false, message: `lock held by ${s.lock.owner} (${s.lock.card}) for ${s.ageMin.toFixed(0)} min${s.stale ? ", STALE: check nothing is running, then clear-stale" : ""}` };
   }
   mkdirSync(DIR, { recursive: true });
