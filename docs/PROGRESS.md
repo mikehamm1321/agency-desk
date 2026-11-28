@@ -41,3 +41,9 @@ Worktrees: each installs in about 8 s and passes `scripts/check.mjs` (checked fo
   with the same schema in code either way.
 - Commits are authored as Claude (`noreply@anthropic.com`). If Vercel later blocks deploys from unknown authors (it
   does for ProfitPlus), set the author before the first deploy (K3).
+- **For AD-020 (from AD-010):** legacy quirks are pinned in the golden files; the port must reproduce them or the lead
+  decides to change them on purpose, with the golden updated in the same commit: `formatBps(-1)` gives "-1.-1%";
+  `formatCents(5.5)` gives "$0.5.5"; `toCents("(-5)")` gives 500; `toCents(1.005)` gives 100 (float); `pctBps` rounds
+  with `Math.round`, so $1,000 to $1,100.04 is 1000 bps and not re-shopped; `businessDaysBetween` loops forever on an
+  invalid later date (left out of the grid; the port must refuse it). Recommendation: fix all of these in the port
+  (cents are integers, invalid input throws) and record each change in the golden as a deliberate difference.
