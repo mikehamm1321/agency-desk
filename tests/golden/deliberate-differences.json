@@ -1,0 +1,983 @@
+{
+  "about": "AD-020: legacy bugs the core port fixes on purpose instead of copying (lead's decision, docs/PROGRESS.md 'For AD-020'). The golden tests skip exactly these ids and assert `new` instead. Desk ids are <helper>-<n>: the n-th case of that helper in desk.golden.json, from 1, three digits. old = the golden output; new = what the port gives, in the golden encoding (outcome()). Quote old/new hold only the fields that change.",
+  "shape": [
+    "triage() returns `verdict` (new_business, non_renewed, no_offer, reshop, renew, same_or_lower) instead of the English `headline`; the golden test turns the verdict back into the legacy headline. Entries below show the port's own output.",
+    "estimateQuote() returns integer cents and factor keys instead of display text; the golden test rebuilds the legacy label, range text, unit and factor lines from them. raw (the unrounded price) is compared to within 1e-6 dollars, since the port computes it exactly and the demo in floats."
+  ],
+  "quote": [
+    {
+      "id": "auto-041",
+      "old": {
+        "carriers": [
+          {
+            "carrier": "Carrier A",
+            "dollars": 1480,
+            "cents": 148000,
+            "period": "month",
+            "lowest": true
+          },
+          {
+            "carrier": "Carrier B",
+            "dollars": 1590,
+            "cents": 159000,
+            "period": "month",
+            "lowest": false
+          },
+          {
+            "carrier": "Carrier C",
+            "dollars": 1720,
+            "cents": 172000,
+            "period": "month",
+            "lowest": false
+          }
+        ]
+      },
+      "new": {
+        "carriers": [
+          {
+            "carrier": "Carrier A",
+            "dollars": 1480,
+            "cents": 148000,
+            "period": "month",
+            "lowest": true
+          },
+          {
+            "carrier": "Carrier B",
+            "dollars": 1595,
+            "cents": 159500,
+            "period": "month",
+            "lowest": false
+          },
+          {
+            "carrier": "Carrier C",
+            "dollars": 1720,
+            "cents": 172000,
+            "period": "month",
+            "lowest": false
+          }
+        ]
+      },
+      "reason": "Exact math: $19,110 a year is $1,592.50 a month for Carrier B, which rounds up to $1,595; the demo's float math got $19,109.999999999996 and rounded down to $1,590."
+    }
+  ],
+  "desk": [
+    {
+      "id": "toCents-005",
+      "helper": "toCents",
+      "args": [
+        {
+          "$": "-0"
+        }
+      ],
+      "old": {
+        "$": "-0"
+      },
+      "new": 0,
+      "reason": "No negative zero: -0 is returned as 0 cents."
+    },
+    {
+      "id": "toCents-012",
+      "helper": "toCents",
+      "args": [
+        1.005
+      ],
+      "old": 100,
+      "new": 101,
+      "reason": "Float input is read from its decimal text and rounded half up in exact math; legacy float math (1.005 * 100 = 100.49999...) rounded the wrong way."
+    },
+    {
+      "id": "toCents-013",
+      "helper": "toCents",
+      "args": [
+        1.255
+      ],
+      "old": 125,
+      "new": 126,
+      "reason": "Float input is read from its decimal text and rounded half up in exact math; legacy float math (1.005 * 100 = 100.49999...) rounded the wrong way."
+    },
+    {
+      "id": "toCents-020",
+      "helper": "toCents",
+      "args": [
+        1000000000000000
+      ],
+      "old": 100000000000000000,
+      "new": {
+        "$throws": "RangeError: amount out of range"
+      },
+      "reason": "Too large for exact integer cents (over Number.MAX_SAFE_INTEGER): throws instead of returning an inexact float."
+    },
+    {
+      "id": "toCents-021",
+      "helper": "toCents",
+      "args": [
+        1e+21
+      ],
+      "old": 1e+23,
+      "new": {
+        "$throws": "RangeError: amount out of range"
+      },
+      "reason": "Too large for exact integer cents (over Number.MAX_SAFE_INTEGER): throws instead of returning an inexact float."
+    },
+    {
+      "id": "toCents-022",
+      "helper": "toCents",
+      "args": [
+        9007199254740991
+      ],
+      "old": 900719925474099100,
+      "new": {
+        "$throws": "RangeError: amount out of range"
+      },
+      "reason": "Too large for exact integer cents (over Number.MAX_SAFE_INTEGER): throws instead of returning an inexact float."
+    },
+    {
+      "id": "toCents-046",
+      "helper": "toCents",
+      "args": [
+        "(-5)"
+      ],
+      "old": 500,
+      "new": {
+        "$throws": "Error: double negative amount"
+      },
+      "reason": "Double negative is ambiguous: throws (lead's choice) instead of reading (-5) as +5 or returning null."
+    },
+    {
+      "id": "toCents-047",
+      "helper": "toCents",
+      "args": [
+        "-(5)"
+      ],
+      "old": null,
+      "new": {
+        "$throws": "Error: double negative amount"
+      },
+      "reason": "Double negative is ambiguous: throws (lead's choice) instead of reading (-5) as +5 or returning null."
+    },
+    {
+      "id": "toCents-048",
+      "helper": "toCents",
+      "args": [
+        "--5"
+      ],
+      "old": null,
+      "new": {
+        "$throws": "Error: double negative amount"
+      },
+      "reason": "Double negative is ambiguous: throws (lead's choice) instead of reading (-5) as +5 or returning null."
+    },
+    {
+      "id": "toCents-057",
+      "helper": "toCents",
+      "args": [
+        "9007199254740993"
+      ],
+      "old": 900719925474099200,
+      "new": {
+        "$throws": "RangeError: amount out of range"
+      },
+      "reason": "Too large for exact integer cents (over Number.MAX_SAFE_INTEGER): throws instead of returning an inexact float."
+    },
+    {
+      "id": "toCents-058",
+      "helper": "toCents",
+      "args": [
+        "-0"
+      ],
+      "old": {
+        "$": "-0"
+      },
+      "new": 0,
+      "reason": "No negative zero: -0 is returned as 0 cents."
+    },
+    {
+      "id": "toCents-059",
+      "helper": "toCents",
+      "args": [
+        "-0.00"
+      ],
+      "old": {
+        "$": "-0"
+      },
+      "new": 0,
+      "reason": "No negative zero: -0 is returned as 0 cents."
+    },
+    {
+      "id": "formatCents-025",
+      "helper": "formatCents",
+      "args": [
+        5.5
+      ],
+      "old": "$0.5.5",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "Non-integer, NaN or infinite cents throw instead of printing a broken amount like $0.5.5."
+    },
+    {
+      "id": "formatCents-026",
+      "helper": "formatCents",
+      "args": [
+        150.25
+      ],
+      "old": "$1.50.25",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "Non-integer, NaN or infinite cents throw instead of printing a broken amount like $0.5.5."
+    },
+    {
+      "id": "formatCents-027",
+      "helper": "formatCents",
+      "args": [
+        -0.5
+      ],
+      "old": "-$0.0.5",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "Non-integer, NaN or infinite cents throw instead of printing a broken amount like $0.5.5."
+    },
+    {
+      "id": "formatCents-028",
+      "helper": "formatCents",
+      "args": [
+        {
+          "$": "NaN"
+        }
+      ],
+      "old": "$NaN.NaN",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "Non-integer, NaN or infinite cents throw instead of printing a broken amount like $0.5.5."
+    },
+    {
+      "id": "formatCents-029",
+      "helper": "formatCents",
+      "args": [
+        {
+          "$": "Infinity"
+        }
+      ],
+      "old": "$∞.NaN",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "Non-integer, NaN or infinite cents throw instead of printing a broken amount like $0.5.5."
+    },
+    {
+      "id": "formatCents-030",
+      "helper": "formatCents",
+      "args": [
+        "123"
+      ],
+      "old": "$1.23",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "A string is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "formatCents-031",
+      "helper": "formatCents",
+      "args": [
+        "-5"
+      ],
+      "old": "-$0.05",
+      "new": {
+        "$throws": "TypeError: cents must be an integer"
+      },
+      "reason": "A string is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "formatBps-022",
+      "helper": "formatBps",
+      "args": [
+        -1
+      ],
+      "old": "-1.-1%",
+      "new": "-0.01%",
+      "reason": "Negative rates print with one sign (-0.01%), not -1.-1%."
+    },
+    {
+      "id": "formatBps-023",
+      "helper": "formatBps",
+      "args": [
+        -50
+      ],
+      "old": "-1.-5%",
+      "new": "-0.5%",
+      "reason": "Negative rates print with one sign (-0.01%), not -1.-1%."
+    },
+    {
+      "id": "formatBps-024",
+      "helper": "formatBps",
+      "args": [
+        -150
+      ],
+      "old": "-2.-5%",
+      "new": "-1.5%",
+      "reason": "Negative rates print with one sign (-0.01%), not -1.-1%."
+    },
+    {
+      "id": "formatBps-025",
+      "helper": "formatBps",
+      "args": [
+        12.5
+      ],
+      "old": "0.12.5%",
+      "new": {
+        "$throws": "TypeError: basis points must be an integer"
+      },
+      "reason": "Non-integer or NaN basis points throw instead of printing 0.12.5% or NaN%."
+    },
+    {
+      "id": "formatBps-026",
+      "helper": "formatBps",
+      "args": [
+        {
+          "$": "NaN"
+        }
+      ],
+      "old": "NaN%",
+      "new": {
+        "$throws": "TypeError: basis points must be an integer"
+      },
+      "reason": "Non-integer or NaN basis points throw instead of printing 0.12.5% or NaN%."
+    },
+    {
+      "id": "commissionFromRate-158",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        0
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-159",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        1
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-160",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        4999
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-161",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        5000
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-162",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        5001
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-163",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        1000
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-164",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        1250
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-165",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        1500
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-166",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        10000
+      ],
+      "old": 1,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-167",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        15000
+      ],
+      "old": 1,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-168",
+      "helper": "commissionFromRate",
+      "args": [
+        0.5,
+        -100
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A non-integer base (0.5 cents) throws: money is integer cents, no float math."
+    },
+    {
+      "id": "commissionFromRate-170",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        0
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-171",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        1
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-172",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        4999
+      ],
+      "old": 50,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-173",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        5000
+      ],
+      "old": 50,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-174",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        5001
+      ],
+      "old": 50,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-175",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        1000
+      ],
+      "old": 10,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-176",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        1250
+      ],
+      "old": 13,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-177",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        1500
+      ],
+      "old": 15,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-178",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        10000
+      ],
+      "old": 100,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-179",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        15000
+      ],
+      "old": 150,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "commissionFromRate-180",
+      "helper": "commissionFromRate",
+      "args": [
+        "100",
+        -100
+      ],
+      "old": -1,
+      "new": {
+        "$throws": "TypeError: base cents must be an integer"
+      },
+      "reason": "A string base is not integer cents: throws instead of coercing it."
+    },
+    {
+      "id": "addDays-417",
+      "helper": "addDays",
+      "args": [
+        "2026-02-30",
+        1
+      ],
+      "old": "2026-03-03",
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "addDays-418",
+      "helper": "addDays",
+      "args": [
+        "2026-13-01",
+        1
+      ],
+      "old": "2027-01-02",
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "addDays-419",
+      "helper": "addDays",
+      "args": [
+        "2026-00-10",
+        1
+      ],
+      "old": "2025-12-11",
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "addDays-420",
+      "helper": "addDays",
+      "args": [
+        "2026-1-5",
+        1
+      ],
+      "old": "2026-01-06",
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "addDays-421",
+      "helper": "addDays",
+      "args": [
+        "abc",
+        1
+      ],
+      "old": {
+        "$throws": "RangeError: Invalid time value"
+      },
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "daysBetween-259",
+      "helper": "daysBetween",
+      "args": [
+        "2026-02-30",
+        "2026-03-02"
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "daysBetween-260",
+      "helper": "daysBetween",
+      "args": [
+        "abc",
+        "2026-01-01"
+      ],
+      "old": {
+        "$": "NaN"
+      },
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days (one shared parser with businessDaysBetween): throws instead of rolling 2026-02-30 over to March or returning NaN."
+    },
+    {
+      "id": "addBusinessDays-258",
+      "helper": "addBusinessDays",
+      "args": [
+        "2026-11-25",
+        1.5
+      ],
+      "old": "2026-12-01",
+      "new": {
+        "$throws": "TypeError: business days must be a whole number"
+      },
+      "reason": "A fractional day count throws (legacy counted 1.5 as 2 days and 0.5 as 1)."
+    },
+    {
+      "id": "addBusinessDays-259",
+      "helper": "addBusinessDays",
+      "args": [
+        "2026-11-25",
+        0.5
+      ],
+      "old": "2026-11-30",
+      "new": {
+        "$throws": "TypeError: business days must be a whole number"
+      },
+      "reason": "A fractional day count throws (legacy counted 1.5 as 2 days and 0.5 as 1)."
+    },
+    {
+      "id": "businessDaysBetween-258",
+      "helper": "businessDaysBetween",
+      "args": [
+        "2026-01-01",
+        "2026-1-5"
+      ],
+      "old": 195,
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days: throws instead of counting from a misread date or looping forever on an invalid later date."
+    },
+    {
+      "id": "businessDaysBetween-259",
+      "helper": "businessDaysBetween",
+      "args": [
+        "abc",
+        "2026-01-01"
+      ],
+      "old": 0,
+      "new": {
+        "$throws": "RangeError: not a date (YYYY-MM-DD)"
+      },
+      "reason": "Dates must be real YYYY-MM-DD days: throws instead of counting from a misread date or looping forever on an invalid later date."
+    },
+    {
+      "id": "triage-007",
+      "helper": "triage",
+      "args": [
+        {
+          "expiring": {
+            "carrier": "KBK",
+            "total": "$1,000.00"
+          },
+          "offer": {
+            "total": "$999.99"
+          },
+          "tasks": []
+        }
+      ],
+      "old": {
+        "exp": 100000,
+        "offer": 99999,
+        "offerBps": {
+          "$": "-0"
+        },
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "headline": "The renewal offer is the same or lower than this year.",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "new": {
+        "exp": 100000,
+        "offer": 99999,
+        "offerBps": 0,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "verdict": "same_or_lower",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "reason": "offerBps has no negative zero (Math.round(-0.1) gave -0)."
+    },
+    {
+      "id": "triage-009",
+      "helper": "triage",
+      "args": [
+        {
+          "expiring": {
+            "carrier": "KBK",
+            "total": "$1,000.00"
+          },
+          "offer": {
+            "total": "$1,000.01"
+          },
+          "tasks": []
+        }
+      ],
+      "old": {
+        "exp": 100000,
+        "offer": 100001,
+        "offerBps": 0,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "headline": "The renewal offer is the same or lower than this year.",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "new": {
+        "exp": 100000,
+        "offer": 100001,
+        "offerBps": 0,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "verdict": "renew",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "reason": "The offer is compared with this year exactly in cents: $1,000.01 is up, not 'same or lower' (pctBps rounding to 0 hid it). Verdict renew."
+    },
+    {
+      "id": "triage-014",
+      "helper": "triage",
+      "args": [
+        {
+          "expiring": {
+            "carrier": "KBK",
+            "total": "$1,000.00"
+          },
+          "offer": {
+            "total": "$1,100.01"
+          },
+          "tasks": []
+        }
+      ],
+      "old": {
+        "exp": 100000,
+        "offer": 110001,
+        "offerBps": 1000,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "headline": "The renewal offer is up 10.0%. That is under the office's 10% line, so renewing as offered saves the re-shop.",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "new": {
+        "exp": 100000,
+        "offer": 110001,
+        "offerBps": 1000,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "verdict": "reshop",
+        "tone": "warn",
+        "needsDecision": true
+      },
+      "reason": "Re-shop rule compares exactly: up 10.001% or 10.004% is more than 10.00%, so re-shop (pctBps rounding to 1000 hid it)."
+    },
+    {
+      "id": "triage-015",
+      "helper": "triage",
+      "args": [
+        {
+          "expiring": {
+            "carrier": "KBK",
+            "total": "$1,000.00"
+          },
+          "offer": {
+            "total": "$1,100.04"
+          },
+          "tasks": []
+        }
+      ],
+      "old": {
+        "exp": 100000,
+        "offer": 110004,
+        "offerBps": 1000,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "headline": "The renewal offer is up 10.0%. That is under the office's 10% line, so renewing as offered saves the re-shop.",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "new": {
+        "exp": 100000,
+        "offer": 110004,
+        "offerBps": 1000,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "verdict": "reshop",
+        "tone": "warn",
+        "needsDecision": true
+      },
+      "reason": "Re-shop rule compares exactly: up 10.001% or 10.004% is more than 10.00%, so re-shop (pctBps rounding to 1000 hid it)."
+    },
+    {
+      "id": "triage-025",
+      "helper": "triage",
+      "args": [
+        {
+          "expiring": {
+            "carrier": "KBK",
+            "total": "$200.00"
+          },
+          "offer": {
+            "total": "$199.99"
+          },
+          "tasks": []
+        }
+      ],
+      "old": {
+        "exp": 20000,
+        "offer": 19999,
+        "offerBps": {
+          "$": "-0"
+        },
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "headline": "The renewal offer is the same or lower than this year.",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "new": {
+        "exp": 20000,
+        "offer": 19999,
+        "offerBps": 0,
+        "low": null,
+        "lowBps": null,
+        "quotes": [],
+        "verdict": "same_or_lower",
+        "tone": "ok",
+        "needsDecision": true
+      },
+      "reason": "offerBps has no negative zero (Math.round(-0.1) gave -0)."
+    }
+  ]
+}
