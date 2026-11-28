@@ -56,7 +56,7 @@ function detailStrings() {
 
 /** localStorage and sessionStorage as seen by the home page and each desk. */
 async function storage(page: Page) {
-  const frames = [page.mainFrame(), ...page.frames().filter((f) => /\/desk\/(renewals|service|bills)\.html/.test(f.url()))];
+  const frames = [page.mainFrame(), ...page.frames().filter((f) => /\/desk\/(renewals|service|bills|quotes)\.html/.test(f.url()))];
   return Promise.all(frames.map((f) => f.evaluate(() => ({
     url: location.pathname,
     local: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])),
@@ -73,8 +73,10 @@ test("each desk loads from the work list and the home brief lists items most ove
   const errors = watchErrors(page);
   const { mock } = await mockApi(page);
   await openShell(page);
-  for (const n of ["renewals", "service", "bills"]) await expect(page.locator(`#n-${n}`)).toHaveText(/open|all clear/);
-  await expect(page.locator("#brief-lead")).toHaveText(/22 things need someone today, and 6 are already late/);
+  for (const n of ["renewals", "service", "bills", "quotes"]) await expect(page.locator(`#n-${n}`)).toHaveText(/open|all clear/);
+  // AD-022's 22 and 6, with the quotes desk (AD-033): its five new requests replace the renewals desk's two website
+  // requests (the same work items, listed once), and one of the five came in yesterday: 25 today, 7 late.
+  await expect(page.locator("#brief-lead")).toHaveText(/25 things need someone today, and 7 are already late/);
   await page.locator("#brief-more").click();
   const slacks = (await page.locator(".bitem .slack").allTextContents()).map(slackOf);
   expect(slacks.length).toBeGreaterThan(8);
@@ -83,9 +85,10 @@ test("each desk loads from the work list and the home brief lists items most ove
   await expect(page.locator(".bitem").first()).toContainText("Salsipuedes Tree Service");
   // The work list is read once per type, and every reference on it is read live.
   const reads = mock.calls.filter((c) => c.method === "GET");
-  expect(reads.filter((c) => c.path === "/api/desk/work").map((c) => c.query.type).sort()).toEqual(["agency_bill", "quote_request", "renewal", "service"]);
+  // quote_request twice: the renewals desk (its website requests) and the quotes desk.
+  expect(reads.filter((c) => c.path === "/api/desk/work").map((c) => c.query.type).sort()).toEqual(["agency_bill", "quote_request", "quote_request", "renewal", "service"]);
   for (const item of mock.state().items) { WorkItem.parse(item); expect(reads.some((c) => c.path === "/api/desk/details" && c.query.id === item.refs[0]!.externalId)).toBe(true); }
-  for (const name of ["renewals", "service", "bills"]) await expect(desk(page, name).locator("#app")).not.toBeEmpty();
+  for (const name of ["renewals", "service", "bills", "quotes"]) await expect(desk(page, name).locator("#app")).not.toBeEmpty();
   expect(errors).toEqual([]);
 });
 
@@ -153,10 +156,10 @@ test("after a full reload the browser holds no record details, only work-list ch
   const details = detailStrings();
   expect(details.length).toBeGreaterThan(100);
   const seen = await storage(page);
-  expect(seen.length).toBe(4);
+  expect(seen.length).toBe(5);
   for (const s of seen) {
     expect(s.local, `${s.url} localStorage`).toEqual({});
-    for (const key of Object.keys(s.session)) expect(key, s.url).toMatch(/^agency-desk:ui:(renewals|service|bills)$/);
+    for (const key of Object.keys(s.session)) expect(key, s.url).toMatch(/^agency-desk:ui:(renewals|service|bills|quotes)$/);
     const dump = JSON.stringify(s.session);
     expect(details.filter((d) => dump.includes(d)), `${s.url} sessionStorage`).toEqual([]);
   }

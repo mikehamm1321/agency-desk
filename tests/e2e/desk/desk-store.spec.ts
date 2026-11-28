@@ -18,7 +18,7 @@ test("the desk pages use a byte-identical copy of the desk-store module", () => 
 });
 
 test("no desk page keeps state in localStorage", () => {
-  for (const f of ["shell.html", "renewals.html", "service.html", "bills.html"]) {
+  for (const f of ["shell.html", "renewals.html", "service.html", "bills.html", "quotes.html"]) {
     const html = readFileSync(join(ROOT, "apps/web/public/desk", f), "utf8");
     expect(html, f).not.toContain("localStorage");
     expect(html, f).not.toContain("universal-intake-v1");
@@ -119,4 +119,55 @@ test("renewals: the decision and each task's status; website requests", () => {
   const l1 = items.find((x) => x.type === "quote_request")!;
   expect(lead.apply(roundTrip(l1, lead.project({ status: "contacted", on: "2026-10-21" })).next)).toEqual({ status: "contacted", on: "2026-10-21" });
   expect(lead.apply(l1)).toBeUndefined();
+});
+
+test("quote requests: business days, the brief's slack, and each desk action as work-list fields only", () => {
+  const q = codecs.quote;
+  // Oct 21 2026 is a Wednesday; Oct 24 and 25 are the weekend.
+  expect(codecs.businessDayOf("2026-10-24")).toBe("2026-10-26");
+  expect(codecs.addBusinessDays("2026-10-22", 2)).toBe("2026-10-26");
+  expect(codecs.businessDaysBetween("2026-10-21", "2026-10-20")).toBe(-1);
+  expect(codecs.businessDaysBetween("2026-10-26", "2026-10-23")).toBe(-1);
+  expect(codecs.businessDaysBetween("2026-10-21", "2026-10-26")).toBe(3);
+  expect(codecs.businessDaysBetween("2026-10-21", "2026-10-21")).toBe(0);
+
+  const items = demoWork().filter((x) => x.type === "quote_request");
+  const now = "2026-10-21T17:00:00.000Z";
+  const by = (name: string) => items.find((x) => x.label === name)!;
+  const views = items.map((x) => q.view(x, now));
+  expect(views.filter((v) => v.language === "es").length).toBeGreaterThan(0);
+  expect(views.filter((v) => !v.delivered).map((v) => v.name)).toEqual(["Grace Kimura"]);
+  expect(q.view(by("Grace Kimura"), now)).toMatchObject({ state: "new", delivered: false, deliveryRef: null, receivedOn: "2026-10-20", ageMin: 1160 });
+  expect(q.view(by("Lucía Ortega"), now)).toMatchObject({ delivered: true, deliveryRef: expect.stringMatching(/^<.+@.+>$/), language: "es" });
+  // Due the business day they came in: yesterday's is a day late, today's is due today.
+  expect(q.slack(by("Grace Kimura"), now)).toBe(-1);
+  expect(q.slack(by("Dan Whitaker"), now)).toBe(0);
+  // A record newer than the frozen sample clock reads as just received, not as due in the future.
+  expect(q.view(by("Ramírez Framing"), now)).toMatchObject({ ageMin: 0, receivedOn: "2026-10-21" });
+  expect(q.slack(by("Ramírez Framing"), now)).toBe(0);
+  // A request received on a Saturday is due on Monday.
+  const sat = { ...by("Dan Whitaker"), createdAt: "2026-10-24T18:00:00.000Z" };
+  expect(q.slack(sat, "2026-10-26T15:00:00.000Z")).toBe(0);
+  expect(q.slack(sat, "2026-10-27T15:00:00.000Z")).toBe(-1);
+
+  const dan = by("Dan Whitaker");
+  const called = roundTrip(dan, q.project("called_back", { on: "2026-10-21", nextStep: "Sending the auto questions by text" }));
+  expect(called.patch).toEqual({ status: "waiting_on_client", nextStep: "Sending the auto questions by text", dueOn: "2026-10-23" });
+  expect(q.view(called.next, now)).toMatchObject({ state: "called_back", dueOn: "2026-10-23" });
+  expect(q.slack(called.next, now)).toBe(2);
+  const quoted = roundTrip(called.next, q.project("quoted", { on: "2026-10-21" }));
+  expect(quoted.patch).toEqual({ status: "ready", nextStep: "Quoted Oct 21. Waiting on the client's decision", dueOn: null });
+  expect(q.slack(quoted.next, now)).toBeNull();
+  expect(roundTrip(dan, q.project("closed", { on: "2026-10-21" })).patch).toEqual({ status: "closed" });
+  expect(roundTrip(dan, q.project("assign", { by: "Secretary" })).patch).toEqual({ assignee: "Secretary" });
+  // An empty next step gets a plain default; a long one is cut to the contract's 200 characters.
+  expect(q.project("called_back", { on: "2026-10-21", nextStep: "  " }).nextStep).toBe("Called back. Waiting on the client");
+  expect(q.project("called_back", { on: "2026-10-21", nextStep: "x".repeat(300) }).nextStep).toHaveLength(200);
+
+  // On a website request the renewals desk also tracks, a call back also marks its reply, so both desks agree.
+  const site = by("Sample Delivery Co");
+  const back = roundTrip(site, q.project("called_back", { on: "2026-10-21" }));
+  expect(back.patch.checklist).toHaveLength(1);
+  const lead = codecs.lead as unknown as { apply(i: Item): unknown };
+  expect(lead.apply(back.next)).toEqual({ status: "contacted", on: "2026-10-21" });
 });
