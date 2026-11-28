@@ -3,7 +3,8 @@
 Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 
 ## Now
-- **Wave 0 done (2026-11-28).** Wave 1 cards are written and ready: AD-010, AD-012, AD-013, AD-014 (`docs/tasks/`).
+- **Facilitator principle adopted (2026-11-28):** we are not the database (PLAN.md). Contracts gained `work.ts`; AD-014 rewritten for the work-list schema; AD-015 added (connector facts).
+- **Wave 0 done (2026-11-28).** Wave 1 cards are written and ready: AD-010, AD-012, AD-013, AD-014, AD-015 (`docs/tasks/`).
   Not started: waiting for Michael's "go" on wave 1.
 - Working branch: `claude/unified-insurance-system-ginyv9`. Nothing deployed. No keys in use. No real data anywhere.
 
@@ -29,8 +30,8 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
 Worktree builds not yet exercised (first worker card will).
 
 ## Decisions waiting (Michael)
-- **Go for wave 1** (3 workers + 1 researcher). Recommended: yes; none of it needs keys or spends money.
-- Office questions Q1 to Q4 (`docs/PLAN.md`), most urgently CrossLink Desktop or Online.
+- **Go for wave 1** (3 workers + 2 researchers). Recommended: yes; none of it needs keys or spends money.
+- Office questions (`docs/PLAN.md`): Q1 CrossLink Desktop or Online, Q4 Google Workspace or Microsoft 365, Q5 QQCatalyst API access (ask Vertafore now; approval can take weeks).
 - K2/K4 spending approvals (Supabase Pro about $25/month; reader evaluation budget about $25) before wave 2.
 
 ## Notes for the lead

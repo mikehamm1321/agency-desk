@@ -1,7 +1,8 @@
 # Agency Desk
 
-One product for an independent insurance and tax agency: the **Office Desk** (staff), a public **quote calculator**,
-and **tax document upload** with our own form reader and a CrossLink hand-off. First customer: Universal Agency
+A workflow layer for an independent insurance and tax agency: it automates the work between their own systems
+(QQCatalyst, BTIS, CrossLink, their mailbox) and tracks the paperwork, without being the database. Parts: the
+**Office Desk** (staff), a public **quote calculator**, and **tax document upload** with our own form reader and a CrossLink hand-off. First customer: Universal Agency
 Insurance & Tax Services, Watsonville. Nothing here handles real client data yet.
 
 ## Start every session here
@@ -21,9 +22,10 @@ using an unfamiliar Next API. `packages/core` (pure TS, contracts, money), `pack
 `@playwright/test` pinned to 1.63.0), RLS tests on local PostgreSQL 16 (`scripts/pg-test.mjs`).
 
 ## Rules that are never bent
+- **We are not the database.** QQCatalyst, BTIS, CrossLink and the office mailbox are the systems of record. We keep a work list of references, statuses and due dates; details are read live and never stored; documents and read values sit only in encrypted transit records that expire (7 days at most) and are deleted on hand-off. Social Security numbers are never written to a table.
 - `legacy/` is never edited. Read `legacy/desk/split/`, never the 345 KB `legacy/desk/index.html`.
 - `packages/core/src/contracts/**`, `pnpm-lock.yaml`, `supabase/migrations/**` on the real projects, secrets and deploys: lead only.
-- Money is integer cents; tax ID numbers are encrypted and shown as last four; no tax document data in logs, emails or Zapier.
+- Money is integer cents; tax ID numbers live only in transit, shown as last four; no tax document data in logs, emails or Zapier.
 - The reader is Claude Opus 5.5 with structured outputs; tests use recorded replies, never the live API. Live evaluation only within a budget Michael approved.
 - Clients never compute authoritative prices: the server recomputes every quote estimate.
 - Never claim a certified, approved or partner integration with CrossLink or any tax software. CrossLink has no API; we fill its screens.

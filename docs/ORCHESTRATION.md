@@ -1,6 +1,7 @@
 # How the agency system gets built: lead, workers, scripts and checks
 
-Plan written Nov 28, 2026, for the product in `docs/PLAN.md`. Status: **plan only.** It follows the
+Plan written Nov 28, 2026, for the product in `docs/PLAN.md`; revised the same day for the facilitator principle (we are
+not the database: a work list pointing into QQCatalyst, BTIS, CrossLink and the mailbox). Status: **wave 0 done.** It follows the
 agent-team method (lead plus short-lived workers, scripts for anything repeatable, checks before agents), set for
 **quality first**: the strongest model writes and reviews anything touching money, tax data, access rules or the reader;
 cheaper models only read, research or review copy. Tokens are saved by not wasting them (scripts, small briefs, compact
@@ -48,7 +49,9 @@ agency-desk/
   packages/core/           pure TypeScript, no I/O: money, dates, commission math, rating engine, i18n, contracts
   packages/core/src/contracts/   Zod schemas shared by API, UI and reader (lead only)
   packages/extract/        the form reader: per-form schemas and prompts, two reads, code checks, record/replay
-  packages/crosslink/      hand-off: file names, data sheet (PDF, CSV), per-client zip, Zapier payload behind a flag
+  packages/crosslink/      hand-off: file names, data sheet (PDF, CSV), fill payload for the extension and helper
+  packages/connectors/     one module per system (mailbox, QQCatalyst, transit store): read live, write back, scan; no copies
+  tools/browser-helper/    Chrome extension: fills CrossLink Online and BTIS/carrier forms from the work in front of it
   tools/formgen/           made-up W-2/1099 generator for the evaluation set
   tools/crosslink-extension/  Chrome extension that fills CrossLink Online (rung 2a)
   tools/crosslink-filler/  Windows fill helper for CrossLink Desktop (rung 2b, only if needed)
@@ -84,7 +87,8 @@ budget); long runs go to the background with a notification, never polled; any r
 | Lossless split | AD-002 | The legacy desk still works exactly as deployed after splitting |
 | Golden tests | AD-010 | Ported rating engine and desk helpers give the same answers as today's demos |
 | Contract tests | AD-005 | API, UI and reader agree on every shape (Zod) |
-| RLS matrix | AD-014 | Two offices, every table, every role: nobody sees another office's rows; front desk cannot read tax ID numbers |
+| RLS matrix | AD-014 | Two offices, every table, every role: nobody sees another office's rows; front desk cannot read transit payloads |
+| Nothing outlives its expiry | AD-014, AD-041 | Transit records and bucket objects are gone after hand-off and after their expiry; no table holds a copy of a QQCatalyst or BTIS record, an email body, a tax amount or a full tax ID (a schema test fails on columns that could) |
 | Reader evaluation | AD-012 + AD-021 | Per-field accuracy on made-up forms; the release bar is **zero silent errors** (every wrong value in the final output was flagged for the preparer), plus at least 99.5% fields exact on clean forms and 98% on phone-photo variants |
 | End-to-end | AD-032, AD-044 | Quote flow EN/ES, double submit, foreign origin, rate limits; upload with expired or revoked links, wrong file types, size caps, masked numbers on screen, link expiry |
 | No tax data in logs | AD-044 | A test sends a made-up form through the whole path and fails if any SSN, EIN or amount pattern reaches logs, emails or error reports |
@@ -104,12 +108,13 @@ Dates assume the keys in section 8 arrive on time.
 | AD-004 | Feasibility, evidence only: can this container run Postgres for RLS tests, Playwright, a worktree build; how long each takes | Numbers written in `PROGRESS.md`; any blocker has a fallback |
 | AD-005 | Shared contracts: quote request, per-form tax document schemas (by box), desk records, API shapes | Contract tests pass; every later card builds against these |
 
-### Wave 1, checks and research (Dec 2 - Dec 5): 3 workers + 1 researcher
+### Wave 1, checks and research (Dec 2 - Dec 5): 3 workers + 2 researchers
 | Card | Agent | Owns | Depends | Done when | Size |
 |---|---|---|---|---|---|
 | AD-010 Golden tests, quote engine and desk helpers | Verifier, Opus | `scripts/golden-*.mjs`, `tests/golden/**`, `packages/core/test/*.golden.test.ts` | AD-002 | Expected outputs for at least 500 calculator inputs across all 8 lines and both languages, and for every shared desk helper | M |
 | AD-012 Made-up form fixtures | Verifier, Opus | `tools/formgen/**`, `tests/fixtures/forms/**` | AD-005 | 250+ forms covering the whole launch set (W-2 including two-up copies, 1099-NEC, -INT, -DIV, -MISC, -R, -G, -K, SSA-1099, 1098, 1098-T, 1098-E, 1095-A, sample IDs, and multi-page PDFs mixing forms), each as clean PDF and phone-photo variants (tilt, shadow, blur, crop), expected values valid against the contracts, same seed gives the same files, no real person or employer | L |
-| AD-014 Schema and RLS | Code worker, Opus | `supabase/migrations/**` (draft), `supabase/tests/**` | AD-005 | Every table in the plan, RLS on all, the RLS matrix passes on local Postgres; the lead applies it to the real project | M |
+| AD-014 Schema and RLS | Code worker, Opus | `supabase/migrations/**` (draft), `supabase/tests/**` | AD-005 | The facilitator schema (work list, refs, checklist, transit with expiry, connections, activity), RLS forced on all, purge function, the matrix and the no-copies schema test pass on local Postgres; the lead applies it | M |
+| AD-015 Connector facts | Researcher, Sonnet | `docs/research/connectors.md` | - | Sourced answers: QQCatalyst API (access route, auth, endpoints for customers, policies, notes, tasks, prospects, attachments, rate limits); BTIS (any API or partner feed, email types, portal terms on automated form filling); Gmail and Microsoft Graph read access for a single business (scopes, Google Workspace internal app vs public review, Microsoft admin consent) | S |
 | AD-013 CrossLink facts and screen order | Researcher, Sonnet | `docs/research/crosslink.md` | - | Sourced answers: any CrossLink API, partner program or import format; Zapier events and fields; TaxPass languages; and, from CrossLink's manuals and tutorials, the input-screen order of every launch-set form for the data sheet; plus the question list for CrossLink support | S |
 
 ### Wave 2, core pieces (Dec 5 - Dec 11)
@@ -117,23 +122,23 @@ Dates assume the keys in section 8 arrive on time.
 |---|---|---|---|---|---|
 | AD-020 Core port | Code worker, Opus | `packages/core/src/**` except contracts | AD-010 | All golden tests pass; money in integer cents; no I/O in the package | M |
 | AD-021 Form reader | Code worker, Opus | `packages/extract/**`, `scripts/eval-extract.mjs` | AD-005, AD-012 | Opus 5.5, effort high, structured outputs from the Zod schemas, refusal fallback, two reads and comparison, code checks, record and replay; replay tests pass; one live evaluation within the budget Michael approves meets the bar in section 5 | L |
-| AD-022 Desk store client | Code worker, Opus | `apps/web/public/desk/**`, `apps/web/src/lib/desk-store/**` | AD-002, AD-005 | The three legacy desks run on the store client against a mock API; golden desk behavior unchanged; Playwright smoke passes | M |
-| AD-023 Auth, roles, desk shell, activity log | Lead | Supabase, `apps/web/src/app/(desk)/layout*`, `apps/web/src/lib/auth/**` | AD-014 | Staff sign in with two-step sign-in; roles hide desks; every action logged | - |
+| AD-022 Desk data layer | Code worker, Opus | `apps/web/public/desk/**`, `apps/web/src/lib/desk-store/**` | AD-002, AD-005 | The three legacy desks read the work list and fetch item details live through a connector interface (mocked in tests) instead of saving cases in `localStorage`; nothing they show is persisted except work-list fields; Playwright smoke passes | M |
+| AD-023 Auth, roles, desk shell, activity log, transit store | Lead | Supabase, `apps/web/src/app/(desk)/layout*`, `apps/web/src/lib/auth/**`, `packages/connectors/src/transit/**` | AD-014 | Staff sign in with two-step sign-in; roles hide desks; every action logged; transit records encrypted, deleted on hand-off, purged on expiry (scheduled) | - |
 
 ### Wave 3, quote calculator live (Dec 9 - Dec 18)
 | Card | Agent | Owns | Depends | Done when | Size |
 |---|---|---|---|---|---|
 | AD-030 Public calculator and embed | Code worker, Opus | `apps/web/src/app/(public)/q/**`, `apps/web/src/components/quote/**`, `apps/web/public/embed/**` | AD-020 | Same screens as the demo, rates and carriers from office settings, ballpark labels everywhere, EN/ES, embed script works on a plain test page | M |
-| AD-031 Intake API, Quote requests desk, replies | Code worker, Opus | `apps/web/src/app/api/intake/**`, `apps/web/src/app/(desk)/desk/quotes/**`, `apps/web/src/lib/email/**` | AD-023 | Idempotent by request id, Turnstile, rate limits, origin allowlist, request on the desk and in the home brief, reply drafted in the client's language and sent through Resend in test mode, "Start a quote file" works | M |
+| AD-031 Intake API and Quote requests desk | Code worker, Opus | `apps/web/src/app/api/intake/**`, `apps/web/src/app/(desk)/desk/quotes/**`, `apps/web/src/lib/email/**` | AD-023 | Idempotent by request id, Turnstile, rate limits, origin allowlist; the request is delivered to the office mailbox (Resend, test mode) and becomes a work-list row; the transit copy is deleted on delivery; QQCatalyst prospect push behind a flag for AD-061 | M |
 | AD-032 Quote end-to-end and abuse tests | Verifier, Opus | `tests/e2e/quote/**` | AD-030, AD-031 | All cases in section 5 pass in the browser | S |
 
 ### Wave 4, tax (Dec 14 - Jan 8)
 | Card | Agent | Owns | Depends | Done when | Size |
 |---|---|---|---|---|---|
 | AD-040 Upload links and client page | Code worker, Opus | `apps/web/src/app/(public)/u/**`, `apps/web/src/app/api/upload/**`, `apps/web/src/components/upload/**` | AD-023 | Personal links (hashed, expiring, revocable), new-client form waits for office confirmation, phone-first EN/ES, season list shown, numbers never shown | M |
-| AD-041 Storage, encryption, reading queue | Lead | Supabase storage and policies, `apps/web/src/lib/tax/**` | AD-021 | Private bucket, links expire in minutes, tax ID numbers encrypted with a key held only on the server, a durable queue runs the reader once per document and retries safely | - |
-| AD-042 Tax documents desk | Code worker, Opus | `apps/web/src/app/(desk)/desk/tax/**`, `apps/web/src/components/tax/**` | AD-040, AD-041 | Today list, document view (photo beside fields, disagreements and failed checks marked), the check step, front desk scan, missing-documents list against last season, reminders | L |
-| AD-043 CrossLink hand-off, rung 1 | Code worker, Opus | `packages/crosslink/**`, `apps/web/src/app/api/handoff/**` | AD-013, AD-041 | File naming, data sheet PDF and CSV in CrossLink input order for **every** form in the launch set, a fill payload format the extension and helper will both read, per-client zip, hand-off status and log; only checked documents can be handed off | M |
+| AD-041 Transit bucket, encryption, reading queue | Lead | Supabase storage and policies, `apps/web/src/lib/tax/**` | AD-021, AD-023 | Private bucket with expiring objects, links that expire in minutes, values and tax IDs only in encrypted transit records, a durable queue runs the reader once per document and retries safely | - |
+| AD-042 Tax documents desk | Code worker, Opus | `apps/web/src/app/(desk)/desk/tax/**`, `apps/web/src/components/tax/**` | AD-040, AD-041 | Today list, document view (photo beside fields from the transit record, disagreements and failed checks marked), the check step, front desk scan, the paperwork checklist (form types and issuers only, next season built from it), reminders | L |
+| AD-043 CrossLink hand-off, rung 1 | Code worker, Opus | `packages/crosslink/**`, `apps/web/src/app/api/handoff/**` | AD-013, AD-041 | Data sheet in CrossLink input order for every form, fill payload format for the extension and helper, files named for the Document Archive; marking a document handed off deletes its transit record and file and updates the checklist; only checked documents can be handed off | M |
 | AD-044 Tax end-to-end and security tests | Verifier, Opus | `tests/e2e/tax/**`, `tests/security/**` | AD-040, AD-042 | All tax and no-tax-data-in-logs cases in section 5 pass | M |
 
 ### Wave 5, hardening and pilot (Jan 8 - Jan 22)
@@ -147,10 +152,15 @@ Dates assume the keys in section 8 arrive on time.
 | AD-054 Chrome extension for CrossLink Online (rung 2a) | Code worker, Opus | Only if Q1 is Online and Q4 finds no import. Built against saved copies of each CrossLink Online form screen (captured at the office with made-up clients); fills only from checked numbers, only into a screen it recognizes, shows the preparer what it filled; tests fail the day a saved screen no longer matches |
 | AD-055 Windows fill helper for CrossLink Desktop (rung 2b) | Lead designs, code worker builds, Opus | Only if Q1 is Desktop and Q4 finds no import; after the pilot. Field order recorded per form screen at the office; types only into a recognized screen, stops on anything unexpected; every fill reviewed by the preparer; dry runs with made-up clients before real ones |
 
-### Wave 6, desks on real data (Feb - Mar)
-One card per desk, run in parallel because their files do not overlap: AD-060 Renewals, AD-061 Service, AD-062 Bills
-(server records, import from their management system per Q5), then AD-063 client page and cross-sell, AD-064 client
-portal (document status and quote replies in one place).
+### Wave 6, the insurance side on live data (Feb - Mar)
+| Card | Agent | Done when |
+|---|---|---|
+| AD-060 Mailbox connector and sorting | Code worker, Opus | Reads the office mailbox with read-only scopes (Q4), sorts each new message (Opus 5.5, low effort), creates or moves work-list rows by reference; stores message IDs, never bodies; drafts sent only on a click from the office's own mailbox |
+| AD-061 QQCatalyst connector | Code worker, Opus | Live reads of customers and policies by ID (never stored), notes and tasks written back where the API allows, quote requests pushed as prospects (Q5); a contract test against recorded responses |
+| AD-062 Renewals and loss runs desk on live reads | Code worker, Opus | Renewal offers and loss runs from the mailbox tracked to due dates; follow-up drafts EN/ES; QQCatalyst note on send |
+| AD-063 Applications desk and browser helper for BTIS/carriers | Code worker, Opus | Submissions tracked by reference; the helper fills a portal form from answers read live (only portals whose terms allow it, Q6) |
+| AD-064 Service and Bills desks on live reads | Code worker, Opus | Certificates, notices and changes tracked by reference; agency-bill math checked against commission rules, paid or unpaid on the work list, the invoice left in the mailbox |
+AD-060 and AD-061 run in parallel (disjoint files); AD-062 to AD-064 follow, at most three at once.
 
 ## 7. How work moves
 1. Lead writes the card (objective, owned paths, inputs, output, done criteria, budget, Progress section, stop rule),
@@ -175,10 +185,12 @@ proxy, never visible in the sandbox).
 | K2 | Supabase: a **production** project and a **dev** project (spending: Pro plan for production backups, about $25 a month; dev can be free) | Database, logins, private file storage | Dec 3 | Michael creates both. Production keys go only into Vercel. For the dev project, the lead asks for its secret key through the secure form, scoped to that project's host |
 | K3 | Vercel project for `agency-desk` in the existing team, and a domain or subdomain for the desk (Q6) | Hosting | Dec 8 | Michael creates the project and sets env vars in Vercel; deploys only on his OK |
 | K4 | **Anthropic API key in a new workspace just for this product**, with a monthly spend limit (suggested $50), and a zero data retention request for that workspace (Q11) | The form reader | Dec 8 (evaluation), Jan (real documents) | Key into Vercel for production; for the evaluation in this session, the lead asks through the secure form for `api.anthropic.com`. **Spending:** approve an evaluation budget (suggested $25) |
-| K5 | Resend API key and the agency's sending domain verified (DNS records) | Quote replies, upload links, reminders | Dec 12 | Key into Vercel; DNS at the agency's domain host |
+| K5 | Resend API key and a verified sending domain | System email only: upload links, reminders, quote requests to the office mailbox | Dec 12 | Key into Vercel; DNS at the domain host |
 | K6 | Cloudflare Turnstile site key (public) and secret | Spam control on the calculator and new-client form | Dec 12 | Michael creates the widget in Cloudflare; secret into Vercel |
-| K7 | Field encryption key (32 random bytes) | Encrypts tax ID numbers in the database | Dec 20 | Michael runs `openssl rand -base64 32` on his Mac and pastes the result into Vercel only; the lead never sees it |
+| K7 | Transit encryption key (32 random bytes) | Encrypts transit records (read values, tax IDs) and connection tokens | Dec 20 | Michael runs `openssl rand -base64 32` on his Mac and pastes the result into Vercel only; the lead never sees it |
 | K8 | CrossLink: no API key exists. For the extension or helper: an hour at the office with a preparer to capture each form screen using a made-up client (no real data). Zapier only if ever verified | - | Early January | Michael arranges the office visit |
+| K9 | **Office mailbox access** (Q4): Google Workspace admin creates an internal OAuth app in their own Workspace, or Microsoft 365 admin consents to our app; read-only mail scope | The email scan | Feb (wave 6) | The office's admin, with Michael; tokens are stored encrypted, never seen by the lead |
+| K10 | **QQCatalyst API access** (Q5): the agency's plan or Vertafore's partner program; credentials for a test agency first if Vertafore offers one | The QQCatalyst connector | Feb (wave 6); ask now, partner approval can take weeks | Michael asks Vertafore (800-444-4813) |
 
 ## 9. Measuring whether the team is worth it
 Per card: accepted on first review or not, review rounds, tokens used, check failures caused by the merge, lead review
@@ -193,4 +205,5 @@ plus the reader evaluation spend in K4.
 1. Fix K1 (GitHub access to `agency-desk`) so Wave 0 can start Monday, Nov 30.
 2. Ask the office Q1 to Q4 this week (CrossLink Desktop or Online, TaxPass use, Spanish), and call CrossLink support for Q4 (API, import format, Zapier actions).
 3. Create the Supabase projects (K2) and approve the spending in K2 and K4.
+4. Ask Vertafore about QQCatalyst API access now (K10): it gates the insurance side and approval can take weeks. Ask the office which email they use (Q4).
 4. Say "go" for Wave 0. Nothing is built until then.

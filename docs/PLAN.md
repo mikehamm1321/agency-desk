@@ -1,244 +1,202 @@
-# One system for the agency: Office Desk, quote calculator, tax document upload
+# Agency Desk: a workflow layer over the agency's own systems
 
-Plan written Nov 28, 2026; revised the same day for CrossLink. Status: **plan only, nothing built yet.** How the build is
-run (agents, task cards, scripts, checks, keys): `docs/ORCHESTRATION.md`.
+Plan written Nov 28, 2026; revised the same day for CrossLink, for our own reader on every form, and (this version) for
+the **facilitator principle**. Status: wave 0 built; nothing handles real data yet. How the build is run (agents, cards,
+scripts, keys): `docs/ORCHESTRATION.md`.
 
-First customer: Universal Agency Insurance & Tax Services, Watsonville (insurance, tax and DMV under one roof). Their tax
-software is **CrossLink** (CrossLink Professional Tax Solutions). The product is built so it can be set up for other
-agencies later. Code home: this repo, `agency-desk` (moved here from the outreach repo on Nov 28, 2026).
+First customer: Universal Agency Insurance & Tax Services, Watsonville (insurance, tax and DMV under one roof).
+The product is built so it can be set up for other agencies later.
 
-## What we are building
-One product: one office login, one client list, one database, and two pieces the public uses on the agency's website.
+## The principle: we are not the database
+The agency already has its systems of record, and we do not replace or copy any of them:
 
-| Piece | Who uses it | Where |
+| System | What lives there | How we reach it |
 |---|---|---|
-| **Quote calculator** | Website visitors (public, no login) | Embedded on the agency's website. Also inside the Office Desk so staff can run it during a phone call |
-| **Tax document upload** | The agency's tax clients (personal link, no password) | Linked from the agency's website and sent by email. Also inside the Office Desk for scanning at the front desk |
-| **Office Desk** | Agency staff (login with two-step sign-in) | Home brief, Renewals, Service, Bills, plus two new desks: **Quote requests** and **Tax documents** |
+| **QQCatalyst** (Vertafore agency management) | Clients, policies, renewals, notes, tasks, documents | Its API (other vendors such as Levitate, Sonant and Sembley integrate with it: search customers, read policies and policy details). Access is likely through Vertafore's partner program: to confirm (Q5) |
+| **BTIS** (and other carrier or wholesaler portals) | Quotes, applications, binds | No public API (checked). Their emails (quote ready, bind confirmed, documents needed), and the browser helper filling their portal forms |
+| **CrossLink** | Tax returns, client tax data, Document Archive | No public API (checked). The browser extension (CrossLink Online) or Windows fill helper (Desktop), or the data sheet |
+| **The office mailbox** (Google Workspace or Microsoft 365, Q4) | Carrier replies, loss runs, renewal offers, client replies, agency-bill invoices | Read through the provider's API with the office's consent (as the original Office Desk did with its email scan); drafts sent only on a person's click |
 
-"Included in the Office Desk package" means the desk is the product; the calculator and the upload are parts of it with a
-public side. Not separate apps.
+Agency Desk **automates the work between those systems and tracks the paperwork**: what is pending, what came in,
+what is due, who has it. It reads from their systems when a person needs the details, does the work (read a document,
+draft the email, fill the form, check the math), writes the result back into the system of record where an API allows,
+and keeps only a **work list** that points at records elsewhere.
 
-## What CrossLink already does (checked Nov 28, 2026), and what that means for us
-The pasted research said CrossLink has no public file-upload API and suggested a Zapier bridge or a desktop folder. That
-part holds. But CrossLink also ships two things that overlap our tax piece, and the plan has to be built around them:
-
-| CrossLink feature | What it does | Source |
+### What Agency Desk keeps, and what it never keeps
+| Kept | Detail | How long |
 |---|---|---|
-| **TaxPassApp.com** (included) | CrossLink's own client site: clients register with the office's TaxPass ID or QR code, enter personal info, take photos of documents, track their return, sign remotely. The office can add its logo. On CrossLink Desktop the office clicks **TaxPass Retrieval** on the Work In Progress Summary; on CrossLink Online, **Import Mobile Returns**. "Any pictures and attachments submitted from TaxPassApp.com will be stored in the tax return Document Archive." | CrossLink TaxPassApp.com job aid (2023 edition, posted Jan 2025) |
-| **Agent Intelligence** (included, no add-on; **we do not use it**, see the decision below) | Described as "advanced OCR". Reads uploaded PNG, JPG or PDF files and imports the data "directly into the appropriate fields of the tax return inside CrossLink" for **IDs, W-2, 1099-K, 1099-R and SSA-1099**. Does not cover every form; the preparer still reviews. Desktop vs Online support is not stated | crosslinktax.com/ai, CrossLink blog |
-| **Zapier** | CrossLink lists a Zapier integration ("triggers" and "actions") but publishes **no list of events or fields**, and no zapier.com app page turned up. Whether any action can create a client or attach a document **is unverified**. The pasted research's "Zapier action creates/updates the client record" is an assumption, not a documented fact | crosslinktax.com/zapier, /integrations |
-| **No public API** | No developer docs or partner program for pushing data or files in. Client list export to CSV exists. A third-party AI tool (SmartWiz) fills CrossLink Online through a Chrome extension and says "CrossLink Desktop is not supported" | Search, CrossLink manual and tutorials 2025, smartwiz.ai |
+| **Work list** | One row per piece of work (a renewal, an application, a loss-run request, a quote request, a tax client's season): type, status, due date, who has it, next step, a short label (the insured's or client's name), and **references** to the real records (QQCatalyst contact and policy IDs, BTIS submission number, email message ID, CrossLink return reference) | While open, then a set time after it closes (office setting, default 12 months) |
+| **Paperwork checklist** | Which documents are expected and which arrived: "W-2 from Sample Employer: received", "loss runs from Carrier B: requested Jan 5". Form types and issuer names only; **no amounts, no tax ID numbers** | Same as the work list |
+| **Activity log** | Who did what and when, with references; no document content, no numbers | Per the office's written security plan (default 3 years) |
+| **Connections** | The office's OAuth tokens for its mailbox and QQCatalyst, encrypted with a server key | Until the office disconnects |
+| **Office settings** | Carriers, lines, calculator rates, branding, languages, retention | Always |
 
-**Decision (Michael, Nov 28, 2026): our own reader reads every form.** We do not rely on Agent Intelligence, so quality
-is ours to control and to measure: Claude reads each document twice, code checks the arithmetic, and a preparer checks
-every number before it goes into CrossLink. CrossLink has **no public API** for putting data or files in (checked Nov 28:
-the only integrations it lists are PayJunction for payments, bank products and an unspecified Zapier app). So the work
-is in getting our checked numbers into CrossLink's screens, and that depends on Desktop or Online (Q1).
+| Held only in transit (encrypted, deleted automatically) | Deleted when |
+|---|---|
+| Tax documents a client uploads, and the numbers read from them | Once checked and in CrossLink (filled or attached), or after 7 days at most, whichever comes first |
+| Social Security and EIN numbers | Never written to the database: kept encrypted in the transit record only until the CrossLink fill, then deleted. The work list shows at most the last four for matching |
+| A quote request from the website (contact and answers) | Once it is in QQCatalyst as a prospect (Q5) or delivered to the office mailbox, then only the work-list row remains |
+| An email attachment being read (loss run, renewal offer, agency bill) | After it is read and the result is on the work list; the email itself stays in their mailbox |
 
-What the tax piece gives the office:
-1. **Our reading on every form** the office collects: W-2, 1099-NEC, -INT, -DIV, -MISC, -R, -G, -K, 1099-B summaries,
-   SSA-1099, 1098, 1098-T, 1098-E, 1095-A, IDs, and more as they ask. Measured on a test set before launch.
-2. **One front door on the agency's own website** for insurance and tax, in English and Spanish.
-3. **The season list:** who sent what, who is still missing a document from last year, reminders, and the preparer
-   check before anything goes into CrossLink.
-4. **One client record shared with insurance** (cross-sell).
-5. **Getting the numbers into CrossLink** with as little typing as each CrossLink version allows (ladder below).
-TaxPass can stay in use for what we do not replace (remote signatures, refund status); documents and numbers come
-through us.
+| Never kept | |
+|---|---|
+| Copies of clients, policies, renewals or quotes from QQCatalyst or BTIS | Read live when a person opens the item; never stored |
+| Email bodies | Read when needed; the mailbox stays the record |
+| Tax amounts, Social Security numbers, document images after hand-off | |
 
-### How our checked numbers reach CrossLink
-CrossLink has no API, so each route fills CrossLink's own screens. Start with rung 1, which always works, and add the
-rung that fits their CrossLink version.
-| Rung | How | Fits | Risk | When |
-|---|---|---|---|---|
-| **1. Data sheet and files (always works)** | Per client: every checked number for every form, laid out in CrossLink's input-screen order (PDF on screen beside the photo, plus CSV), and the documents as files named `Last_First_Form_Payer_2026.pdf` for the return's Document Archive. The preparer types from a clean, checked sheet instead of paper | Desktop and Online | None | First version |
-| **2a. Browser extension (CrossLink Online)** | A Chrome extension for the preparer: open the client's return in CrossLink Online, click "Fill from Agency Desk", and it fills each form's fields from our checked numbers, then shows what it filled for the preparer to review. Another company (SmartWiz) already fills CrossLink Online this way, so it is proven to work | Online only | CrossLink changing its screens breaks the field mapping until we update it; tests against saved copies of each screen catch this the day it happens | If Q1 is Online |
-| **2b. Windows fill helper (CrossLink Desktop)** | A small helper on the office PC: with a client's W-2 screen open in CrossLink Desktop, the preparer clicks "Fill" and the helper types the checked numbers into the fields in order, then the preparer reviews. Built only after recording each screen's field order at the office | Desktop only | The most fragile route: a CrossLink update or a moved field can type a number into the wrong box. It types only into a screen it recognizes, stops on anything unexpected, and the preparer always reviews | If Q1 is Desktop, after the pilot proves rung 1 |
-| **3. A CrossLink import, if one exists** | Ask CrossLink support (800-345-4337) whether there is a partner program, a developer API or an import file format for W-2/1099 data. If yes, it replaces 2a and 2b | Either | None, if documented | Ask before building 2a or 2b |
-| **4. Zapier** | Only if the office's own Zapier account shows a CrossLink action that creates or updates a client. Identity and status only; **never tax ID numbers, amounts or document links through Zapier** unless the office's security plan covers it and Michael approves | Either | Unverified | Only after verification |
+**What to tell the office (accurate):** "Agency Desk keeps a to-do list that points at your records in QQCatalyst,
+CrossLink, BTIS and your email. It moves documents and fills forms between them, holds a document only while moving
+it, and deletes it once it is in CrossLink or QQCatalyst. It never keeps Social Security numbers or tax amounts."
+Holding documents briefly still counts as handling customer information, so the security rules below still apply
+(the FTC Safeguards Rule covers service providers too). It is not accurate to say it never touches customer data.
 
-Guardrail kept from outreach (`engine/lib/guard.js`): never call any of this a certified, approved or partner
-integration with CrossLink. Add `CrossLink` to that rule's list of tax software names.
+## What the agency gets
+| Piece | Who uses it | Does |
+|---|---|---|
+| **Office Desk** | Staff (login with two-step sign-in) | One home list, most overdue first, built from the work list and live reads: Renewals, Applications and quotes (BTIS and carriers), Service, Bills, Quote requests, Tax documents. Opening an item shows live details from QQCatalyst, the email thread or the transit record |
+| **Quote calculator** | Website visitors (public); staff on a call | Ballpark from sample or office rates; the request goes to QQCatalyst as a prospect (Q5) or to the office mailbox, and onto the work list |
+| **Tax document upload** | Tax clients (personal link) and the front desk | Phone-first upload in English and Spanish; our reader on every form; preparer check; into CrossLink; then deleted |
+| **Browser helper** | Staff, in Chrome | One extension that fills forms from the work in front of it: CrossLink Online returns, and BTIS or carrier applications from answers read from QQCatalyst or the last application (Q6 checks each portal's terms first) |
+| **Windows fill helper** | Preparer, only if they use CrossLink Desktop | Types checked numbers into CrossLink Desktop's screens |
 
-## What already exists (the foundation)
-Everything below is a working demo with made-up data. Nothing has real accounts, storage or sending yet.
+## How each workflow runs
+**Renewals and loss runs.** The email scan reads new mail in the office mailbox (Opus 5.5 at low effort sorts each
+message; documents get the full reader). A renewal offer or a loss run becomes or updates a work-list row with the due
+date and a reference to the email and the QQCatalyst policy. The desk drafts the follow-up (loss-run request,
+re-shop, client notice) in English or Spanish; a person reviews and sends from their own mailbox. Where QQCatalyst's
+API allows, a note or task goes onto the client's record there, so QQCatalyst stays complete.
 
-| Piece | Where the source is | What it does today | What it becomes |
+**Applications and quotes (BTIS and carriers).** Submissions are tracked by reference (BTIS submission number, carrier
+email thread). Quote and bind emails move the row along. The browser helper fills a BTIS or carrier application from
+answers read live from QQCatalyst or the previous application PDF (never from our own copy). Quotes side by side are
+read live from the quote emails when a person opens them.
+
+**Website quote requests.** The calculator posts to our server, which recomputes the ballpark, sends the request to
+QQCatalyst as a prospect (or to the office mailbox until Q5 is settled), keeps the work-list row, and deletes the
+transit copy once delivered.
+
+**Agency bills.** Invoices from carriers and wholesalers arrive by email. The reader checks the commission math against
+the office's commission rules; the work-list row holds paid or unpaid, the amount due (the agency's own money, not a
+client's) and the reference to the invoice email. The invoice stays in the mailbox.
+
+**Tax season.** A tax client's season is a work-list row with a paperwork checklist. Clients upload through their
+personal link (or the front desk scans). Our reader reads every form twice, code checks the arithmetic, the preparer
+checks every flagged value against the photo, and the numbers go into CrossLink. Then the document and its numbers are
+deleted; the checklist keeps "W-2 from Sample Employer: in CrossLink, Jan 22". Next season's checklist is built from
+this season's list of form types and issuers, never from amounts.
+
+## CrossLink (checked Nov 28, 2026)
+| Feature | Fact | Source |
+|---|---|---|
+| **No public API** | No developer docs, partner program or import format for data or files. A third-party AI tool (SmartWiz) fills CrossLink Online with a Chrome extension and says "CrossLink Desktop is not supported" | Search; CrossLink manual and tutorials 2025; smartwiz.ai |
+| **TaxPassApp.com** (included) | CrossLink's own client site; files go to the return's Document Archive through TaxPass Retrieval (Desktop) or Import Mobile Returns (Online). Can stay in use for remote signatures and refund status | TaxPass job aid |
+| **Agent Intelligence** (included; **we do not use it**: Michael's decision, for quality we control and measure) | "Advanced OCR" for IDs, W-2, 1099-K, 1099-R, SSA-1099 | crosslinktax.com/ai |
+| **Zapier** | Listed, but no published events or fields; unverified | crosslinktax.com/zapier |
+
+### How checked numbers reach CrossLink
+| Rung | How | Fits | When |
 |---|---|---|---|
-| Office Desk | **Not in any git repo.** Only the deployed file on Vercel (project `agency-office-desk`, one 345 KB `index.html`) | Home brief merging every desk's open items by days of slack. Three desks as `srcdoc` iframes: Renewals (today, accounts, activity; website quote requests; quotes side by side; supplementals prefilled), Service (certificates, notices, policy changes), Bills (agency-bill invoices, remittance, commission math, payment portals, records). Desks report with `postMessage({type:"desk-summary"})`. State in `localStorage`; website requests arrive through the `universal-intake-v1` key | The staff side. Keep the shell and screens, move data to the server, add two desks |
-| Older desk + client portal | Cloudflare Worker `universal-agency-demo` with D1 | The only real backend so far: `POST /api/quotes`, `GET /api/requests`, `POST /api/requests/:id/reply`, hashed workspace token, idempotent request ids, size and count caps, 7-day retention, same-origin check | Its validation, idempotency and caps move into the new API. Stays up as the outreach demo until replaced |
-| Quote calculator | `insurance-outreach/quote-demo/index.html` (agency-quote-demo.vercel.app) | Auto, home, renters, life, general liability and BOP, workers comp, commercial auto, special event; sample rate tables from published 2026 averages; three sample carriers; EN/ES; "Send request" sends nothing | The public widget; rates and carriers become office settings; requests post to the desk |
-| Tax document upload | `taxdocs-outreach/demo/index.html` (tax-docs-demo.vercel.app) | Front desk view and client phone view; W-2, 1099-NEC, 1099-INT; preparer check; mock tax software screen; EN/ES | Client upload page plus the Tax documents desk; the mock screen becomes the CrossLink data sheet and fill step |
-| Reading documents with Claude | ProfitPlus `src/lib/extraction.ts`, `scanPipeline.ts`; `invoice-automation/invoice_extractor.gs` | Photo in, JSON out against a schema | Pattern for the form reader (model and settings below) |
+| **1. Data sheet and files** | Every checked number in CrossLink's input-screen order beside the photo, and the files named for the Document Archive; the preparer types from it | Both | First version |
+| **2a. Browser extension** | "Fill from Agency Desk" fills the open return's fields from the transit record, then shows what it filled | Online | If Q1 is Online |
+| **2b. Windows fill helper** | Types into a recognized CrossLink Desktop screen, stops on anything unexpected; the preparer reviews | Desktop | After the pilot |
+| **3. A CrossLink import** | Only if CrossLink support confirms one (Q2) | Both | Ask first |
+| **4. Zapier** | Only if verified in the office's own account; identity and status only, never tax numbers | Both | Only if verified |
+Never call any of this a certified, approved or partner integration.
 
-**First thing to do:** put the Office Desk source in git. Today the only copy is a Vercel deployment.
+## Reading documents with Claude
+- Model: **Claude Opus 5.5** (`claude-opus-5-5`), official TypeScript SDK, adaptive thinking, structured outputs
+  (`client.messages.parse` with the Zod schemas in `packages/core/src/contracts/tax-forms.ts`), server-side refusal
+  fallback. Effort `high` for tax forms, loss runs, renewal offers and invoices; `low` for sorting email.
+- Tax forms: one schema per form by box (14 forms in the launch set), money read as printed text and converted to cents
+  in code, a classification step first (form type, two-up copies, multi-page files), **two independent reads** with
+  every disagreement flagged, code checks (social security 6.2% and wage base, Medicare 1.45%, formats, tax year).
+  Anything outside the set is "other" and goes to the preparer.
+- Estimated 10 to 15 cents per tax document; the evaluation set (made-up forms) measures it and the accuracy before launch.
+- Request zero data retention from Anthropic for this product's workspace before any real document (Q8).
 
 ## Architecture
-Same stack as ProfitPlus, so patterns and know-how carry over: Next.js on Vercel, Supabase (Postgres with row-level
-security, Auth, private Storage), Claude API on the server only.
-
 ```
- Agency website (any host)                      Office (staff phones and PCs)
-  <script src=".../embed/quote.js">              desk.<domain>  login + two-step sign-in
-  "Upload tax documents" link                          │
-        │                                               │
-        ▼                                               ▼
- ┌──────────────────── Next.js app on Vercel (one deploy) ────────────────────┐
- │ /q/<office>       public quote calculator (also served as the embed)       │
- │ /u/<token>        client's upload page (personal link, expires)            │
- │ /desk             Office Desk shell + desks (staff only)                    │
- │ /api/...          intake, desk data, uploads, reading queue, hand-off       │
- └─────────────────────────────┬──────────────────────────────────────────────┘
-          Supabase: Postgres (RLS on every table, office_id on every row), Auth (staff, MFA),
-          private bucket "tax-docs" (encrypted at rest, links that expire in minutes)
-          Claude API (zero data retention requested): reads one form into checked fields
-          Email: Resend from the agency's domain (or their mailbox)
-          CrossLink (no API): data sheet; Chrome extension (Online) or Windows fill helper (Desktop)
+ Agency website                     Office (staff browsers, Chrome extension, optional Windows helper)
+  quote calculator embed  ─┐                       │
+  tax upload link         ─┤                       ▼
+                           ▼        Next.js on Vercel: public pages, desk, API, connectors, reader queue
+                 ┌──────────────────────────────────────────────────────────────────────┐
+                 │ Supabase: work list, checklists, activity, connections (encrypted),   │
+                 │ office settings; transit records + transit bucket (encrypted, TTL)    │
+                 └──────────────────────────────────────────────────────────────────────┘
+     reads/writes │ QQCatalyst API     reads │ Office mailbox API (Gmail or Microsoft Graph)
+        fills via │ browser helper: BTIS, carrier portals, CrossLink Online; Windows helper: CrossLink Desktop
+                  │ Claude API (reader), Resend (outgoing system email only: upload links, reminders)
 ```
+- **Connectors** (`packages/connectors`): one module per system with the same shape: `read(ref)` returns live details
+  (never persisted), `writeBack(ref, change)` where the system allows, and `scan()` for the mailbox. Each records only
+  references and statuses on the work list.
+- **Transit store**: an encrypted record plus a private bucket object, each with an expiry; a scheduled purge deletes
+  anything expired, and every hand-off deletes immediately. Tests prove nothing outlives its expiry.
+- **The legacy desk screens** stay, but their data layer changes: instead of saving whole cases in `localStorage`
+  (or in our database), each desk reads the work list and fetches live details from the connectors when an item opens.
 
-Why Supabase over the existing Cloudflare worker: tax documents carry Social Security numbers, so the system needs
-staff accounts with two-step sign-in, row-level access rules, a private file store with short-lived links, backups and an
-audit log. Supabase gives those and Michael already runs it. The worker's good parts are small and move as code.
+### Data model
+| Table | Holds |
+|---|---|
+| `offices` | Settings: carriers, lines, calculator rates, branding, languages, retention, tax software, fill route |
+| `staff` | Name, role (`owner`, `agent`, `preparer`, `front_desk`), MFA |
+| `connections` | Per office and system: encrypted OAuth tokens, scopes, status, last sync |
+| `work_items` | Type, status, due date, assignee, next step, short label, language, created/closed |
+| `work_refs` | Per work item: system (`qqcatalyst`, `btis`, `carrier`, `email`, `crosslink`), external ID, link |
+| `checklist_items` | Per work item: expected document (form type, issuer or carrier name), status, dates |
+| `transit_records` | Encrypted payload (read values, contact details), storage path, expiry, purpose; deleted on hand-off |
+| `commission_rules` | The office's commission rates (basis points) for checking agency bills |
+| `activity` | Append-only: who, what, when, references; no content |
 
-### Bringing the existing screens over without a rewrite
-1. A script (not a person or an agent reading 345 KB) splits the single file into `shell`, `renewals`, `service`,
-   `bills` (today JSON strings in `PAGES`) and pulls out the helpers copied into every page (`toCents`, `formatCents`,
-   `toBps`, `commissionFromRate`, `addBusinessDays`, `toast`, `queueSend`, `precheck`) into one tested module.
-2. Tests pin today's behavior first (same inputs, same outputs), then the code moves.
-3. A store client replaces `localStorage`: load from `/api/desk/<desk>`, save changed records one by one, so two staff
-   can work at once.
-4. The `universal-intake-v1` key is replaced by real quote requests.
-5. The `desk-summary` messages and the home brief stay as they are; the two new desks report the same way.
-6. Screens move to React one at a time, only when one needs it. Never a big-bang rewrite.
-
-### One client record
-A person or business that is both an insurance client and a tax client is one client. The client page shows policies,
-renewals, quote requests and this season's documents together.
-
-### Data model (first cut)
-| Table | Holds | Notes |
-|---|---|---|
-| `offices` | Name, branding, languages, carriers, lines offered, rate settings, retention days, tax software (`crosslink_desktop` / `crosslink_online`), fill route (sheet, extension, helper) | One row per agency; everything else carries `office_id` |
-| `staff` | Name, role (`owner`, `agent`, `preparer`, `front_desk`), MFA on | Roles decide which desks show |
-| `clients` | Person or business, contact, language | The shared record |
-| `policies`, `renewals`, `renewal_tasks`, `carrier_quotes` | Renewals desk | From today's Renewals state |
-| `service_items` | Certificates, notices, policy changes | Service desk |
-| `agency_bills`, `remittances`, `commission_rules` | Bills desk | Money in integer cents, rates in basis points (as the desk already does) |
-| `quote_requests` | What the calculator collected, the ballpark shown, language, source (website, phone), status | Idempotent by request id |
-| `tax_seasons` | Client, tax year, status (invited, waiting, documents in, checked, handed to CrossLink) | One per client per year |
-| `tax_documents` | Storage path, form type, fields read, confidence per field, the two reads' disagreements, who checked it and when, hand-off status (sheet printed, filled by extension or helper, and by whom) | Tax ID numbers encrypted, shown masked |
-| `upload_links` | Token hash, client, season, expiry, uses | Personal links |
-| `messages` | Emails sent and received per client | Never contains numbers from a tax document |
-| `activity` | Every action: who, what, when, including every view or download of a tax document | Append-only |
-
-## The three pieces in detail
-
-### 1. Quote calculator (public)
-- Same questions and screens as the demo. Rates, carriers and lines come from office settings, not code.
-- Every result is a clearly marked ballpark an agent confirms: never an offer, never bindable.
-- Collects only what an agent asks first. No Social Security, driver's license or payment details, ever.
-- "Send request" posts to `/api/intake/quote` with a request id made in the browser (a retry never makes two requests).
-  Spam control: Cloudflare Turnstile, per-IP and per-office rate limits, the worker's size caps, an allowlist of the
-  office's own website domains.
-- The request lands on the **Quote requests** desk and the home brief, with a reply drafted in the client's language;
-  "Start a quote file" (already built in Renewals) turns it into a file with the answers filled in.
-- Embed: one `<script>` tag that opens the calculator in an iframe, or a plain link to `/q/<office>`.
-- Phone mode in the desk: same calculator, saved with source `phone` and the staff member's name.
-
-### 2. Tax document upload (client side, plus the desk)
-Client side:
-- The office invites clients from the desk (one at a time or the whole client list at season start). Each gets a personal
-  link by email. The public site also has "Upload your tax documents" for new clients: name, phone, email; the office
-  confirms the person before anything they send is read.
-- Phone-first page, English or Spanish: photo or PDF, one per form, "received", done. It shows what the office still
-  needs (the season list). It never shows the numbers read. Links expire at season end and can be revoked.
-Desk side (**Tax documents** desk):
-- Today: documents waiting for a check, clients still missing documents (compared with last season), links unused.
-- Open a document: photo on one side, fields on the other with box numbers; fields where the two reads disagree or a
-  check failed are marked. The preparer fixes and ticks "checked against the document". Nothing is handed off unchecked.
-- Front desk scanning: the same reader from a desk phone or scanner, filed to the client.
-
-### Reading forms with Claude, every form (replaces the pasted research's code, which used an old model and free-text JSON)
-- Model: **Claude Opus 5.5** (`claude-opus-5-5`), effort `high`, adaptive thinking, through the official TypeScript SDK.
-  Output is constrained with structured outputs (`client.messages.parse` with `output_config.format` from a Zod schema),
-  so the reply always parses; no "return only JSON" prompt tricks. The server-side refusal fallback is enabled, and a
-  `refusal` stop reason marks the document for manual entry.
-- One Zod schema per form, by box number (W-2 boxes 1 to 20 including 12a to 12d codes and state lines; 1099-NEC boxes
-  1 to 7; and so on), not one flattened "amounts" object. Money is read as text and converted to integer cents in code.
-  Launch set, by how often offices see them: W-2, 1099-NEC, 1099-INT, 1099-DIV, 1099-R, SSA-1099, 1099-G, 1099-MISC,
-  1099-K, 1098, 1098-T, 1098-E, 1095-A, driver's license or ID (name and address only). Anything else is filed as
-  "other", shown to the preparer, and never guessed.
-- A first quick step decides which form a page is (and splits two-up W-2 copies and multi-page PDFs) before the read.
-- **Two independent reads per document** (quality over cost: an estimated 10 to 15 cents a document at Opus 5.5's
-  $4 / $20 per million tokens; the evaluation measures the real number before launch). Any field the
-  two reads disagree on is marked for the preparer. Code checks run on every read: box arithmetic and limits (Social
-  Security wages and tax against the yearly cap and 6.2%, Medicare 1.45%), EIN and TIN formats, tax year present,
-  state codes valid.
-- The full Social Security number is read only to fill the encrypted field; screens show the last four.
-- Measured, not assumed: an evaluation set of made-up forms (see the orchestration plan) scores every field, and a
-  reader change ships only if the score holds.
-
-## Security and compliance (non-negotiable for the tax side)
-- Tax preparers fall under the FTC Safeguards Rule (GLBA): a written security plan, two-step sign-in for staff,
-  encryption in transit and at rest, access by role, logs. IRS Publication 4557 is the checklist.
-- Documents live only in a private bucket; staff see them through links that expire in minutes; every view and download
-  is logged. Tax ID numbers are encrypted in the database and masked on screen.
-- No document data in logs, error reports, emails or Zapier. Emails say "a document was received", never numbers.
-- Claude API: a dedicated workspace and key for this product, server side only; request **zero data retention** from
-  Anthropic for it (Opus 5.5 can run under it). Never log request bodies or base64 files.
-- Photos deleted a set number of days after hand-off (office setting); fields follow the office's record-keeping rule.
-- Backups, and a tested restore before the first real document arrives.
-- Insurance side: quote requests hold contact details only.
+## Security and compliance
+- Staff two-step sign-in; access by role; row-level security on every table; office A never sees office B.
+- Transit data encrypted with a server key; private bucket; links that expire in minutes; automatic purge; nothing
+  in logs, emails or error reports. Connection tokens encrypted.
+- Read-only scopes wherever possible (mailbox read; QQCatalyst read, plus write only for notes and tasks if allowed).
+  Email is sent from the office's own mailbox only on a person's click.
+- IRS Publication 4557 and the FTC Safeguards Rule: we supply our part of the office's written security plan
+  (what we hold, for how long, how it is protected, how they disconnect us).
+- Backups of the work list; a tested restore before the pilot. Transit data is deliberately not backed up long term.
 
 ## Build order and dates
-Tax season drives the dates: W-2s reach clients by Jan 31 and filing starts in late January, so the tax upload must be
-working by mid-January 2027. The quote calculator is the smallest step and proves the intake path first. Task-level
-detail, waves and agent assignments: `docs/ORCHESTRATION.md`.
+Tax season still drives the dates; the email scan and QQCatalyst connector follow once access is confirmed.
 
 | Phase | Dates | What | Done when |
 |---|---|---|---|
-| 0. Foundation | Nov 30 - Dec 4 | Repo scaffold, desk source into git and split, checks and scripts, pinned behavior tests, feasibility checks | The three demos build from one repo; `scripts/check` passes |
-| 1. Backend and staff login | Dec 1 - Dec 11 | Supabase schema with RLS, staff login with two-step sign-in, roles, desk shell behind login, desk store client, activity log | A staff member signs in and the desk loads from the server |
-| 2. Quote calculator live | Dec 7 - Dec 18 | Settings-driven rates, intake API, Quote requests desk, EN/ES replies, embed, phone mode | A request from a test page shows up on the desk and gets a reply |
-| 3. Tax upload and reader | Dec 14 - Jan 8 | Upload links, client page, private storage, reader with two reads and checks, Tax documents desk, season list, reminders | A test client uploads a made-up W-2 from a phone and a preparer checks it |
-| 4. CrossLink hand-off | Jan 4 - Jan 13 | Rung 1 (data sheet and files) for every form; the Chrome extension too if Q1 is Online | A checked document set goes into a CrossLink return without anyone reading paper |
-| 4b. Desktop fill helper | Late Jan - Feb | Only if Q1 is Desktop and CrossLink has no import (rung 3): record the screens at the office, build and test the helper | The preparer fills a W-2 screen with one click and the review shows every value right |
-| 5. Security pass and pilot | Jan 11 - Jan 22 | Independent security review, restore test, made-up-document dry run at the office, then real clients | Universal Agency uses it on real returns |
-| 6. Desks on real data | Feb - Mar | Renewals, Service, Bills on the server; import of their policies and carriers; one client page; cross-sell; client portal | The whole desk runs on their data |
+| 0. Foundation | done Nov 28 | Scaffold, legacy demos, scripts, contracts | Full check passes |
+| 1. Backend and staff login | Dec 1 - Dec 11 | Schema (work list, transit, connections, activity) with RLS, staff login, desk shell reading the work list, transit store with purge | A staff member signs in; transit data provably expires |
+| 2. Quote calculator live | Dec 7 - Dec 18 | Settings-driven rates, intake API, delivery to the office mailbox (QQCatalyst later), Quote requests on the desk | A test request reaches the mailbox and the work list; the transit copy is gone |
+| 3. Tax upload and reader | Dec 14 - Jan 8 | Upload links, client page EN/ES, reader on every form, checklist, Tax documents desk | A test client uploads a made-up W-2 and a preparer checks it |
+| 4. CrossLink hand-off | Jan 4 - Jan 13 | Data sheet for every form; extension if Online | Numbers into a CrossLink return, then the document is deleted |
+| 5. Security pass and pilot | Jan 11 - Jan 22 | Independent review, restore test, dry run with made-up documents, then real clients | Universal Agency uses it on real returns |
+| 6. Email scan and QQCatalyst | Feb - Mar | Mailbox connector and sorting, QQCatalyst connector (read, notes and tasks), Renewals, Applications, Service and Bills desks on live reads, browser helper for BTIS/carrier forms | The insurance desks run on their real mail and QQCatalyst with nothing copied |
+| 6b. Desktop fill helper | Late Jan - Feb | Only if Q1 is Desktop and no CrossLink import exists | One-click fill reviewed by the preparer |
 
 ## Open questions
-Michael answers these with the office. Each has a default so work does not stop. The ones that block a phase are marked.
-
 | # | Question | Default until answered |
 |---|---|---|
-| Q1 | **CrossLink Desktop (1040) or CrossLink Online?** Which year's version? (decides extension vs Windows helper) | Rung 1 only until answered |
-| Q2 | Do clients use TaxPassApp.com today? We will ask them to send documents through our page instead and keep TaxPass for signatures and refund status; is the office fine with that? | Our upload page |
-| Q3 | Do their tax clients need Spanish? | Our pages in English and Spanish |
-| Q4 | **Ask CrossLink support (800-345-4337):** is there a partner or developer program, an API, or an import file format for W-2/1099 data? Does their Zapier app have any action that writes into CrossLink? Can Desktop attach files to the Document Archive from a folder? | Assume no; rung 1, then 2a or 2b |
-| Q5 | Which agency management system and carriers do they use? Where would the renewals list come from? | Desks keep sample data until Phase 6 |
-| Q6 | Who runs their website; can we add one script tag or a subdomain? | A link to `/q/universal` |
-| Q7 | How long to keep document photos after hand-off? | 30 days |
-| Q8 | Staff names, roles, who checks documents | One owner login to start |
-| Q9 | Calculator prices: published-average sample tables, or ranges they give per carrier? | Sample tables, marked as a ballpark |
-| Q10 | Package price; is the calculator or upload also sold alone? | Michael decides; nothing in code depends on it |
-| Q11 | Zero data retention: will Michael request it from Anthropic for this product's workspace? | Requested before the first real document; made-up documents only until then |
-
-## After launch
-- Point outreach demo links (`INSURANCE_DEMO_BASE`, `TAX_DEMO_URL`) at the new demo office; update Citadel's pitch notes
-  so insurance and tax read as one package. For CrossLink offices, pitch a checked read of every form, the front door,
-  the season list and the insurance link; never claim a CrossLink integration (there is no API; we fill its screens).
-- Add `CrossLink` to the outreach guardrail's list of tax software names.
-- DMV: a third public piece (document checklist and upload) fits the same pattern if they want it.
-- Voice agent pairing: a missed call books a quote appointment on the same Quote requests desk.
+| Q1 | **CrossLink Desktop or Online?** | Data sheet only |
+| Q2 | Ask CrossLink support (800-345-4337): API, partner program, import format, Zapier actions, folder import | Assume none |
+| Q3 | Do their tax clients need Spanish? Are they fine moving uploads from TaxPass to our page (TaxPass stays for signatures)? | Our page, EN/ES |
+| Q4 | **Office email: Google Workspace or Microsoft 365?** Their admin approves our read access (for Google, an app inside their own Workspace avoids Google's public-app review) | No email scan until set up |
+| Q5 | **QQCatalyst API access:** does the agency's QQCatalyst plan include API access, or do we apply to Vertafore's partner program (Vertafore 800-444-4813)? What can it write (notes, tasks, prospects, attachments)? | Read nothing from QQCatalyst; deep links only; quote requests to the mailbox |
+| Q6 | BTIS and the carriers they use: which portals; do the portals' terms allow a browser helper to fill forms? | No portal filling until checked |
+| Q7 | How long to keep closed work-list rows and the activity log? | 12 months and 3 years |
+| Q8 | Zero data retention requested from Anthropic for this workspace? | Made-up documents only until then |
+| Q9 | Calculator prices: sample tables or their own ranges? | Sample tables, marked as a ballpark |
+| Q10 | Staff names and roles; who checks tax documents | One owner login to start |
+| Q11 | Package price | Michael decides |
 
 ## Sources (checked Nov 28, 2026)
-- CrossLink TaxPassApp.com job aid: https://crosslinktax.com/wp-content/uploads/2025/01/2025_CrossLink_TaxPass_Mobile_Site_Job_Aid.pdf
-- CrossLink Agent Intelligence: https://www.crosslinktax.com/ai/
-- CrossLink Zapier page: https://www.crosslinktax.com/zapier/ and integrations: https://www.crosslinktax.com/integrations/
-- CrossLink workflow article: https://www.crosslinktax.com/blog/how-to-automate-multi-client-tax-workflows/
-- CrossLink Document Archive (delete scanned documents): https://crosslinktax.atlassian.net/wiki/spaces/CSC/pages/1869286028
-- CrossLink 2025 manual: https://www.crosslinktax.com/wp-content/uploads/2024/12/2025_CrossLink_Manual.pdf
-- CrossLink 2025 tutorials: https://www.crosslinktax.com/wp-content/uploads/2024/12/2025_CrossLink_Tutorials.pdf
-- CrossLink products (integrations listed): https://www.crosslinktax.com/products/
-- SmartWiz, a third party filling CrossLink Online by Chrome extension: https://smartwiz.ai/guides/ai-tax-prep-crosslink-online
+- CrossLink: TaxPass job aid https://crosslinktax.com/wp-content/uploads/2025/01/2025_CrossLink_TaxPass_Mobile_Site_Job_Aid.pdf ·
+  Agent Intelligence https://www.crosslinktax.com/ai/ · Zapier https://www.crosslinktax.com/zapier/ ·
+  products https://www.crosslinktax.com/products/ · 2025 manual and tutorials (crosslinktax.com/wp-content/uploads/2024/12/) ·
+  SmartWiz https://smartwiz.ai/guides/ai-tax-prep-crosslink-online
+- QQCatalyst integrations: Azuqua connector reference https://learn.azuqua.com/connector-reference/qqcatalyst ·
+  Levitate https://help.levitate.ai/article/111-levitate-qqcatalyst-integration · Sonant https://www.sonant.ai/integrations/qqcatalyst ·
+  Sembley https://intercom.help/sembley/en/articles/14465331-qqcatalyst-integration · Vertafore QQCatalyst data sheet
+  https://www.vertafore.com/sites/default/files/documents/QQCatalyst%20data%20sheet.pdf
+- BTIS: portal and integrations (Ask Kodiak, Appulate, IVANS), no public API found:
+  https://www.globenewswire.com/news-release/2021/05/25/2235781/0/en/btis-adopts-ask-kodiak-platform-for-appetite-and-eligibility.html ·
+  https://www.insurancejournal.com/services/newswire/2018/02/12/480045.htm · https://marketplace.btisinc.com/norbieLink/

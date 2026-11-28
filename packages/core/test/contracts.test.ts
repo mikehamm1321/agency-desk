@@ -125,3 +125,24 @@ describe("desk and tax views", () => {
     expect(UploadStart.safeParse({ ...ok, mimeType: "application/zip" }).success).toBe(false);
   });
 });
+
+describe("work list (facilitator principle)", async () => {
+  const { WorkItem, TRANSIT_MAX_DAYS } = await import("../src/index.ts");
+  const item = {
+    id: uuid, type: "tax_season", status: "waiting_on_client", label: "Sample Client", language: "es", dueOn: null,
+    assignee: null, nextStep: "W-2 from Sample Employer", refs: [{ system: "crosslink", kind: "return", externalId: "R-1" }],
+    checklist: [{ id: uuid, expected: "W-2", from: "Sample Employer", status: "expected", updatedAt: "2027-01-05T10:00:00Z" }],
+    amountDueCents: null, createdAt: "2027-01-02T10:00:00Z", closedAt: null,
+  };
+  it("accepts a work item that points at records elsewhere", () => {
+    expect(WorkItem.safeParse(item).success).toBe(true);
+  });
+  it("has no place for copied record details, amounts on checklists or tax IDs", () => {
+    expect(WorkItem.safeParse({ ...item, ssn: "900-00-0000" }).success).toBe(false);
+    expect(WorkItem.safeParse({ ...item, policy: { premium: 1200 } }).success).toBe(false);
+    expect(WorkItem.safeParse({ ...item, checklist: [{ ...item.checklist[0], amount: "52,340.18" }] }).success).toBe(false);
+  });
+  it("keeps transit short", () => {
+    expect(Math.max(...Object.values(TRANSIT_MAX_DAYS))).toBeLessThanOrEqual(7);
+  });
+});
