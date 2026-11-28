@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "f69633d04a0e5cbbf6d9e448e1723036fa932335ad513689024e1a01050899e6",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "1dd729b43c2d7dae7649e0180e578ac7eec4824bb29e5d1e95e263dac71764a6",
+  "schemaHash": "464152dc543b3e4d61b4d612e2f1f4bc23d8f20685be9bead128f6f33f53ece4",
+  "formType": "1099-DIV",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_f69633d04a0e5cbbf6d9",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-DIV\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Mirasol Wealth Management Inc.\\n5720 Vista Encantada Way Apt 37\\nBoise, ID 83702\",\"issuerTin\":\"07-1347975\",\"recipientName\":\"Oksana T Whitcombe\",\"recipientAddress\":\"271 Willowmere Rd\\nBoise, ID 83702\",\"recipientTin\":\"076-00-2680\",\"accountNumber\":null,\"box1a\":\"731.33\",\"box1b\":\"614.32\",\"box2a\":null,\"box2b\":null,\"box2c\":null,\"box2d\":null,\"box2e\":null,\"box2f\":null,\"box3\":\"179.20\",\"box4\":null,\"box5\":\"51.19\",\"box6\":null,\"box7\":null,\"box8\":null,\"box9\":null,\"box10\":null,\"box11\":false,\"box12\":null,\"box13\":null},\"groups\":{\"states\":[{\"state\":\"ID\",\"stateId\":\"ID0026529\",\"box16\":null},{\"state\":\"CA\",\"stateId\":\"908-8783-6\",\"box16\":\"21.95\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 809,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

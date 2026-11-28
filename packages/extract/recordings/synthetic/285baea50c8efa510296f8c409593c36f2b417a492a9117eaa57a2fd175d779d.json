@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "285baea50c8efa510296f8c409593c36f2b417a492a9117eaa57a2fd175d779d",
+ "synthetic": true,
+ "scenario": "read2_refusal",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "3b0555417908cebd1a0019c3a5bcbffe6e271468e8f5cb5614d410cdfaf8b7f7",
+  "schemaHash": "8cd35c9330c166b57bdacb3dde3e190a87bf73d8c9ee023aebd92384935a47dd",
+  "formType": "1095-A",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_285baea50c8efa510296",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1095-A\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"marketplaceId\":\"CA-75*-70501\",\"policyNumber\":\"99783992\",\"issuerName\":\"Granite Arch Care Plan Inc.\",\"recipientName\":\"Itzel Pérez Márquez\",\"recipientTin\":\"918-46-3755\",\"recipientDob\":\"09/22/1964\",\"spouseName\":\"Ronan C Pérez Márquez\",\"spouseTin\":\"370-00-9968\",\"spouseDob\":\"05/14/2003\",\"policyStart\":\"01/01/2026\",\"policyEnd\":\"09/30/2026\",\"recipientAddress\":\"4931 Camino Lucero Ln\\nGilroy, CA 95020\"},\"groups\":{\"coveredIndividuals\":[{\"name\":\"Itzel Pérez Márquez\",\"tin\":\"918-46-3755\",\"dob\":\"09/22/1964\",\"coverageStart\":\"01/01/2026\",\"coverageEnd\":\"09/30/2026\"},{\"name\":\"Ronan C Pérez Márquez\",\"tin\":\"370-00-9968\",\"dob\":\"05/14/2003\",\"coverageStart\":\"01/01/2026\",\"coverageEnd\":\"09/30/2026\"},{\"name\":\"Inés C Pérez Márquez\",\"tin\":\"927-46-8061\",\"dob\":\"05/05/2025\",\"coverageStart\":\"01/01/2026\",\"coverageEnd\":\"09/30/2026\"}],\"months\":[{\"month\":\"1\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"2\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"3\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"4\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"5\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"6\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"7\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"8\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"9\",\"premium\":\"796.54\",\"slcsp\":\"1,041.49\",\"advancePtc\":\"211.52\"},{\"month\":\"13\",\"premium\":\"7,168.86\",\"slcsp\":\"9,373.41\",\"advancePtc\":\"1,903.68\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 1072,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

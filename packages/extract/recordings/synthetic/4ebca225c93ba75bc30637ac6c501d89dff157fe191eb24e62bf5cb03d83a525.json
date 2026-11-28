@@ -1,0 +1,48 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "4ebca225c93ba75bc30637ac6c501d89dff157fe191eb24e62bf5cb03d83a525",
+ "synthetic": true,
+ "scenario": "read2_refusal",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "3b0555417908cebd1a0019c3a5bcbffe6e271468e8f5cb5614d410cdfaf8b7f7",
+  "schemaHash": "8cd35c9330c166b57bdacb3dde3e190a87bf73d8c9ee023aebd92384935a47dd",
+  "formType": "1095-A",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_4ebca225c93ba75bc306",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   }
+  ],
+  "stop_reason": "refusal",
+  "stop_details": {
+   "type": "refusal",
+   "category": null,
+   "explanation": null
+  },
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 600,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

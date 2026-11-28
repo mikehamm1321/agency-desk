@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "50bfc3ba8ba791912e06557d78accba9b90591c24e3ce192fc460599a1b6e6fb",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-28.1",
+  "promptHash": "f5959bbab50e0433ed8015067f4eb7a3125d77816c1af9046ae31b55032f7295",
+  "fileHash": "e30d202b2728fd88b1011b0989faf6f41d07e6cb7e26d1d8a091f5dbc37d0c1e",
+  "schemaHash": "6d36959ac29e39152a78f53c7510197ac328a14c4de206dcc4eef8cffb5ada82",
+  "formType": "W-2",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_50bfc3ba8ba791912e06",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"W-2\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"employeeTin\":\"***-**-6648\",\"employerEin\":\"07-3803796\",\"employerName\":\"Brindlewood Bakery & Café\\n5656 Quenby Blvd\\nReno, NV 89501\",\"controlNumber\":null,\"employeeName\":\"Begoña P Pérez Ramírez\",\"employeeAddress\":\"2927 Ralston Glen Way\\nWatsonville, CA 95076\",\"box1\":\"16,373.27\",\"box2\":\"3,438.39\",\"box3\":\"17,788.24\",\"box4\":\"851.91\",\"box5\":\"17,788.24\",\"box6\":\"257.93\",\"box7\":null,\"box8\":null,\"box10\":null,\"box11\":null,\"box13Statutory\":false,\"box13Retirement\":true,\"box13SickPay\":false},\"groups\":{\"box12\":[{\"code\":\"G\",\"amount\":\"1,414.97\"},{\"code\":\"DD\",\"amount\":\"7,319.44\"},{\"code\":\"TP\",\"amount\":\"1,129.90\"}],\"box14a\":[{\"label\":\"CASDI\",\"amount\":\"231.25\"},{\"label\":\"VPDI\",\"amount\":\"90.76\"}],\"box14b\":[{\"code\":\"105\"}],\"states\":[{\"state\":\"CA\",\"stateId\":\"881-6607-1\",\"box16\":\"16,373.27\",\"box17\":\"360.21\",\"box18\":null,\"box19\":null,\"locality\":null}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 863,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}
