@@ -1,10 +1,12 @@
 // /u/new/<office>: a new client gives name, phone, email and language, and gets a link to send documents through.
 // The office confirms the new client before anyone reads those documents (lib/upload/store.ts, THE NEW-CLIENT RULE).
+// Language: ?lang=, then the language cookie, then the browser's Accept-Language (pageLanguage).
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { OfficeSlug } from "@agency/core/contracts";
 import { NewClientForm } from "@/components/upload/NewClientForm";
-import { parseLanguage } from "@/lib/upload/copy";
+import { LANG_COOKIE, pageLanguage } from "@/lib/quote/copy";
 import { tryUploadDeps } from "@/lib/upload/server";
 import { LinkGone } from "@/components/upload/LinkGone";
 
@@ -21,6 +23,11 @@ export default async function NewClientPage({ params, searchParams }: Props) {
   const slug = (await params).office;
   const office = OfficeSlug.safeParse(slug).success ? await store.officeBySlug(slug) : null;
   if (!office) notFound();
-  const lang = (await searchParams).lang;
-  return <NewClientForm office={office.slug} officeName={office.name} initialLang={parseLanguage(Array.isArray(lang) ? lang[0] : lang) ?? "en"} />;
+  const q = (await searchParams).lang;
+  const lang = pageLanguage({
+    query: Array.isArray(q) ? q[0] : q,
+    cookie: (await cookies()).get(LANG_COOKIE)?.value,
+    accept: (await headers()).get("accept-language"),
+  });
+  return <NewClientForm office={office.slug} officeName={office.name} initialLang={lang} />;
 }

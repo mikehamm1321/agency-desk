@@ -19,7 +19,7 @@ test("the embed script on a plain page shows the calculator and resizes it", asy
   const first = await frameHeights(page);
 
   await calc.locator('[data-line="auto"]').click();
-  await calc.getByRole("button", { name: "Ver mi estimado" }).click();
+  await calc.getByRole("button", { name: "Ver mi precio aproximado" }).click();
   await expect(calc.getByTestId("range")).toBeVisible();
   await expect.poll(async () => (await frameHeights(page)) - (await contentHeight(page)), { timeout: 10_000 }).toBe(0);
   expect(await frameHeights(page)).not.toBe(first);

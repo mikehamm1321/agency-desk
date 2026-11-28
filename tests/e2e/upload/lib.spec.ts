@@ -1,7 +1,7 @@
 // The upload's server logic, run in Node by Playwright against a fresh in-memory store (the app has no unit runner).
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
-import { COPY } from "../../../apps/web/src/lib/upload/copy.ts";
+import { COPY, formLabel } from "../../../apps/web/src/lib/upload/copy.ts";
 import { DEMO_OFFICE, DEMO_TOKENS } from "../../../apps/web/src/lib/upload/demo-data.ts";
 import { sniffType } from "../../../apps/web/src/lib/upload/filetype.ts";
 import { handleLinkVisit, handleNewClient, handleUpload, type UploadDeps } from "../../../apps/web/src/lib/upload/handler.ts";
@@ -254,18 +254,42 @@ test("a failed write leaves no reservation behind", async () => {
   expect(s.inspect().uploads).toHaveLength(0);
 });
 
-test("copy covers both languages with the same keys, no em dashes, and the agreed dead-link line", () => {
+test("copy covers both languages with the same keys, no em dashes, one name for the agency, and a next step on every error", () => {
   expect(Object.keys(COPY.es).sort()).toEqual(Object.keys(COPY.en).sort());
   expect(Object.keys(COPY.es.errors).sort()).toEqual(Object.keys(COPY.en.errors).sort());
   for (const lang of ["en", "es"] as const) {
     const c = COPY[lang];
-    const all = JSON.stringify(c) + c.privacy("X") + c.pending("X") + c.newP("X") + c.fileLabel(1, true) + c.fileLabel(2, false);
+    const errors = Object.values(c.errors).map((e) => e("X"));
+    const all = JSON.stringify(c) + c.privacy("X") + c.pending("X") + c.newP("X") + c.fileLabel(1, true) + c.fileLabel(2, false) + errors.join(" ");
     expect(all).not.toContain("—");
     expect(all).not.toContain("–");
+    // "the agency" / "la agencia" (or its name), never "your office", "tax office" or "oficina".
+    expect(all).not.toMatch(/your office|tax office|the office|oficina/i);
+    // Every error says what to do next.
+    for (const e of errors) expect(e, e).toMatch(lang === "es" ? /Pídale|Envíe|Pruebe|intente de nuevo|Intente de nuevo|llame/ : /Ask|Send|Try|try again/);
   }
-  expect(COPY.en.goneP).toBe("This link no longer works. Ask your tax office for a new one.");
-  expect(COPY.en.errors.link_gone).toBe(COPY.en.goneP);
-  expect(COPY.es.errors.link_gone).toBe(COPY.es.goneP);
+  // A dead link: the page cannot know the agency, so it says "the agency"; the new-client form names it.
+  expect(COPY.en.goneH).toBe("This link no longer works");
+  expect(COPY.en.goneP).toBe("Ask the agency that sent it for a new link.");
+  expect(COPY.es.goneP).toBe("Pida un enlace nuevo a la agencia que se lo mandó.");
+  expect(COPY.en.errors.link_gone("Sample Tax Office")).toBe("This link no longer works. Ask Sample Tax Office for a new one.");
+  expect(COPY.es.errors.link_gone("Sample Tax Office")).toBe("Este enlace ya no funciona. Pídale uno nuevo a Sample Tax Office.");
+  expect(COPY.en.errors.server_error("Sample Tax Office")).toContain("If it keeps happening, call Sample Tax Office.");
+  expect(COPY.es.errors.network("Sample Tax Office")).toContain("Si sigue pasando, llame a Sample Tax Office.");
+  // Nothing promises that no more is needed.
+  expect(COPY.en.doneNote).toContain("The agency will tell you if it needs anything else.");
+  expect(COPY.es.doneNote).toContain("La agencia le avisará si necesita algo más.");
+});
+
+test("form codes get a plain label in each language; the code itself is kept", () => {
+  expect(formLabel("W-2", "en")).toBe("wages from your employer");
+  expect(formLabel("w2", "es")).toBe("sueldos de su empleador");
+  expect(formLabel("1099-NEC", "en")).toBe("pay for contract work");
+  expect(formLabel("1099 nec", "es")).toBe("pago por trabajo independiente");
+  expect(formLabel("1099-INT", "es")).toBe("intereses del banco");
+  expect(formLabel("1098", "es")).toBe("intereses de la hipoteca");
+  expect(formLabel("1098-T", "en")).toBe("college tuition");
+  expect(formLabel("Letter from the county", "en")).toBeNull();
 });
 
 test("visiting a working link sets the upload cookie and redirects to /u/s; a dead one redirects to /u/gone and sets nothing", async () => {

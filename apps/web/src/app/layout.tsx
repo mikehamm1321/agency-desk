@@ -8,9 +8,13 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// <html lang> starts as English (the desk is English only). The public pages choose their language on the server
+// for each request (?lang=, the language cookie, then Accept-Language; lib/quote/copy.ts pageLanguage) and set it
+// here before the first paint with an inline script (components/quote/HtmlLang.tsx): a layout cannot read ?lang= or
+// know which page it wraps. suppressHydrationWarning is for that one attribute only; it does not reach the children.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

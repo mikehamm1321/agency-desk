@@ -5,8 +5,10 @@ import { bareTest, expect, test } from "./servers.ts";
 import { COPY } from "../../../apps/web/src/lib/upload/copy.ts";
 import { DEMO_TOKENS } from "../../../apps/web/src/lib/upload/demo-data.ts";
 import { FAKE_JPEG, FILE_NAMES, JPEG, MARKERS, PDF, oversize, testIp } from "./files.ts";
+import { recordLangAtFirstPaint } from "../quote/helpers.ts";
 
 const GONE = COPY.en.goneP;
+const OFFICE = "Sample Tax Office";
 
 test.beforeEach(async ({ page }) => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": testIp() });
@@ -54,6 +56,8 @@ test("a valid link shows the office and the checklist, uploads a photo and a PDF
   const items = page.getByTestId("checklist-item");
   await expect(items).toHaveCount(3); // the form marked not needed is left out
   await expect(items.nth(0)).toContainText("W-2");
+  await expect(items.nth(0)).toContainText("W-2 (wages from your employer)");
+  await expect(items.nth(1)).toContainText("1099-NEC (pay for contract work)");
   await expect(items.nth(0)).toContainText("Valley Fresh Produce LLC");
   await expect(items.nth(0)).toContainText(COPY.en.received);
   await expect(items.nth(1)).toContainText("1099-NEC");
@@ -61,7 +65,15 @@ test("a valid link shows the office and the checklist, uploads a photo and a PDF
   await expect(page.getByText("1098")).toHaveCount(0);
 
   await expect(page.getByRole("button", { name: COPY.en.takePhoto })).toBeVisible();
+  await expect(page.getByRole("button", { name: COPY.en.takePhoto })).toHaveAccessibleDescription(COPY.en.hint);
+  await expect(page.getByRole("button", { name: COPY.en.chooseFile })).toHaveAccessibleDescription(COPY.en.hint);
   await expect(page.getByTestId("photo-input")).toHaveAttribute("capture", "environment");
+  // The privacy note comes before the buttons, at body size.
+  expect(await page.getByTestId("privacy-note").evaluate((p) => {
+    const btn = document.querySelector("button[aria-describedby='upload-hint']")!;
+    return !!(p.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING) && parseFloat(getComputedStyle(p).fontSize) >= 14;
+  })).toBe(true);
+  await expect(page.getByTestId("privacy-note")).toHaveText(COPY.en.privacy(OFFICE));
 
   await chooseFile(page, FILE_NAMES.jpeg, "image/jpeg", JPEG, "photo");
   const sent = page.getByTestId("sent-item");
@@ -123,9 +135,21 @@ test("the upload response says only that the file was received", async ({ page }
 test("a wrong file type and an oversize file are refused with plain messages", async ({ page }) => {
   await page.goto(`/u/${DEMO_TOKENS.valid}`);
   await chooseFile(page, "w2-photo.jpg", "image/jpeg", FAKE_JPEG);
-  await expect(page.getByTestId("upload-error")).toHaveText(COPY.en.errors.wrong_type);
+  await expect(page.getByTestId("upload-error")).toHaveText(COPY.en.errors.wrong_type(OFFICE));
+  await expect(page.getByTestId("upload-error")).toHaveAttribute("role", "alert");
+  // Announced once: no live region around the alert as well.
+  expect(await page.getByTestId("upload-error").evaluate((e) => !!e.parentElement?.closest("[aria-live]"))).toBe(false);
   await chooseFile(page, "huge.jpg", "image/jpeg", oversize());
-  await expect(page.getByTestId("upload-error")).toHaveText(COPY.en.errors.too_large);
+  await expect(page.getByTestId("upload-error")).toHaveText(COPY.en.errors.too_large(OFFICE));
+  await expect(page.getByTestId("sent-item")).toHaveCount(0);
+});
+
+test("a file that fails to send says which one, and what to do next", async ({ page }) => {
+  await page.goto(`/u/${DEMO_TOKENS.valid}`);
+  await page.route("**/u/upload", (route) => route.abort("internetdisconnected"));
+  await chooseFile(page, FILE_NAMES.jpeg, "image/jpeg", JPEG, "photo");
+  await expect(page.getByTestId("upload-error")).toHaveText(`${COPY.en.fileLabel(1, false)}: ${COPY.en.errors.network(OFFICE)}`);
+  await expect(page.getByTestId("upload-error")).toContainText(`call ${OFFICE}`);
   await expect(page.getByTestId("sent-item")).toHaveCount(0);
 });
 
@@ -150,10 +174,14 @@ test("expired, revoked, used-up, unknown and malformed links all look the same",
 });
 
 test("Spanish: a Spanish link opens in Spanish, ?lang=es works, and the toggle switches", async ({ page }) => {
+  const firstLang = await recordLangAtFirstPaint(page);
   await page.goto(`/u/${DEMO_TOKENS.spanish}`);
   await expect(page.getByRole("heading", { name: COPY.es.hello })).toBeVisible();
   await expect(page.getByRole("button", { name: COPY.es.takePhoto })).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("lang", "es");
+  expect(await firstLang()).toBe("es");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByTestId("checklist-item").nth(0)).toContainText("W-2 (sueldos de su empleador)");
 
   await page.goto(`/u/${DEMO_TOKENS.valid}?lang=es`);
   await expect(page.getByRole("button", { name: COPY.es.chooseFile })).toBeVisible();
@@ -162,19 +190,49 @@ test("Spanish: a Spanish link opens in Spanish, ?lang=es works, and the toggle s
   await expect(page.getByTestId("sent-item").first()).toContainText(`${COPY.es.fileLabel(1, false)}`);
   await expect(page.getByTestId("sent-item").first()).toContainText(COPY.es.received);
   await page.getByTestId("photo-input").setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: FAKE_JPEG });
-  await expect(page.getByTestId("upload-error")).toHaveText(COPY.es.errors.wrong_type);
+  await expect(page.getByTestId("upload-error")).toHaveText(COPY.es.errors.wrong_type(OFFICE));
 
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.getByRole("button", { name: COPY.en.chooseFile })).toBeVisible();
-  await expect(page.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "English", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "English", exact: true })).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("button", { name: "Español", exact: true })).toHaveAttribute("lang", "es");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("touch targets on the upload and new-client pages are at least 44px, with nothing scrolling sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  for (const path of [`/u/${DEMO_TOKENS.valid}`, "/u/new/demo", "/u/new/demo?lang=es"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const small = await page.locator("button:visible, select:visible, input:visible").evaluateAll((els) =>
+      els.map((e) => { const r = e.getBoundingClientRect(); return { e: (e.textContent || (e as HTMLInputElement).name).trim(), h: r.height, w: r.width }; })
+        .filter((x) => x.h < 44 || x.w < 44));
+    expect(small, path).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});
+
+test("control borders on the upload pages use the --control token, not the faint divider", async ({ page }) => {
+  await page.goto("/u/new/demo");
+  const [control, border] = await page.locator("#nc-name").evaluate((el) => [
+    getComputedStyle(document.documentElement).getPropertyValue("--control").trim(),
+    getComputedStyle(el).borderTopColor,
+  ]);
+  expect(control).toMatch(/^#[0-9a-f]{6}$/i);
+  const hex = (c: string) => `#${c.match(/\d+/g)!.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+  expect(hex(border)).toBe(control.toLowerCase());
 });
 
 test("a new client signs up, lands on their own link, and their upload is received and held", async ({ page }) => {
   await page.goto("/u/new/demo");
   await expect(page.getByRole("heading", { name: COPY.en.newH })).toBeVisible();
+  await expect(page.getByTestId("required-note")).toHaveText(COPY.en.required);
   await page.getByRole("button", { name: COPY.en.continue }).click();
   await expect(page.getByText(COPY.en.errName)).toBeVisible();
   await expect(page.getByText(COPY.en.errPhone)).toBeVisible();
+  await expect(page.getByLabel(COPY.en.name)).toBeFocused();
+  await expect(page.getByLabel(COPY.en.phone)).toHaveAccessibleDescription(`Error: ${COPY.en.errPhone}`);
 
   await page.getByLabel(COPY.en.name).fill("Sam Example");
   await page.getByLabel(COPY.en.phone).fill("(831) 555-0100");
@@ -196,13 +254,43 @@ test("a new client signs up, lands on their own link, and their upload is receiv
   expect(await pageText(page)).not.toContain("Sam Example");
 });
 
+test("a new-client send that fails names the agency and says what to do", async ({ page }) => {
+  await page.goto("/u/new/demo");
+  await page.route("**/api/upload/new-client", (route) => route.abort("internetdisconnected"));
+  await page.getByLabel(COPY.en.name).fill("Sam Example");
+  await page.getByLabel(COPY.en.phone).fill("(831) 555-0100");
+  await page.getByRole("button", { name: COPY.en.continue }).click();
+  await expect(page.getByTestId("new-client-error")).toHaveText(COPY.en.errors.network(OFFICE));
+});
+
 test("the new-client page in Spanish, and an unknown office", async ({ page }) => {
+  const firstLang = await recordLangAtFirstPaint(page);
   await page.goto("/u/new/demo?lang=es");
   await expect(page.getByRole("heading", { name: COPY.es.newH })).toBeVisible();
   await expect(page.getByLabel(COPY.es.phone)).toBeVisible();
+  expect(await firstLang()).toBe("es");
   const res = await page.goto("/u/new/nowhere");
   expect(res?.status()).toBe(404);
   await expect(page.getByText(COPY.en.officeGoneP)).toBeVisible();
+});
+
+test.describe("a Spanish browser (Accept-Language: es-MX)", () => {
+  test.use({ locale: "es-MX", extraHTTPHeaders: { "accept-language": "es-MX,es;q=0.9" } });
+
+  test("the new-client page opens in Spanish, with <html lang> es on first paint", async ({ page }) => {
+    const firstLang = await recordLangAtFirstPaint(page);
+    await page.goto("/u/new/demo");
+    await expect(page.getByRole("heading", { name: COPY.es.newH })).toBeVisible();
+    expect(await firstLang()).toBe("es");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  });
+
+  test("an English link still opens in the link's language", async ({ page }) => {
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": testIp(), "accept-language": "es-MX,es;q=0.9" });
+    await page.goto(`/u/${DEMO_TOKENS.valid}`);
+    await expect(page.getByRole("heading", { name: COPY.en.hello })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
 });
 
 bareTest.describe("a production server with no store configured", () => {

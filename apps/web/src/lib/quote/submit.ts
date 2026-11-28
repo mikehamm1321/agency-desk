@@ -4,9 +4,10 @@ import type { QuoteIntake } from "@agency/core/contracts";
 import { getTurnstileToken } from "../intake/turnstile-client.ts";
 
 /**
- * Kept so the calculator's existing call compiles: the value only satisfies the contract while the request is being
- * built. submitIntake always replaces it with a fresh Turnstile token (getTurnstileToken) before anything is sent.
- * @deprecated the calculator no longer needs it; the lead removes the call from QuoteCalculator.tsx, then this export.
+ * No app code uses this any more: the calculator builds its request with the token from the Turnstile widget in its
+ * contact step (components/quote/Turnstile.tsx, AD-052). Kept only because tests/e2e/intake/lib.spec.ts still
+ * imports it as a placeholder value; submitIntake always replaces the token before anything is sent.
+ * @deprecated remove once tests/e2e/intake/lib.spec.ts no longer imports it (outside AD-052's paths).
  */
 export const turnstileTokenStub = () => "turnstile-pending";
 
