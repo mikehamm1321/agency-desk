@@ -39,7 +39,7 @@ describe("the real app", () => {
     const routeFiles = a.routes.filter((r) => r.kind === "route");
     const counts = { public: 0, demo: 0, staff: 0 };
     for (const e of ROUTES) counts[e.access]++;
-    expect(counts).toEqual({ public: 11, demo: 11, staff: 4 });
+    expect(counts).toEqual({ public: 12, demo: 11, staff: 4 });
     expect(routeFiles.length).toBe(ROUTES.filter((e) => e.kind === "route").length);
   });
   it("no sample URL is reused, and each matches its pattern", () => {

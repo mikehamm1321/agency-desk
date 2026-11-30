@@ -1,17 +1,42 @@
 "use client";
 // The client's phone page for a personal upload link (/u/s). The page never has the token: it is in an httpOnly
-// cookie that only the server reads. The page never shows a file name or anything read from a file.
+// cookie that only the server reads. The page never shows a file name or anything read from a file, except in demo
+// mode for the demo's own sample documents: after one is received, the "What the tax office sees" panel shows what
+// the reader found on it (/api/demo-read). A visitor's own file is never read in the demo.
 import type { Language } from "@agency/core/contracts";
 import { useRef, useState } from "react";
 import { HtmlLang } from "@/components/quote/HtmlLang";
 import { TelText } from "@/components/quote/TelText";
 import { officePhone } from "@/lib/quote/copy";
 import { COPY, formLabel, toUploadError, type UploadError } from "@/lib/upload/copy";
+import { DEMO_COPY } from "@/lib/upload/demo-copy";
+import type { DemoReply } from "@/lib/upload/demo-view";
 import { ACCEPT_ATTR, MAX_UPLOAD_BYTES, SNIFF_BYTES, sniffType, type AcceptedType } from "@/lib/upload/filetype";
-import { SAMPLE_DOCS, type SampleDoc } from "@/lib/upload/samples";
+import type { SampleDoc } from "@/lib/upload/samples";
 import { UPLOAD_PATH } from "@/lib/upload/session";
+import { DemoReadPanel, type DemoReadState } from "./DemoReadPanel";
 import { LangToggle } from "./LangToggle";
 import { LinkGone } from "./LinkGone";
+import { SampleDocs } from "./SampleDocs";
+
+/** The demo's reader (lib/upload/demo-read.ts). */
+const DEMO_READ_PATH = "/api/demo-read";
+/** The reading steps stay on screen at least this long, so a recorded read is seen to happen. */
+const MIN_READING_MS = 2400;
+
+async function demoRead(doc: SampleDoc, blob: Blob): Promise<DemoReply | null> {
+  const form = new FormData();
+  form.append("sample", doc.id);
+  form.append("file", blob, doc.fileName);
+  try {
+    const res = await fetch(DEMO_READ_PATH, { method: "POST", body: form });
+    if (!res.ok) return null;
+    const body = (await res.json()) as DemoReply;
+    return body && Array.isArray(body.documents) ? body : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface ClientChecklistItem {
   id: string;
@@ -63,6 +88,11 @@ export function UploadPage(props: {
   // A new key per error, so the same message twice in a row is announced again.
   const setError = (e: { code: UploadError; file?: { n: number; pdf: boolean } } | null) => setErrorState(e && { ...e, seq: ++errSeq.current });
   const [gone, setGone] = useState(false);
+  /** demo mode: the sample being sent, the office's view of the last sample, and whether an own file was received */
+  const [busy, setBusy] = useState<string | null>(null);
+  const [read, setRead] = useState<DemoReadState | null>(null);
+  const [ownFile, setOwnFile] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const count = useRef(0);
   const photoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -75,37 +105,68 @@ export function UploadPage(props: {
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (file) await send(file);
+    // In the demo a visitor's own file is checked and received like any other, and never read.
+    if (file && (await send(file)) && props.samples) setOwnFile(true);
   }
 
-  /** Demo mode: fetch a committed sample photo and send it exactly like a file the visitor picked. */
+  /** Demo mode: fetch a committed sample photo, send it exactly like a file the visitor picked, then read it. */
   async function onSample(doc: SampleDoc) {
     setError(null);
-    let file: File;
+    setBusy(doc.id);
+    try {
+      let file: File;
+      try {
+        const res = await fetch(doc.src);
+        if (!res.ok) throw new Error("sample");
+        file = new File([await res.blob()], doc.fileName, { type: "image/jpeg" });
+      } catch {
+        return setError({ code: "network" });
+      }
+      if (await send(file)) await readSample(doc, file);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function readSample(doc: SampleDoc, file: Blob) {
+    setRead({ status: "reading", doc });
+    requestAnimationFrame(() => {
+      const el = panel.current;
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    const started = Date.now();
+    const reply = await demoRead(doc, file);
+    const wait = MIN_READING_MS - (Date.now() - started);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    setRead(reply ? { status: "done", doc, reply } : { status: "error", doc });
+  }
+
+  async function retryRead(doc: SampleDoc) {
     try {
       const res = await fetch(doc.src);
       if (!res.ok) throw new Error("sample");
-      file = new File([await res.blob()], doc.fileName, { type: "image/jpeg" });
+      await readSample(doc, await res.blob());
     } catch {
-      return setError({ code: "network" });
+      setRead({ status: "error", doc });
     }
-    await send(file);
   }
 
-  async function send(file: File) {
+  /** True when the file was received. */
+  async function send(file: File): Promise<boolean> {
     setError(null);
-    if (file.size > MAX_UPLOAD_BYTES) return setError({ code: "too_large" });
+    if (file.size > MAX_UPLOAD_BYTES) { setError({ code: "too_large" }); return false; }
     const type = sniffType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
-    if (!type || file.size === 0) return setError({ code: "wrong_type" });
+    if (!type || file.size === 0) { setError({ code: "wrong_type" }); return false; }
     const n = ++count.current;
     const pdf = type === "application/pdf";
     setSent((s) => [...s, { n, pdf, state: "sending", progress: 0 }]);
     const update = (patch: Partial<Sent>) => setSent((s) => s.map((x) => (x.n === n ? { ...x, ...patch } : x)));
     const result = await sendFile(file, type, lang, (progress) => update({ progress }));
-    if (result === null) return update({ state: "received", progress: 100 });
+    if (result === null) { update({ state: "received", progress: 100 }); return true; }
     setSent((s) => s.filter((x) => x.n !== n));
-    if (result === "link_gone") return setGone(true);
+    if (result === "link_gone") { setGone(true); return false; }
     setError({ code: result, file: { n, pdf } });
+    return false;
   }
 
   const anyReceived = sent.some((s) => s.state === "received");
@@ -113,7 +174,8 @@ export function UploadPage(props: {
   const errorText = !error ? "" : `${error.file ? `${c.fileLabel(error.file.n, error.file.pdf)}: ` : ""}${c.errors[error.code](props.officeName, phone)}`;
 
   return (
-    <main lang={lang} className="mx-auto min-h-dvh max-w-md bg-surface sm:my-6 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-rule sm:shadow-lg">
+    <div lang={lang} className={read ? "lg:flex lg:items-start lg:justify-center lg:gap-6 lg:px-6" : undefined}>
+    <main lang={lang} className={`mx-auto min-h-dvh max-w-md bg-surface sm:my-6 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-rule sm:shadow-lg ${read ? "lg:mx-0 lg:w-[28rem] lg:shrink-0" : ""}`}>
       <HtmlLang lang={lang} />
       <header className="flex items-start justify-between gap-3 bg-ink px-4 py-4 text-white">
         <div className="min-w-0">
@@ -143,19 +205,7 @@ export function UploadPage(props: {
           <p id="upload-hint" className="m-0 text-sm text-muted">{c.hint}</p>
         </div>
 
-        {props.samples && (
-          <section aria-labelledby="sample-h" className="grid gap-2 rounded-xl border border-dashed border-control px-3 py-3" data-testid="sample-docs">
-            <h2 id="sample-h" className="m-0 text-base font-semibold text-text">{c.sampleH}</h2>
-            <p className="m-0 text-sm text-muted">{c.sampleHint}</p>
-            <div className="flex flex-wrap gap-2">
-              {SAMPLE_DOCS.map((d) => (
-                <button key={d.form} type="button" className="min-h-11 rounded-xl border border-control bg-surface px-3 text-sm font-semibold text-text" onClick={() => onSample(d)}>
-                  {c.sampleButton(d.form)}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+        {props.samples && <SampleDocs lang={lang} busy={busy} onSend={onSample} />}
 
         {/* role="alert" announces it once; no aria-live wrapper as well, or it is read twice. */}
         {error && (
@@ -183,6 +233,7 @@ export function UploadPage(props: {
               ))}
             </ul>
             {anyReceived && <p className="m-0 text-sm text-muted" data-testid="done-note">{c.doneNote}</p>}
+            {ownFile && <p className="m-0 text-sm text-muted" data-testid="own-file-note">{DEMO_COPY[lang].ownFile}</p>}
           </section>
         )}
 
@@ -211,6 +262,12 @@ export function UploadPage(props: {
         </section>
       </div>
     </main>
+    {read && (
+      <div ref={panel} className="sm:mx-auto sm:mb-6 sm:max-w-3xl lg:mx-0 lg:my-6 lg:min-w-0 lg:max-w-4xl lg:flex-1">
+        <DemoReadPanel lang={lang} state={read} onRetry={() => retryRead(read.doc)} />
+      </div>
+    )}
+    </div>
   );
 }
 

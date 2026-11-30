@@ -1,0 +1,155 @@
+{
+ "format": "agency-demo-recording/1",
+ "synthetic": true,
+ "note": "Synthetic replies built from the sample's printed values by build.ts. Not model output; no API was called.",
+ "sample": "1099-nec",
+ "file": "1099-nec.jpg",
+ "sha256": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
+ "bytes": 104682,
+ "recordings": [
+  {
+   "format": "agency-extract-recording/1",
+   "key": "84487e362429a18f7899316e197350259e59d67ea45e3af4ba0097f8e1041193",
+   "synthetic": true,
+   "scenario": "demo_sample_clean",
+   "recordedAt": "2026-11-30T00:00:00.000Z",
+   "meta": {
+    "purpose": "classify",
+    "model": "claude-opus-5-5",
+    "promptVersion": "reader-2026-11-28.1",
+    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
+    "schemaHash": "9cd2471b2074f39f90be1aadcecf7c3d39e4c7082c98d7c0d25c78d7908273cf",
+    "formType": null,
+    "page": 0,
+    "readIndex": 0,
+    "maxTokens": 16000
+   },
+   "message": {
+    "id": "msg_synthetic_84487e362429a18f7899",
+    "type": "message",
+    "model": "claude-opus-5-5",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "synthetic"
+     },
+     {
+      "type": "text",
+      "text": "{\"pages\":[{\"page\":1,\"formType\":\"1099-NEC\",\"copies\":1}]}",
+      "citations": null
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "usage": {
+     "input_tokens": 1050,
+     "output_tokens": 616,
+     "cache_creation_input_tokens": 1600,
+     "cache_read_input_tokens": 0
+    },
+    "role": "assistant",
+    "stop_sequence": null,
+    "container": null,
+    "context_management": null
+   }
+  },
+  {
+   "format": "agency-extract-recording/1",
+   "key": "90d278c36752969d3509b31fe5ba9571ec4cc3ae3bf8a7078b4b2025831c5a67",
+   "synthetic": true,
+   "scenario": "demo_sample_clean",
+   "recordedAt": "2026-11-30T00:00:00.000Z",
+   "meta": {
+    "purpose": "read",
+    "model": "claude-opus-5-5",
+    "promptVersion": "reader-2026-11-28.1",
+    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
+    "schemaHash": "164bc5f297d580c117426f475ef768d03e6d30e87e72d1a2aae1f33ff3d7dc73",
+    "formType": "1099-NEC",
+    "page": 1,
+    "readIndex": 1,
+    "maxTokens": 16000
+   },
+   "message": {
+    "id": "msg_synthetic_90d278c36752969d3509",
+    "type": "message",
+    "model": "claude-opus-5-5",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "synthetic"
+     },
+     {
+      "type": "text",
+      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":null,\"box1d\":null,\"box2\":false,\"box3\":null,\"box4\":null},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":null,\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
+      "citations": null
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "usage": {
+     "input_tokens": 1600,
+     "output_tokens": 755,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 1600
+    },
+    "role": "assistant",
+    "stop_sequence": null,
+    "container": null,
+    "context_management": null
+   }
+  },
+  {
+   "format": "agency-extract-recording/1",
+   "key": "e6d1b6345a6d9acb142752caeaca37d4cfbcc97c8e3485e8e7026a7862452473",
+   "synthetic": true,
+   "scenario": "demo_sample_clean",
+   "recordedAt": "2026-11-30T00:00:00.000Z",
+   "meta": {
+    "purpose": "read",
+    "model": "claude-opus-5-5",
+    "promptVersion": "reader-2026-11-28.1",
+    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
+    "schemaHash": "164bc5f297d580c117426f475ef768d03e6d30e87e72d1a2aae1f33ff3d7dc73",
+    "formType": "1099-NEC",
+    "page": 1,
+    "readIndex": 2,
+    "maxTokens": 16000
+   },
+   "message": {
+    "id": "msg_synthetic_e6d1b6345a6d9acb1427",
+    "type": "message",
+    "model": "claude-opus-5-5",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "synthetic"
+     },
+     {
+      "type": "text",
+      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":null,\"box1d\":null,\"box2\":false,\"box3\":null,\"box4\":null},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":null,\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
+      "citations": null
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "usage": {
+     "input_tokens": 1600,
+     "output_tokens": 755,
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 1600
+    },
+    "role": "assistant",
+    "stop_sequence": null,
+    "container": null,
+    "context_management": null
+   }
+  }
+ ]
+}

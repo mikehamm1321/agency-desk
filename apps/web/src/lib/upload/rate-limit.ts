@@ -54,3 +54,23 @@ export function clientIp(headers: Headers): string {
     ?? pick(headers.get("x-real-ip"))
     ?? "unknown";
 }
+
+export interface DailyCap {
+  /** Counts one use for today (UTC); false when today's uses are spent. */
+  take(now: Date): boolean;
+}
+
+/** A per-process cap per UTC day (the demo reader's live reads, demo-read.ts). */
+export function createDailyCap(limit: number): DailyCap {
+  let day = "";
+  let used = 0;
+  return {
+    take(now) {
+      const d = now.toISOString().slice(0, 10);
+      if (d !== day) { day = d; used = 0; }
+      if (used >= limit) return false;
+      used += 1;
+      return true;
+    },
+  };
+}
