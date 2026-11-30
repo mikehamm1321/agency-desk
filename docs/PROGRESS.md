@@ -8,6 +8,10 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
   AD-033 quote requests desk and one home over five desks; AD-034 desk polish (topic, tax counts); AD-040 upload page;
   AD-042 tax desk; AD-043 CrossLink sheet; AD-044 security tests; AD-051/052 Spanish and accessibility; AD-053 agency
   phone. Check: 621 unit tests, RLS suite (migrations 0001-0011), build, about 380 browser tests on desktop and phone.
+- **Demo online (2026-11-30):** https://agency-desk-demo-henna.vercel.app (Vercel project `agency-desk-demo`, team
+  par-snap, env `AGENCY_DEMO=1` only, no keys; sample office, nothing emailed or kept). Deployed from this branch with
+  target production through the Vercel API; pushes to the branch make preview deployments, so redeploy the production
+  demo the same way after changes.
 - **Nothing running.** No worktrees open.
 - **Next, each blocked on Michael:**
   - Supabase projects (K2): AD-023 staff login with two-step sign-in; AD-041 real stores (transit bucket and records,
