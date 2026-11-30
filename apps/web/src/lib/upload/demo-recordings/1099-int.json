@@ -9,15 +9,15 @@
  "recordings": [
   {
    "format": "agency-extract-recording/1",
-   "key": "f0dd262f787c795c83224c5ce6878014c6e440402ffb0bde466c03f5ce29f77b",
+   "key": "cbb19795aadda954bf3d2ebe1e9e2ed60b8f736ff12c098a2491a0bd3b1aeb35",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "classify",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "75534eab4a3b2d04852fcd84117b2f7656e2737cefda15f34616eb5ab590c142",
     "schemaHash": "9cd2471b2074f39f90be1aadcecf7c3d39e4c7082c98d7c0d25c78d7908273cf",
     "formType": null,
@@ -26,7 +26,7 @@
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_f0dd262f787c795c8322",
+    "id": "msg_synthetic_cbb19795aadda954bf3d",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -57,24 +57,24 @@
   },
   {
    "format": "agency-extract-recording/1",
-   "key": "126ea618377b0ae22e0dfe5c9980acfd0c23e4899296742ca1108250f471092d",
+   "key": "3a0145ef4c184e3c162ac120b95d604c8bd47e492cc4b275782d9c02a4f45134",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "read",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "75534eab4a3b2d04852fcd84117b2f7656e2737cefda15f34616eb5ab590c142",
-    "schemaHash": "10e81cd79f760578df3e62197947076cf2ec775453e0206bc19f626ecfe45596",
+    "schemaHash": "ca139af37b812c3f84c7bb27ad384df42c95db966735140a2406dec69f334f7e",
     "formType": "1099-INT",
     "page": 1,
     "readIndex": 1,
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_126ea618377b0ae22e0d",
+    "id": "msg_synthetic_3a0145ef4c184e3c162a",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -85,7 +85,7 @@
      },
      {
       "type": "text",
-      "text": "{\"formType\":\"1099-INT\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Juniper Hollow Community Bank\\n77 Juniper Hollow Rd Suite 200\\nAptos, CA 95003\\n(831) 555-0162\",\"issuerTin\":\"09-6650214\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"4471-0093\",\"payerRtn\":null,\"box1\":\"127.84\",\"box2\":null,\"box3\":null,\"box4\":null,\"box5\":null,\"box6\":null,\"box7\":null,\"box8\":null,\"box9\":null,\"box10\":null,\"box11\":null,\"box12\":null,\"box13\":null,\"box14\":null,\"fatca\":false},\"groups\":{\"states\":[]},\"unreadable\":[]}",
+      "text": "{\"formType\":\"1099-INT\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Juniper Hollow Community Bank\\n77 Juniper Hollow Rd Suite 200\\nAptos, CA 95003\\n(831) 555-0162\",\"issuerTin\":\"09-6650214\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"4471-0093\",\"payerRtn\":\"\",\"box1\":\"127.84\",\"box2\":\"\",\"box3\":\"\",\"box4\":\"\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"\",\"box8\":\"\",\"box9\":\"\",\"box10\":\"\",\"box11\":\"\",\"box12\":\"\",\"box13\":\"\",\"box14\":\"\",\"fatca\":\"unchecked\"},\"groups\":{\"states\":[]},\"unreadable\":[]}",
       "citations": null
      }
     ],
@@ -93,7 +93,7 @@
     "stop_details": null,
     "usage": {
      "input_tokens": 1600,
-     "output_tokens": 774,
+     "output_tokens": 767,
      "cache_creation_input_tokens": 0,
      "cache_read_input_tokens": 1600
     },
@@ -105,24 +105,24 @@
   },
   {
    "format": "agency-extract-recording/1",
-   "key": "f3d2e51f9aa23e459ef78f8820ab4b4f76a79a74b790fdaa87aac7af302a493c",
+   "key": "079efb18c96ff3409518cebbeb32496ce94af4449c23778d60142c1dce289d6a",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "read",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "75534eab4a3b2d04852fcd84117b2f7656e2737cefda15f34616eb5ab590c142",
-    "schemaHash": "10e81cd79f760578df3e62197947076cf2ec775453e0206bc19f626ecfe45596",
+    "schemaHash": "ca139af37b812c3f84c7bb27ad384df42c95db966735140a2406dec69f334f7e",
     "formType": "1099-INT",
     "page": 1,
     "readIndex": 2,
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_f3d2e51f9aa23e459ef7",
+    "id": "msg_synthetic_079efb18c96ff3409518",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -133,7 +133,7 @@
      },
      {
       "type": "text",
-      "text": "{\"formType\":\"1099-INT\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Juniper Hollow Community Bank\\n77 Juniper Hollow Rd Suite 200\\nAptos, CA 95003\\n(831) 555-0162\",\"issuerTin\":\"09-6650214\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"4471-0093\",\"payerRtn\":null,\"box1\":\"127.84\",\"box2\":null,\"box3\":null,\"box4\":null,\"box5\":null,\"box6\":null,\"box7\":null,\"box8\":null,\"box9\":null,\"box10\":null,\"box11\":null,\"box12\":null,\"box13\":null,\"box14\":null,\"fatca\":false},\"groups\":{\"states\":[]},\"unreadable\":[]}",
+      "text": "{\"formType\":\"1099-INT\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Juniper Hollow Community Bank\\n77 Juniper Hollow Rd Suite 200\\nAptos, CA 95003\\n(831) 555-0162\",\"issuerTin\":\"09-6650214\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"4471-0093\",\"payerRtn\":\"\",\"box1\":\"127.84\",\"box2\":\"\",\"box3\":\"\",\"box4\":\"\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"\",\"box8\":\"\",\"box9\":\"\",\"box10\":\"\",\"box11\":\"\",\"box12\":\"\",\"box13\":\"\",\"box14\":\"\",\"fatca\":\"unchecked\"},\"groups\":{\"states\":[]},\"unreadable\":[]}",
       "citations": null
      }
     ],
@@ -141,7 +141,7 @@
     "stop_details": null,
     "usage": {
      "input_tokens": 1600,
-     "output_tokens": 774,
+     "output_tokens": 767,
      "cache_creation_input_tokens": 0,
      "cache_read_input_tokens": 1600
     },

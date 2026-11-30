@@ -7,7 +7,8 @@ export { compareReads, sameValue, isBlank, normalizeText } from "./compare.ts";
 export { checkForm, moneyCents, STATE_CODES, type CheckFailure, type CheckName, type CheckResult } from "./checks.ts";
 export { SS_WAGE_BASE } from "./wagebase.ts";
 export { buildRequest, outputSchema, replyText, structuredCall, type CallContext, type CallResult, type FailReason } from "./call.ts";
-export { classify, readForm, readTwice, schemaFor, type ReadOptions, type TwiceResult } from "./read.ts";
+export { classify, readForm, readTwice, schemaFor, wireFor, type ReadOptions, type TwiceResult } from "./read.ts";
+export { CHECKBOX, fromWire, toWire, wireSchemaFor, type WireValues } from "./wire.ts";
 export { extract, contextFrom, type ExtractedDocument, type ExtractOptions, type ExtractResult } from "./pipeline.ts";
 export {
   liveTransport, recordingTransport, replayTransport, transportFromEnv, requestKey, loadRecording, saveRecording,

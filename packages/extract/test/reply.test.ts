@@ -7,10 +7,12 @@ import { loadFile } from "../src/files.ts";
 import { MAX_TOKENS_STEPS } from "../src/model.ts";
 import { classify, readForm } from "../src/read.ts";
 import type { ReaderRequest, Transport } from "../src/transport.ts";
+import type { ReadValues } from "../src/values.ts";
+import { toWire } from "../src/wire.ts";
 import { partsOf, SAMPLES_DIR } from "./helpers.ts";
 
 const file = loadFile(join(SAMPLES_DIR, "1098e-001.pdf"));
-const good = JSON.stringify(partsOf("1098e-001")[0]?.read);
+const good = JSON.stringify(toWire(partsOf("1098e-001")[0]?.read as ReadValues));
 const msg = (stop: string, text: string | null, extra: Record<string, unknown> = {}): BetaMessage => ({
   id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5",
   content: [{ type: "thinking", thinking: "", signature: "x" }, ...(text == null ? [] : [{ type: "text", text }])],

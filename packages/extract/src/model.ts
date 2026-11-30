@@ -1,7 +1,7 @@
 // Reader settings. Changing PROMPT_VERSION, a prompt, the model or a schema changes every request key, so old
 // recordings stop matching and must be recorded again (RECORD=1) or regenerated (synthetic ones).
 export const READER_MODEL = "claude-opus-5-5" as const;
-export const PROMPT_VERSION = "reader-2026-11-28.1";
+export const PROMPT_VERSION = "reader-2026-11-30.1";
 /** This model defaults to medium effort; reading tax forms is set explicitly to high. */
 export const EFFORT = "high" as const;
 /** Server-side refusal fallback (installed SDK: beta messages only, `fallbacks` + this beta header). */

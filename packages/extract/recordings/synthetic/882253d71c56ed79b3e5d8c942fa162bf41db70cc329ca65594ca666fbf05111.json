@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "882253d71c56ed79b3e5d8c942fa162bf41db70cc329ca65594ca666fbf05111",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "4a84e1c2a665b51ee503fb03c10f0f4788e438f8e016550dba4f56074c9d35e6",
+  "schemaHash": "7c7529cc8a79b17a1e527030dfd16d5db4bb3f6d3bcabdebbeb0c6a361eda035",
+  "formType": "1098",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_882253d71c56ed79b3e5",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1098\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Orvella Home Lending Inc.\\n4681 Pellham Crest Ln\\nCastroville, CA 95012\\n(707) 555-0188\",\"issuerTin\":\"09-1197370\",\"recipientName\":\"Lucía K Jiménez Galván Jr.\",\"recipientAddress\":\"3003 Calle Verde Alta St\\nDenver, CO 80202\",\"recipientTin\":\"983-28-5941\",\"accountNumber\":\"\",\"box1\":\"7678.26\",\"box2\":\"219378.88\",\"box3\":\"12/19/2026\",\"box4\":\"\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"checked\",\"box8\":\"\",\"box9\":\"\",\"box10\":\"PROPERTY TAX 7235.60\",\"box11\":\"\"},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 755,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "4e0c937a8f7e63a362a2eb34329aa5bf5b0dc66469a814a2f6b93a66d51e6173",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "e02572fc85cbbd2892f51b086f937179a7f1ae0b6e62b4249ba2ec65d43e4dbf",
+  "schemaHash": "3e463eeedca28cf457c74d0e708c83bdcf35cf235c4ca7a1755c68f96380c296",
+  "formType": "1099-R",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_4e0c937a8f7e63a362a2",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-R\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Juniper Hollow IRA Custodial Services LLC\\n997 Pellham Crest Way\\nPortland, OR 97205\\n(408) 555-0158\",\"issuerTin\":\"09-6590578\",\"recipientName\":\"María K Ramírez\",\"recipientAddress\":\"9458 Paseo Brisa St Apt 36\\nSalinas, CA 93906\",\"recipientTin\":\"905-30-2364\",\"accountNumber\":\"\",\"box1\":\"11,708\",\"box2a\":\"11,708\",\"box2bNotDetermined\":\"unchecked\",\"box2bTotal\":\"unchecked\",\"box3\":\"\",\"box4\":\"1,405\",\"box5\":\"\",\"box6\":\"\",\"box7a\":\"8\",\"box7b\":\"checked\",\"box7c\":\"unchecked\",\"box7d\":\"114\",\"box8a\":\"\",\"box8b\":\"\",\"box9a\":\"\",\"box9b\":\"\",\"box10\":\"\",\"box11\":\"\",\"box12\":\"unchecked\",\"box13\":\"\"},\"groups\":{\"states\":[{\"box14\":\"706\",\"state\":\"CA\",\"stateId\":\"703-0563-8\",\"box16\":\"7,844\",\"box17\":\"\",\"locality\":\"\",\"box19\":\"\"},{\"box14\":\"100\",\"state\":\"ID\",\"stateId\":\"ID2400124\",\"box16\":\"3,864\",\"box17\":\"\",\"locality\":\"\",\"box19\":\"\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 857,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

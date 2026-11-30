@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { extract, READER_MODEL, Recording, RECORDING_FORMAT, type ReaderRequest, type Transport } from "@agency/extract";
+import { extract, READER_MODEL, Recording, RECORDING_FORMAT, toWire, type ReaderRequest, type Transport } from "@agency/extract";
 import { SAMPLE_IDS, SAMPLE_READS, type SampleId } from "../sample-values.ts";
 import { DEMO_RECORDING_FORMAT, SAMPLE_FILES } from "./format.ts";
 
@@ -42,7 +42,7 @@ async function build(id: SampleId): Promise<number> {
     async send(req) {
       const text = req.meta.purpose === "classify"
         ? JSON.stringify({ pages: [{ page: 1, formType: read.formType, copies: 1 }] })
-        : JSON.stringify(read);
+        : JSON.stringify(toWire(read));
       const msg = message(req, text);
       recordings.push(Recording.parse({
         format: RECORDING_FORMAT, key: req.key, synthetic: true, scenario: "demo_sample_clean",

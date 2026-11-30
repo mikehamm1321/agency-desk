@@ -4,6 +4,8 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { toWire } from "../src/wire.ts";
+import type { ReadValues } from "../src/values.ts";
 import { loadFile } from "../src/files.ts";
 import { FALLBACK_BETA } from "../src/model.ts";
 import { readForm } from "../src/read.ts";
@@ -16,7 +18,7 @@ const read = partsOf("1099nec-001")[0]?.read;
 
 describe("live request shape (fake fetch)", () => {
   it("sends the model, adaptive thinking, high effort, structured output, fallbacks, file before text", async () => {
-    const ff = fakeFetch(goodReply(JSON.stringify(read)));
+    const ff = fakeFetch(goodReply(JSON.stringify(toWire(read as ReadValues))));
     const t = liveTransport({ apiKey: "test-key", fetch: ff.fetch, baseURL: "http://reader.test" });
     const r = await readForm({ transport: t }, file, "1099-NEC");
     expect(r.ok).toBe(true);
@@ -39,7 +41,7 @@ describe("live request shape (fake fetch)", () => {
     expect(messages[0]?.content[0]?.source?.media_type).toBe("application/pdf");
   });
   it("a photo goes as a base64 image block", async () => {
-    const ff = fakeFetch(goodReply(JSON.stringify(read)));
+    const ff = fakeFetch(goodReply(JSON.stringify(toWire(read as ReadValues))));
     const photo = loadFile(join(SAMPLES_DIR, "1099nec-001.photo-1.jpg"));
     await readForm({ transport: liveTransport({ apiKey: "k", fetch: ff.fetch, baseURL: "http://reader.test" }) }, photo, "1099-NEC");
     const content = ((ff.seen[0]?.body.messages as Array<{ content: Array<{ type: string; source: { type: string; media_type: string } }> }>)[0]?.content) ?? [];
@@ -47,7 +49,7 @@ describe("live request shape (fake fetch)", () => {
   });
   it("record mode saves the reply under its key, without the request body", async () => {
     const dir = mkdtempSync(join(tmpdir(), "extract-rec-"));
-    const ff = fakeFetch(goodReply(JSON.stringify(read)));
+    const ff = fakeFetch(goodReply(JSON.stringify(toWire(read as ReadValues))));
     const t = recordingTransport(liveTransport({ apiKey: "k", fetch: ff.fetch, baseURL: "http://reader.test" }), dir);
     await readForm({ transport: t }, file, "1099-NEC");
     const files = readdirSync(dir);

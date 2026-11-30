@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "c0cc8195ef05b596f6bad56e9bc11c968864a10510b389a085f18972d28319bc",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "2826b99b9e41896619af772c60ba17969931db961ea0a448799f46375aa69a01",
+  "schemaHash": "7c7529cc8a79b17a1e527030dfd16d5db4bb3f6d3bcabdebbeb0c6a361eda035",
+  "formType": "1098",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_c0cc8195ef05b596f6ba",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1098\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Quillon Home Loans LLC\\n8177 Ralston Glen Pl Apt 4B\\nSalinas, CA 93906\",\"issuerTin\":\"07-4201806\",\"recipientName\":\"Grace V Blackwood\",\"recipientAddress\":\"8979 Pellham Crest Way\\nMarina, CA 93933\",\"recipientTin\":\"990-31-0729\",\"accountNumber\":\"245709624\",\"box1\":\"3,010.36\",\"box2\":\"111,494.68\",\"box3\":\"10/05/2012\",\"box4\":\"\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"checked\",\"box8\":\"\",\"box9\":\"\",\"box10\":\"\",\"box11\":\"\"},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 745,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

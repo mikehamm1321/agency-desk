@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "c1e690cee62f26601acba81d3954f89a9513b3b9c67630e1f2471453670b3ddc",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "1e171c2e9e091f06eb4a3390d9b6afb8f440a2a9cf626e4db8a2f2ca24dbc21a",
+  "schemaHash": "04e720cf48706c912c4aa082a34af9baa19d5a9882198c8284a46f4a009eaf9c",
+  "formType": "1099-G",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_c1e690cee62f26601acb",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-G\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Sierra State Department of Revenue (SAMPLE)\\n6758 Sundrift Rd\\nPhoenix, AZ 85004\\n(408) 555-0117\",\"issuerTin\":\"00-9176014\",\"recipientName\":\"Avery P Kowalczyk\",\"recipientAddress\":\"7186 Orvella Ct\\nMorgan Hill, CA 95037\",\"recipientTin\":\"920-10-6404\",\"accountNumber\":\"XXXX91259\",\"box1\":\"944.56\",\"box2\":\"\",\"box3\":\"\",\"box4\":\"94.46\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"\",\"box8\":\"unchecked\",\"box9\":\"\",\"box10\":\"\"},\"groups\":{\"states\":[]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 748,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

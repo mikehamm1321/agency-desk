@@ -2,6 +2,8 @@
 // reader's logger, the default stderr logger, and console (the SDK's logger, here forced to debug).
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toWire } from "../src/wire.ts";
+import type { ReadValues } from "../src/values.ts";
 import { loadFile } from "../src/files.ts";
 import { formatLog } from "../src/log.ts";
 import { extract } from "../src/pipeline.ts";
@@ -54,7 +56,7 @@ describe("logs", () => {
     vi.stubEnv("EXTRACT_LOG", "1");
     vi.stubEnv("ANTHROPIC_LOG", "debug");
     const read = partsOf("w2-001")[0]?.read;
-    const ff = fakeFetch(goodReply(JSON.stringify(read)));
+    const ff = fakeFetch(goodReply(JSON.stringify(toWire(read as ReadValues))));
     const file = loadFile(join(SAMPLES_DIR, "w2-001.pdf"));
     const r = await readForm({ transport: liveTransport({ apiKey: "k", fetch: ff.fetch, baseURL: "http://reader.test" }), logger: { log: (l) => lines.push(l) } }, file, "W-2");
     expect(r.ok).toBe(true);

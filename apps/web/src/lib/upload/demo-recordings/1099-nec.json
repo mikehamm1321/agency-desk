@@ -9,15 +9,15 @@
  "recordings": [
   {
    "format": "agency-extract-recording/1",
-   "key": "84487e362429a18f7899316e197350259e59d67ea45e3af4ba0097f8e1041193",
+   "key": "36a0646ed274182e8de766b62193d2943f9587d983d7480d9d92ed00cb03272b",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "classify",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
     "schemaHash": "9cd2471b2074f39f90be1aadcecf7c3d39e4c7082c98d7c0d25c78d7908273cf",
     "formType": null,
@@ -26,7 +26,7 @@
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_84487e362429a18f7899",
+    "id": "msg_synthetic_36a0646ed274182e8de7",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -57,24 +57,24 @@
   },
   {
    "format": "agency-extract-recording/1",
-   "key": "90d278c36752969d3509b31fe5ba9571ec4cc3ae3bf8a7078b4b2025831c5a67",
+   "key": "52bacf96a250cbf06356ede47289d0c4e9407bfbaa43184c07af5147f607fb7a",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "read",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
-    "schemaHash": "164bc5f297d580c117426f475ef768d03e6d30e87e72d1a2aae1f33ff3d7dc73",
+    "schemaHash": "365240f0a886d71cb48e5673b7ec92cff22ce30186d413400ec5d32d7658cff8",
     "formType": "1099-NEC",
     "page": 1,
     "readIndex": 1,
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_90d278c36752969d3509",
+    "id": "msg_synthetic_52bacf96a250cbf06356",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -85,7 +85,7 @@
      },
      {
       "type": "text",
-      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":null,\"box1d\":null,\"box2\":false,\"box3\":null,\"box4\":null},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":null,\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
+      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":\"\",\"box1d\":\"\",\"box2\":\"unchecked\",\"box3\":\"\",\"box4\":\"\"},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":\"\",\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
       "citations": null
      }
     ],
@@ -93,7 +93,7 @@
     "stop_details": null,
     "usage": {
      "input_tokens": 1600,
-     "output_tokens": 755,
+     "output_tokens": 754,
      "cache_creation_input_tokens": 0,
      "cache_read_input_tokens": 1600
     },
@@ -105,24 +105,24 @@
   },
   {
    "format": "agency-extract-recording/1",
-   "key": "e6d1b6345a6d9acb142752caeaca37d4cfbcc97c8e3485e8e7026a7862452473",
+   "key": "e9b2fbdaa188a8e2c4f58bb3cb6311b44c7a15e44b76b69aa03bd10deafed4a1",
    "synthetic": true,
    "scenario": "demo_sample_clean",
    "recordedAt": "2026-11-30T00:00:00.000Z",
    "meta": {
     "purpose": "read",
     "model": "claude-opus-5-5",
-    "promptVersion": "reader-2026-11-28.1",
-    "promptHash": "80d53ef4fb11743bb527168ff656f107667c18f739cd71fe60a44a0c8ec2116d",
+    "promptVersion": "reader-2026-11-30.1",
+    "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
     "fileHash": "59be7639231e2cd8567504337a5afac6b3cf2f86d45968f2c73e00c54a14f531",
-    "schemaHash": "164bc5f297d580c117426f475ef768d03e6d30e87e72d1a2aae1f33ff3d7dc73",
+    "schemaHash": "365240f0a886d71cb48e5673b7ec92cff22ce30186d413400ec5d32d7658cff8",
     "formType": "1099-NEC",
     "page": 1,
     "readIndex": 2,
     "maxTokens": 16000
    },
    "message": {
-    "id": "msg_synthetic_e6d1b6345a6d9acb1427",
+    "id": "msg_synthetic_e9b2fbdaa188a8e2c4f5",
     "type": "message",
     "model": "claude-opus-5-5",
     "content": [
@@ -133,7 +133,7 @@
      },
      {
       "type": "text",
-      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":null,\"box1d\":null,\"box2\":false,\"box3\":null,\"box4\":null},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":null,\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
+      "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n52 Quarry Bend Rd\\nGilroy, CA 95020\\n(408) 555-0147\",\"issuerTin\":\"08-2265190\",\"recipientName\":\"Rosa Ejemplo\",\"recipientAddress\":\"214 Calle Almendro Apt 6\\nWatsonville, CA 95076\",\"recipientTin\":\"***-**-6075\",\"accountNumber\":\"GA-1188\",\"box1a\":\"8,450.00\",\"box1b\":\"\",\"box1d\":\"\",\"box2\":\"unchecked\",\"box3\":\"\",\"box4\":\"\"},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":\"\",\"state\":\"CA\",\"stateId\":\"204-5518-3\",\"box7\":\"8,450.00\"}]},\"unreadable\":[]}",
       "citations": null
      }
     ],
@@ -141,7 +141,7 @@
     "stop_details": null,
     "usage": {
      "input_tokens": 1600,
-     "output_tokens": 755,
+     "output_tokens": 754,
      "cache_creation_input_tokens": 0,
      "cache_read_input_tokens": 1600
     },

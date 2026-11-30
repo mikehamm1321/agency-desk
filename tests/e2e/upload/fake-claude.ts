@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { resolve } from "node:path";
 import { SAMPLE_IDS, SAMPLE_READS, type SampleId } from "../../../apps/web/src/lib/upload/sample-values.ts";
+import { toWire } from "../../../packages/extract/src/wire.ts";
 
 export type FakeMode = "ok" | "second_read_differs" | "unauthorized";
 
@@ -60,7 +61,7 @@ export async function startFakeClaude(): Promise<FakeClaude> {
         reads.set(sample, n);
         const read = structuredClone(SAMPLE_READS[sample]);
         if (state.mode === "second_read_differs" && n % 2 === 0) read.boxes[DIFFER_IN[sample].path] = DIFFER_IN[sample].value;
-        text = JSON.stringify(read);
+        text = JSON.stringify(toWire(read)); // the model answers in the wire format (packages/extract/src/wire.ts)
       }
       reply(200, {
         id: "msg_fake", type: "message", role: "assistant", model: body.model,

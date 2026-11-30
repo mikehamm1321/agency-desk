@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "b18e58acd690c8d950348aef89216358f8bd3b6db00fe94c11ca5a57433478fc",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "67b66cef7758e591f92ad90a85aba79c38aa9a3ed7c225cbcf0bd21da9bbc68f",
+  "schemaHash": "04e720cf48706c912c4aa082a34af9baa19d5a9882198c8284a46f4a009eaf9c",
+  "formType": "1099-G",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_b18e58acd690c8d95034",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-G\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Coastal State Employment Development Office (SAMPLE)\\n1753 Corvallen Pl Suite 664\\nAptos, CA 95003\\n(916) 555-0100\",\"issuerTin\":\"00-2885497\",\"recipientName\":\"Lena Halvorsen\",\"recipientAddress\":\"2428 Pellham Crest St\\nPhoenix, AZ 85004\",\"recipientTin\":\"***-**-4925\",\"accountNumber\":\"\",\"box1\":\"\",\"box2\":\"\",\"box3\":\"\",\"box4\":\"629.73\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"8,797.43\",\"box8\":\"unchecked\",\"box9\":\"\",\"box10\":\"6,297.33\"},\"groups\":{\"states\":[{\"state\":\"AZ\",\"stateId\":\"21219640\",\"box12\":\"\"},{\"state\":\"NM\",\"stateId\":\"NM6447312\",\"box12\":\"40.81\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 782,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

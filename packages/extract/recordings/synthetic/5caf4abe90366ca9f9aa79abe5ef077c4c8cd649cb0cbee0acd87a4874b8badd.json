@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "5caf4abe90366ca9f9aa79abe5ef077c4c8cd649cb0cbee0acd87a4874b8badd",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "56fe7ee1226f98eaa9d0d42b0065c7f2eb228abc14aef88750cbe8046724f547",
+  "schemaHash": "365240f0a886d71cb48e5673b7ec92cff22ce30186d413400ec5d32d7658cff8",
+  "formType": "1099-NEC",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_5caf4abe90366ca9f9aa",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-NEC\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Granite Arch Transport Co.\\n7815 Vista Encantada Blvd\\nSanta Cruz, CA 95060\",\"issuerTin\":\"09-9159922\",\"recipientName\":\"Raúl Ibáñez Rodríguez\",\"recipientAddress\":\"3533 Paseo Brisa Rd\\nSalinas, CA 93906\",\"recipientTin\":\"999-47-1409\",\"accountNumber\":\"\",\"box1a\":\"4,544.63\",\"box1b\":\"\",\"box1d\":\"10,343.14\",\"box2\":\"unchecked\",\"box3\":\"\",\"box4\":\"\"},\"groups\":{\"box1c\":[],\"states\":[{\"box5\":\"131.79\",\"state\":\"CA\",\"stateId\":\"588-3208-7\",\"box7\":\"4,544.63\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 755,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

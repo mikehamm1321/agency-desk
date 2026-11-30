@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "45220a70a5316fa45e422fd556576635b58b3d0f1f8a4095bf13ef1453a02ef8",
+ "synthetic": true,
+ "scenario": "clean",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "e52bd58b246658a1ea263f1aa8987782b1bd223318a4854b28b9febb509aae0b",
+  "schemaHash": "b49426b44d11e1c3230301e7efd195928bf10b0efba2903bba97d26f7007bdf1",
+  "formType": "SSA-1099",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_45220a70a5316fa45e42",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"SSA-1099\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"recipientName\":\"IVY B NGUYEN\",\"recipientTin\":\"911-36-4847\",\"box3\":\"32,568.12\",\"box4\":\"NONE\",\"box5\":\"32,319.48\",\"box6\":\"NONE\",\"recipientAddress\":\"6537 HARTSELL RD\\nKING CITY, CA 93930\",\"claimNumber\":\"911-36-4847D\",\"medicarePartB\":\"\",\"medicarePartD\":\"989.88\"},\"groups\":{},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 702,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

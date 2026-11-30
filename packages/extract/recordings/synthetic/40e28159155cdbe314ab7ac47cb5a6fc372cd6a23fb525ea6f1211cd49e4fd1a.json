@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "40e28159155cdbe314ab7ac47cb5a6fc372cd6a23fb525ea6f1211cd49e4fd1a",
+ "synthetic": true,
+ "scenario": "both_same_wrong_box1",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "c222f840af3eb5e5e6af8248bf2fd5eda9f99294611afc9bb188e939ce816490",
+  "schemaHash": "ca139af37b812c3f84c7bb27ad384df42c95db966735140a2406dec69f334f7e",
+  "formType": "1099-INT",
+  "page": 1,
+  "readIndex": 2,
+  "maxTokens": 16000
+ },
+ "message": {
+  "id": "msg_synthetic_40e28159155cdbe314ab",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-INT\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Sundrift Credit Union\\n2387 Camino Lucero Pl Suite 859\\nPhoenix, AZ 85004\\n(707) 555-0161\",\"issuerTin\":\"09-2388939\",\"recipientName\":\"Felix N Pemberton\",\"recipientAddress\":\"1433 Thornapple Pl\\nFreedom, CA 95019\",\"recipientTin\":\"519-00-5665\",\"accountNumber\":\"XXXX7542\",\"payerRtn\":\"633356750\",\"box1\":\"1,113\",\"box2\":\"\",\"box3\":\"\",\"box4\":\"\",\"box5\":\"\",\"box6\":\"\",\"box7\":\"\",\"box8\":\"\",\"box9\":\"\",\"box10\":\"\",\"box11\":\"\",\"box12\":\"\",\"box13\":\"\",\"box14\":\"\",\"fatca\":\"unchecked\"},\"groups\":{\"states\":[{\"state\":\"CA\",\"stateId\":\"048-5357-9\",\"box17\":\"30\"},{\"state\":\"OR\",\"stateId\":\"8694692-8\",\"box17\":\"29\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 795,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "format": "agency-extract-recording/1",
+ "key": "5c1b7d7411fd6289962b9db4f8d695d3962958fdbc0377d46779b67aee001550",
+ "synthetic": true,
+ "scenario": "read1_max_tokens_then_ok",
+ "recordedAt": "2026-11-28T00:00:00.000Z",
+ "meta": {
+  "purpose": "read",
+  "model": "claude-opus-5-5",
+  "promptVersion": "reader-2026-11-30.1",
+  "promptHash": "14781cab49ea11098b028b721385d3e2f7f9592340f88a785d159de15ee7970f",
+  "fileHash": "dc6a703cf52613abe0e02f70316fb1af90d287d93d43b8dc60e2dc6a95939ff5",
+  "schemaHash": "3e463eeedca28cf457c74d0e708c83bdcf35cf235c4ca7a1755c68f96380c296",
+  "formType": "1099-R",
+  "page": 1,
+  "readIndex": 1,
+  "maxTokens": 32000
+ },
+ "message": {
+  "id": "msg_synthetic_5c1b7d7411fd6289962b",
+  "type": "message",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "synthetic"
+   },
+   {
+    "type": "text",
+    "text": "{\"formType\":\"1099-R\",\"taxYear\":\"2026\",\"corrected\":false,\"boxes\":{\"issuerName\":\"Harborlight IRA Custodial Services LLC\\n938 Thornapple Dr\\nSalinas, CA 93906\",\"issuerTin\":\"00-9544064\",\"recipientName\":\"Priya V Tran Jr.\",\"recipientAddress\":\"61 Calle Verde Alta St Unit 413\\nSalinas, CA 93906\",\"recipientTin\":\"906-15-9063\",\"accountNumber\":\"ACCT-291216\",\"box1\":\"6,519.93\",\"box2a\":\"0.00\",\"box2bNotDetermined\":\"unchecked\",\"box2bTotal\":\"unchecked\",\"box3\":\"\",\"box4\":\"1,303.99\",\"box5\":\"\",\"box6\":\"\",\"box7a\":\"B\",\"box7b\":\"unchecked\",\"box7c\":\"unchecked\",\"box7d\":\"\",\"box8a\":\"\",\"box8b\":\"\",\"box9a\":\"\",\"box9b\":\"\",\"box10\":\"\",\"box11\":\"2020\",\"box12\":\"unchecked\",\"box13\":\"\"},\"groups\":{\"states\":[{\"box14\":\"371.64\",\"state\":\"CA\",\"stateId\":\"760-8162-2\",\"box16\":\"6,519.93\",\"box17\":\"\",\"locality\":\"\",\"box19\":\"\"}]},\"unreadable\":[]}",
+    "citations": null
+   }
+  ],
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1600,
+   "output_tokens": 829,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1600
+  },
+  "role": "assistant",
+  "stop_sequence": null,
+  "container": null,
+  "context_management": null,
+  "diagnostics": null
+ }
+}

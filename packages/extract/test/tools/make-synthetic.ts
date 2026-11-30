@@ -11,6 +11,7 @@ import { extract } from "../../src/pipeline.ts";
 import { RECORDING_FORMAT, saveRecording, SYNTHETIC_DIR, type ReaderRequest, type Transport } from "../../src/transport.ts";
 import { READER_MODEL } from "../../src/model.ts";
 import type { ReadValues } from "../../src/values.ts";
+import { toWire } from "../../src/wire.ts";
 import { expectedOf, inputFiles, partsOf, photoPage, SAMPLES_DIR, sampleIndex } from "../helpers.ts";
 
 /** Deliberate faults, by input file. Every other file gets two correct reads. */
@@ -65,7 +66,7 @@ function answer(read: ReadValues, scenario: string | undefined, req: ReaderReque
       break;
     case "read1_max_tokens_then_ok":
       if (idx === 1 && req.meta.maxTokens === 16_000) {
-        const full = JSON.stringify(r);
+        const full = JSON.stringify(toWire(r));
         return { text: full.slice(0, Math.floor(full.length / 2)), stop: "max_tokens", model, fallback };
       }
       break;
@@ -78,7 +79,7 @@ function answer(read: ReadValues, scenario: string | undefined, req: ReaderReque
     default:
       break;
   }
-  return { text: JSON.stringify(r), stop: "end_turn", model, fallback };
+  return { text: JSON.stringify(toWire(r)), stop: "end_turn", model, fallback };
 }
 
 function message(req: ReaderRequest, a: { text: string; stop: string; model: string; fallback: boolean }, pages: number): BetaMessage {

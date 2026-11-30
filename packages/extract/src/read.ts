@@ -6,12 +6,20 @@ import { compareReads } from "./compare.ts";
 import type { ReaderFile } from "./files.ts";
 import { classifyText, readText } from "./prompts.ts";
 import { kindOf, normalizePath, type FieldFlag, type ReadType, type ReadValues } from "./values.ts";
+import { fromWire, wireSchemaFor } from "./wire.ts";
 
 const schemas = new Map<ReadType, ReturnType<typeof readSchemaFor>>();
-/** One schema object per form type, so its JSON schema and hash are computed once. */
+/** One app schema object per form type (readSchemaFor). */
 export function schemaFor(type: ReadType): ReturnType<typeof readSchemaFor> {
   let s = schemas.get(type);
   if (!s) { s = readSchemaFor(type); schemas.set(type, s); }
+  return s;
+}
+const wires = new Map<ReadType, ReturnType<typeof wireSchemaFor>>();
+/** One wire schema object per form type (what the API is given), so its JSON schema and hash are computed once. */
+export function wireFor(type: ReadType): ReturnType<typeof wireSchemaFor> {
+  let s = wires.get(type);
+  if (!s) { s = wireSchemaFor(type); wires.set(type, s); }
   return s;
 }
 
@@ -34,15 +42,17 @@ export interface ReadOptions {
   readIndex?: number;
 }
 
-/** One structured read of one form against readSchemaFor(type), validated again in code with the same schema. */
+/** One structured read of one form: the model fills wireSchemaFor(type); code converts it and validates it with readSchemaFor(type). */
 export async function readForm(ctx: CallContext, file: ReaderFile, type: ReadType, options: ReadOptions = {}): Promise<CallResult<ReadValues>> {
   const page = options.page ?? 1;
   const r = await structuredCall(ctx, {
-    purpose: "read", file, schema: schemaFor(type), text: readText(type, page, options.copies ?? 1, file.mimeType === "application/pdf"),
+    purpose: "read", file, schema: wireFor(type), text: readText(type, page, options.copies ?? 1, file.mimeType === "application/pdf"),
     formType: type, page, readIndex: options.readIndex ?? 1,
   });
   if (!r.ok) return r;
-  return { ...r, value: r.value as ReadValues };
+  const value = fromWire(type, r.value);
+  if (!value) return { ok: false, reason: "schema_mismatch", usage: r.usage };
+  return { ...r, value };
 }
 
 export type TwiceResult =
