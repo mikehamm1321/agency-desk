@@ -51,8 +51,6 @@ export const ROUTES: readonly RouteEntry[] = [
   // AD-031: the quote intake (Turnstile, origin and rate limits inside), and its demo-only counter (404 outside demo mode).
   { path: "/api/intake/quote", kind: "route", access: "public", sample: "/api/intake/quote" },
   { path: "/api/intake/demo", kind: "route", access: "public", sample: "/api/intake/demo" },
-  // AD-037: reads a built-in sample document in demo mode (404 otherwise); capped and rate limited when live.
-  { path: "/api/demo-read", kind: "route", access: "public", sample: "/api/demo-read" },
   // /api/intake/** (public) is not built yet: add its routes here when it lands.
 
   // Demo-gated: the tax desk
