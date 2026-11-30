@@ -1,5 +1,6 @@
 // Server only. The desk's route handlers: session from cookies, same-origin writes, JSON bodies checked with zod,
 // refusals as { error: code }. Nothing is logged: not bodies, not values, not error messages.
+import { changesCookie, encodeChanges, MAX_CHANGES_COOKIE } from "./demo-changes.ts";
 import { cookiesFromHeader, sampleAllowed, sessionFrom, storeFor, type DeskSession } from "./session.ts";
 import { TaxDeskError, type TaxDeskStore } from "./types.ts";
 import type { z } from "zod";
@@ -37,7 +38,16 @@ export async function deskRoute(request: Request, run: (ctx: DeskContext) => Pro
     if (request.method !== "GET" && request.method !== "HEAD" && !sameOrigin(request)) return json(403, { error: "not_allowed" });
     const session = sessionFrom(cookiesFromHeader(request.headers.get("cookie")));
     const store = await storeFor(session);
-    return await run({ request, session, store });
+    const before = store.changes.length;
+    const res = await run({ request, session, store });
+    // Demo: a change made now joins the browser's changes cookie, so the next request (any instance) replays it.
+    if (store.changes.length !== before) {
+      const value = encodeChanges(store.changes);
+      // The sample session is full (the cookie would be too big): the change is refused, nothing is kept.
+      if (value.length > MAX_CHANGES_COOKIE) return json(400, { error: "bad_request" });
+      res.headers.append("Set-Cookie", changesCookie(value, request.url));
+    }
+    return res;
   } catch (e) {
     if (TaxDeskError.is(e)) return json(e.status, { error: e.code });
     return json(500, { error: "server_error" });

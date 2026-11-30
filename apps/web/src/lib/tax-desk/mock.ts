@@ -2,11 +2,18 @@
 // (transit_records with an encrypted payload, transit_payload, delete_transit, work_items). It keeps the database's
 // rules: values and files only for owner and preparer, every opening and reveal logged without values, checked_by
 // and checked_at stamped by the store, and a hand-off deletes the record and its file.
-import { randomBytes } from "node:crypto";
+//
+// Demo mode keeps no state in memory (serverless instances do not share it): every request builds the season afresh
+// from the seed and replays the browser's changes on it (demo-changes.ts, session.ts storeFor). Each change made
+// here is added to `changes` for that cookie, and an image address is signed (no table of addresses to lose).
+import { timingSafeEqual } from "node:crypto";
+import type { StaffRole } from "@agency/core/contracts";
 import type { ChecklistItem, TaxDocumentView } from "@agency/core/contracts";
 import { archiveFileName, issuerOf } from "@agency/crosslink";
 import { evaluate, READER_ONLY, valueKey, type Resolution } from "./evaluate.ts";
 import { emptyValues, parsePath, takesBoolean, valueAt, withValue, type DocValues, type FormKey, type Value } from "./fields.ts";
+import { demoSigner } from "../upload/demo-sign.ts";
+import type { DemoChange } from "./demo-changes.ts";
 import { canOpenValues, requireValues } from "./guard.ts";
 import { stillMissing } from "./missing.ts";
 import { loadChecks, type CheckFn } from "./reader.ts";
@@ -70,7 +77,10 @@ export class MockTaxDeskStore implements TaxDeskStore {
   readonly activity: ActivityEntry[] = [];
   private readonly docs = new Map<string, TransitDoc>();
   private readonly clients = new Map<string, Client>();
-  private readonly tokens = new Map<string, { documentId: string; staffId: string; expires: number }>();
+  /** What was changed on this store since the seed, in order: the demo's changes cookie (demo-changes.ts). */
+  readonly changes: DemoChange[] = [];
+  /** While a change is replayed: its own time, so stamps come out as they did the first time. */
+  private replayAt: Date | null = null;
   private readonly now: () => Date;
   private readonly ttl: number;
   private readonly check: CheckFn;
@@ -114,7 +124,46 @@ export class MockTaxDeskStore implements TaxDeskStore {
   }
 
   private stamp(): string {
-    return this.now().toISOString();
+    return (this.replayAt ?? this.now()).toISOString();
+  }
+
+  private record(change: DemoChange) {
+    this.changes.push(change);
+  }
+
+  private at(): number {
+    return (this.replayAt ?? this.now()).getTime();
+  }
+
+  /**
+   * Replays changes made earlier (by this browser, on any instance) on the fresh season. Each one runs through the
+   * same checks as the first time, as the role that made it; one that no longer applies is dropped. The openings
+   * this causes are not logged: only what the visitor does now is.
+   */
+  async replay(changes: DemoChange[], actorFor: (role: StaffRole) => Actor): Promise<void> {
+    for (const c of changes) {
+      this.replayAt = new Date(c.at);
+      const actor = actorFor(c.role);
+      try {
+        if (c.kind === "form_type") await this.chooseFormType(actor, c.doc, c.formType);
+        else if (c.kind === "corrections") await this.saveCorrections(actor, c.doc, c.changes);
+        else if (c.kind === "checked") await this.markChecked(actor, c.doc);
+        else if (c.kind === "handoff") await this.handOff(actor, c.doc, c.route);
+      } catch {
+        // A change that does not apply any more (or a malformed one) is left out.
+      } finally {
+        this.replayAt = null;
+      }
+    }
+    this.activity.length = 0;
+  }
+
+  /** A signed image address: the document's place in the seed, its expiry and a mac bound to the staff member. */
+  private imageToken(d: TransitDoc, actor: Actor, expires: number): string {
+    const head = Buffer.alloc(7);
+    head[0] = SEED_DOCUMENTS.findIndex((s) => s.id === d.id);
+    head.writeUIntBE(expires, 1, 6);
+    return Buffer.concat([head, imageMac(head, actor.staffId)]).toString("hex");
   }
 
   private log(actor: Actor, action: ActivityEntry["action"], documentId: string, extra: { path?: string; route?: HandoffRoute } = {}) {
@@ -182,9 +231,8 @@ export class MockTaxDeskStore implements TaxDeskStore {
 
   private detail(d: TransitDoc, actor: Actor): DocumentDetail {
     const ev = this.evaluated(d);
-    const token = randomBytes(24).toString("hex");
     const expires = this.now().getTime() + this.ttl;
-    this.tokens.set(token, { documentId: d.id, staffId: actor.staffId, expires });
+    const token = this.imageToken(d, actor, expires);
     const c = this.client(d.clientId);
     let archiveName: string | null = null;
     if (d.status === "checked" && d.values) {
@@ -209,9 +257,13 @@ export class MockTaxDeskStore implements TaxDeskStore {
 
   async image(actor: Actor, token: string): Promise<{ bytes: Uint8Array; mimeType: string } | null> {
     requireValues(actor);
-    const t = typeof token === "string" ? this.tokens.get(token) : undefined;
-    if (!t || t.staffId !== actor.staffId || t.expires <= this.now().getTime()) return null;
-    const d = this.docs.get(t.documentId);
+    if (typeof token !== "string" || !/^[0-9a-f]{48}$/.test(token)) return null;
+    const raw = Buffer.from(token, "hex");
+    const head = raw.subarray(0, 7);
+    if (!timingSafeEqual(raw.subarray(7), imageMac(head, actor.staffId))) return null;
+    if (head.readUIntBE(1, 6) <= this.now().getTime()) return null;
+    const seed = SEED_DOCUMENTS[head[0]!];
+    const d = seed ? this.docs.get(seed.id) : undefined;
     if (!d) return null;
     this.log(actor, "image.served", d.id);
     return { bytes: d.file.bytes, mimeType: d.file.mimeType };
@@ -237,6 +289,7 @@ export class MockTaxDeskStore implements TaxDeskStore {
     d.values = emptyValues(formType);
     d.readerFlags = {};
     this.log(actor, "form_type.set", d.id);
+    this.record({ kind: "form_type", doc: d.id, role: actor.role, at: this.at(), formType });
     return this.detail(d, actor);
   }
 
@@ -281,6 +334,8 @@ export class MockTaxDeskStore implements TaxDeskStore {
       this.setChecklist(d, "received");
     }
     for (const l of logs) this.log(actor, l.action, d.id, { path: l.path });
+    // Demo mode only: a corrected value goes into the browser's signed changes cookie (sample data; demo-changes.ts).
+    this.record({ kind: "corrections", doc: d.id, role: actor.role, at: this.at(), changes: changes.map((c) => ("confirm" in c ? { path: c.path, confirm: true as const } : { path: c.path, value: c.value })) });
     return this.detail(d, actor);
   }
 
@@ -297,6 +352,7 @@ export class MockTaxDeskStore implements TaxDeskStore {
     d.checkedAt = this.stamp();
     this.setChecklist(d, "checked");
     this.log(actor, "document.checked", d.id);
+    this.record({ kind: "checked", doc: d.id, role: actor.role, at: this.at() });
     return this.detail(d, actor);
   }
 
@@ -321,8 +377,8 @@ export class MockTaxDeskStore implements TaxDeskStore {
     const item = this.setChecklist(d, "handed_off");
     // delete_transit: the record, its values and its file go; image addresses stop working.
     this.docs.delete(d.id);
-    for (const [k, t] of this.tokens) if (t.documentId === d.id) this.tokens.delete(k);
     this.log(actor, "transit.deleted", d.id, { route });
+    this.record({ kind: "handoff", doc: d.id, role: actor.role, at: this.at(), route });
     return { checklistItem: item ? { ...item } : null, checklist: structuredClone(c.checklist), client: { ...c.ref } };
   }
 
@@ -352,18 +408,20 @@ function cleanValue(v: unknown, boolean: boolean): Value {
   return t === "" ? null : t;
 }
 
-// One mock per sample session (a cookie), so people and tests trying the desk do not see each other's changes.
-// The reads are done once per process; each session gets its own copy of the season.
-const KEY = Symbol.for("agency-desk.tax-desk.mock");
-const MAX_SESSIONS = 200;
+/** The mac of an image address: signed in demo mode only (demoSigner refuses anywhere else), tied to one staff member. */
+function imageMac(head: Uint8Array, staffId: string): Buffer {
+  return demoSigner().mac("tax-desk-image/v1", Buffer.concat([head, Buffer.from(staffId, "utf8")]), 17);
+}
+
+// The seed reads are done once per process (they are the same everywhere); each store is a fresh copy of the season.
+const KEY = Symbol.for("agency-desk.tax-desk.mock.v2");
 interface Shared {
   seeds: Promise<{ seeds: Map<string, SeedRead>; check: CheckFn }> | null;
-  sessions: Map<string, MockTaxDeskStore>;
 }
 
 function shared(): Shared {
   const g = globalThis as unknown as Record<symbol, Shared | undefined>;
-  return (g[KEY] ??= { seeds: null, sessions: new Map() });
+  return (g[KEY] ??= { seeds: null });
 }
 
 export async function createMockTaxDeskStore(options: MockOptions = {}): Promise<MockTaxDeskStore> {
@@ -374,14 +432,4 @@ export async function createMockTaxDeskStore(options: MockOptions = {}): Promise
   });
   const { seeds, check } = await s.seeds;
   return new MockTaxDeskStore(seeds, check, options);
-}
-
-/** The mock for one sample session. The oldest session is dropped past 200. */
-export async function mockStoreFor(session: string): Promise<MockTaxDeskStore> {
-  const s = shared();
-  const found = s.sessions.get(session);
-  if (found) return found;
-  const store = await createMockTaxDeskStore();
-  if (s.sessions.size >= MAX_SESSIONS) s.sessions.delete(s.sessions.keys().next().value as string);
-  return s.sessions.get(session) ?? (s.sessions.set(session, store), store);
 }

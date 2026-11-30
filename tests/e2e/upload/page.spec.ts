@@ -262,7 +262,8 @@ test("a new client signs up, lands on their own link, and their upload is receiv
   await page.getByTestId("photo-input").setInputFiles({ name: FILE_NAMES.jpeg, mimeType: "image/jpeg", buffer: JPEG });
   await expect(page.getByTestId("sent-item").first()).toHaveAttribute("data-state", "received");
   const token = (await page.context().cookies()).find((c) => c.name === UPLOAD_COOKIE)!.value;
-  expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  // Demo mode: a signed link (lib/upload/demo.ts), still in the shape every token has.
+  expect(token).toMatch(/^[A-Za-z0-9_-]{75}$/);
   expect(await pageText(page)).not.toContain(token);
   expect(await pageText(page)).not.toContain("Sam Example");
 });

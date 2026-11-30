@@ -90,7 +90,8 @@ test.describe("POST /api/upload/new-client", () => {
     expect(res.status()).toBe(201);
     expect(await res.text()).toBe('{"created":true}');
     const token = cookieToken(res.headers()["set-cookie"]);
-    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    // Demo mode: a signed link (lib/upload/demo.ts), still in the shape every token has.
+    expect(token).toMatch(/^[A-Za-z0-9_-]{75}$/);
     expect(res.headers()["set-cookie"]).toContain("HttpOnly");
     expect((await upload(request, token, JPEG)).status()).toBe(200);
   });

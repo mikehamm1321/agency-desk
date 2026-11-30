@@ -14,13 +14,20 @@
 // -> 201 { created: true } with the upload cookie for the new client's link (its uploads are held until the office
 //    confirms; store.ts), or { error }. The token never appears in the body.
 //
+// Demo mode (deps.demo, demo.ts): links made here are signed tokens any instance can check, files are checked in full
+// and then discarded, and the items a browser's files ticked come back in a signed cookie. Without deps.demo (every
+// real store) links resolve by token hash in the store, exactly as above.
+//
 // Nothing here logs. A failure is answered with a code and no detail; tokens, hashes, file names, file bytes and
 // client details never go to the console, an error message or the response.
+import { randomUUID } from "node:crypto";
+import type { ChecklistItem } from "@agency/core/contracts";
 import { Email, Language, OfficeSlug, UploadStart, UsPhone } from "@agency/core/contracts";
 import { z } from "zod";
 import { MAX_UPLOAD_BYTES, SNIFF_BYTES, sniffType } from "./filetype.ts";
 import { LIMITS, clientIp, type RateLimiter } from "./rate-limit.ts";
-import { DAY_MS, NEW_CLIENT_LINK_DAYS, NEW_CLIENT_LINK_MAX_USES, type UploadStore } from "./store.ts";
+import { GOT_COOKIE, type DemoUploads } from "./demo.ts";
+import { DAY_MS, NEW_CLIENT_LINK_DAYS, NEW_CLIENT_LINK_MAX_USES, type ResolvedLink, type UploadStore } from "./store.ts";
 import { GONE_PATH, SESSION_PATH, sessionCookie, tokenFromCookieHeader } from "./session.ts";
 import { hashToken, newToken, tokenHashOf } from "./token.ts";
 
@@ -30,6 +37,43 @@ export interface UploadDeps {
   linkLimiter: RateLimiter;
   newClientLimiter: RateLimiter;
   now?: () => Date;
+  /** Demo mode only (createUploadDeps with AGENCY_DEMO=1): signed links and ticks instead of process memory. */
+  demo?: DemoUploads;
+}
+
+/** The link for a token: a signed demo link (demo mode only), else the store's lookup by hash. null: it does not work. */
+export async function resolveToken(deps: UploadDeps, token: unknown, now: Date = (deps.now ?? (() => new Date()))()): Promise<ResolvedLink | null> {
+  const hash = tokenHashOf(token);
+  if (!hash) return null;
+  const signed = deps.demo ? deps.demo.resolve(token as string, now) : null;
+  return signed ?? deps.store.resolveLink(hash, now);
+}
+
+/** One cookie's value from a Cookie header, or null. */
+export function cookieValue(header: string | null, name: string): string | null {
+  for (const part of (header ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim() || null;
+  }
+  return null;
+}
+
+export interface VisitorItem extends ChecklistItem {
+  received: boolean;
+}
+
+const RECEIVED = new Set<ChecklistItem["status"]>(["received", "checked", "handed_off"]);
+
+/**
+ * What /u/s shows for the link in the upload cookie: the link and its checklist with what was received, or null for
+ * a dead link. In demo mode the ticks cookie adds the items this browser's files ticked.
+ */
+export async function visitorView(deps: UploadDeps, token: string | null | undefined, gotCookie: string | null | undefined): Promise<{ link: ResolvedLink; items: VisitorItem[] } | null> {
+  const link = await resolveToken(deps, token);
+  if (!link) return null;
+  const ticked = deps.demo ? deps.demo.ticks(gotCookie, token as string).items : [];
+  const items = (await deps.store.checklist(link.workItemId)).map((c, i) => ({ ...c, received: RECEIVED.has(c.status) || ticked.includes(i) }));
+  return { link, items };
 }
 
 /** Room for the multipart boundaries and the meta part around one file at the cap. */
@@ -108,7 +152,7 @@ export async function handleUpload(request: Request, deps: UploadDeps): Promise<
   const meta = UploadStart.safeParse({ ...metaJson, token });
   if (!meta.success || meta.data.bytes !== file.size) return fail(400, "bad_request");
 
-  const link = await deps.store.resolveLink(tokenHash, now);
+  const link = await resolveToken(deps, token, now);
   if (!link) return fail(404, "link_gone");
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -127,7 +171,13 @@ export async function handleUpload(request: Request, deps: UploadDeps): Promise<
     if (uploadId) await deps.store.abortUpload(uploadId).catch(() => undefined);
     return fail(500, "server_error");
   }
-  return json(200, { received: true });
+  const res = json(200, { received: true });
+  if (deps.demo && token) {
+    const prev = deps.demo.ticks(cookieValue(request.headers.get("cookie"), GOT_COOKIE), token);
+    const next = deps.demo.tick(prev, await deps.store.checklist(link.workItemId).catch(() => []));
+    res.headers.append("Set-Cookie", deps.demo.ticksCookie(next, token, request.url));
+  }
+  return res;
 }
 
 export const NewClientRequest = z.object({
@@ -158,11 +208,15 @@ export async function handleNewClient(request: Request, deps: UploadDeps): Promi
   const office = await deps.store.officeBySlug(parsed.data.office);
   if (!office) return fail(404, "office_not_found");
 
-  const token = newToken();
+  const expiresAt = new Date(now.getTime() + NEW_CLIENT_LINK_DAYS * DAY_MS);
+  // Demo mode: the link is a signed token any instance can check (no name, phone or email in it).
+  const token = deps.demo
+    ? deps.demo.issue({ officeId: office.id, workItemId: randomUUID(), language: parsed.data.language, source: "new_client_form", awaitingConfirmation: true, expiresAt })
+    : newToken();
   try {
     await deps.store.createNewClientRequest(office.id, {
       name: parsed.data.name, phone: parsed.data.phone, email: parsed.data.email || null, language: parsed.data.language,
-    }, { tokenHash: hashToken(token), expiresAt: new Date(now.getTime() + NEW_CLIENT_LINK_DAYS * DAY_MS), maxUses: NEW_CLIENT_LINK_MAX_USES });
+    }, { tokenHash: hashToken(token), expiresAt, maxUses: NEW_CLIENT_LINK_MAX_USES });
   } catch {
     return fail(500, "server_error");
   }
@@ -181,8 +235,7 @@ const seeOther = (location: string, cookie?: string) => {
 export async function handleLinkVisit(request: Request, token: string, deps: UploadDeps | null): Promise<Response> {
   const lang = new URL(request.url).searchParams.get("lang");
   const query = lang === "en" || lang === "es" ? `?lang=${lang}` : "";
-  const hash = tokenHashOf(token);
-  const link = deps && hash ? await deps.store.resolveLink(hash, (deps.now ?? (() => new Date()))()) : null;
+  const link = deps ? await resolveToken(deps, token) : null;
   if (!link) return seeOther(`${GONE_PATH}${query}`);
   return seeOther(`${SESSION_PATH}${query}`, sessionCookie(token, request.url));
 }
