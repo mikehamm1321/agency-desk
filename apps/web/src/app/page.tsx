@@ -39,7 +39,8 @@ export default async function Home() {
         <>
           <p className="mt-2 text-muted">
             Demo with a made-up office, &quot;Sample Agency&quot;. Every person and number is made up. Nothing is emailed,
-            nothing is kept, and the form reader uses recorded sample answers.
+            nothing is kept. The sample documents are read live by Claude when the server has a key, otherwise from a
+            recorded read, and the page says which.
           </p>
           <ul className="mt-8 space-y-4">
             {PARTS.map((p) => (

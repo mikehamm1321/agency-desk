@@ -12,7 +12,11 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
   par-snap, env `AGENCY_DEMO=1` only, no keys; sample office, nothing emailed or kept). Deployed from this branch with
   target production through the Vercel API; pushes to the branch make preview deployments, so redeploy the production
   demo the same way after changes.
-- **Nothing running.** No worktrees open.
+- **Live demo read (2026-11-30):** `ANTHROPIC_API_KEY` is set in the Vercel project; the sample W-2 is read live by
+  Claude (about 15 s, every box exact, two reads agree, six checks pass). The reader now sends a union-free "wire"
+  schema (`packages/extract/src/wire.ts`: blank = "", checkbox = checked/unchecked/blank), because structured outputs
+  allow at most 16 nullable or union parameters; code converts back and validates with `readSchemaFor`.
+- **Nothing running.** The stale `.claude/worktrees/AD-037` worktree (merged) can be removed.
 - **Next, each blocked on Michael:**
   - Supabase projects (K2): AD-023 staff login with two-step sign-in; AD-041 real stores (transit bucket and records,
     upload store, tax desk store, intake on the database, office settings incl. phone and rates); apply migrations
