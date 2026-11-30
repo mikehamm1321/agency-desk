@@ -1,13 +1,15 @@
 // /u/s: the client's upload page, for the link in the upload cookie. No cookie, a bad one, a link that stopped
 // working or no configured store: the same not-found page as any dead link. The token never reaches the page.
 // Language: ?lang=, then the language cookie (the visitor's own last choice), then the link's language. In demo mode
-// the link may be a signed token and the ticks cookie adds what this browser sent (lib/upload/demo.ts).
+// the link may be a signed token and the ticks cookie adds what this browser sent (lib/upload/demo.ts); with
+// AGENCY_DEMO=1 the page also offers the sample documents (lib/upload/samples.ts).
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { UploadPage, type ClientChecklistItem } from "@/components/upload/UploadPage";
 import { LANG_COOKIE, pageLanguage } from "@/lib/quote/copy";
 import { GOT_COOKIE } from "@/lib/upload/demo";
+import { isDemoMode } from "@/lib/upload/samples";
 import { visitorView } from "@/lib/upload/handler";
 import { tryUploadDeps } from "@/lib/upload/server";
 import { UPLOAD_COOKIE } from "@/lib/upload/session";
@@ -34,6 +36,7 @@ export default async function UploadSessionPage({ searchParams }: Props) {
       items={items}
       initialLang={lang}
       awaitingConfirmation={link.awaitingConfirmation}
+      samples={isDemoMode()}
     />
   );
 }

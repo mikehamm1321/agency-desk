@@ -66,23 +66,26 @@ test("uploads tick the next item still to come, kept in a signed cookie any inst
   const b = instance();
   const token = DEMO_TOKENS.valid;
   const before = (await visitorView(b, token, null))!.items.map((i) => i.received);
-  expect(before).toEqual([true, false, false, false]); // W-2 received; 1099-NEC, 1099-INT to come; 1098 not needed
+  // W-2 received; 1099-NEC, 1099-INT to come; 1098-E not needed; 1098 received; a second W-2 to come
+  expect(before).toEqual([true, false, false, false, true, false]);
 
   const first = await upload(a, token, JPEG);
   const got1 = setCookie(first, GOT_COOKIE)!;
-  expect((await visitorView(b, token, got1))!.items.map((i) => i.received)).toEqual([true, true, false, false]);
+  expect((await visitorView(b, token, got1))!.items.map((i) => i.received)).toEqual([true, true, false, false, true, false]);
   const second = await upload(b, token, PDF, got1, "application/pdf");
   const got2 = setCookie(second, GOT_COOKIE)!;
-  expect((await visitorView(a, token, got2))!.items.map((i) => i.received)).toEqual([true, true, true, false]);
-  // Nothing left to tick: a third file is still received, the ticks stay.
-  const got3 = setCookie(await upload(a, token, JPEG, got2), GOT_COOKIE)!;
-  expect((await visitorView(b, token, got3))!.items.map((i) => i.received)).toEqual([true, true, true, false]);
-  expect(createDemoUploads(DEMO_ENV).ticks(got3, token).files).toBe(3);
+  expect((await visitorView(a, token, got2))!.items.map((i) => i.received)).toEqual([true, true, true, false, true, false]);
+  const third = setCookie(await upload(a, token, JPEG, got2), GOT_COOKIE)!;
+  expect((await visitorView(b, token, third))!.items.map((i) => i.received)).toEqual([true, true, true, false, true, true]);
+  // Nothing left to tick: a fourth file is still received, the ticks stay.
+  const got3 = setCookie(await upload(a, token, JPEG, third), GOT_COOKIE)!;
+  expect((await visitorView(b, token, got3))!.items.map((i) => i.received)).toEqual([true, true, true, false, true, true]);
+  expect(createDemoUploads(DEMO_ENV).ticks(got3, token).files).toBe(4);
 
   // The ticks cookie of one link does nothing for another; a tampered one is ignored.
-  expect((await visitorView(b, DEMO_TOKENS.api, got2))!.items.map((i) => i.received)).toEqual([true, false, false, false]);
+  expect((await visitorView(b, DEMO_TOKENS.api, got2))!.items.map((i) => i.received)).toEqual([true, false, false, false, true, false]);
   const tampered = got2.slice(0, -2) + (got2.endsWith("AA") ? "BB" : "AA");
-  expect((await visitorView(b, token, tampered))!.items.map((i) => i.received)).toEqual([true, false, false, false]);
+  expect((await visitorView(b, token, tampered))!.items.map((i) => i.received)).toEqual([true, false, false, false, true, false]);
   expect((await visitorView(b, DEMO_TOKENS.valid, null))!.link.workItemId).toBe(DEMO_WORK_ITEM_ID);
 });
 
@@ -184,8 +187,8 @@ test.describe("two server processes", () => {
       const tick = await send(one.url, DEMO_TOKENS.valid);
       const got = tick.headers.get("set-cookie")!.match(new RegExp(`${GOT_COOKIE}=([^;]+)`))![1]!;
       const received = async (cookie: string) => ((await (await fetch(`${two.url}/u/s`, { headers: { cookie } })).text()).match(/data-received="true"/g) ?? []).length;
-      expect(await received(`${UPLOAD_COOKIE}=${DEMO_TOKENS.valid}`)).toBe(1);
-      expect(await received(`${UPLOAD_COOKIE}=${DEMO_TOKENS.valid}; ${GOT_COOKIE}=${got}`)).toBe(2);
+      expect(await received(`${UPLOAD_COOKIE}=${DEMO_TOKENS.valid}`)).toBe(2);
+      expect(await received(`${UPLOAD_COOKIE}=${DEMO_TOKENS.valid}; ${GOT_COOKIE}=${got}`)).toBe(3);
     } finally {
       one.stop();
       two.stop();

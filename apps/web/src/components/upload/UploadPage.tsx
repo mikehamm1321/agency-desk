@@ -8,6 +8,7 @@ import { TelText } from "@/components/quote/TelText";
 import { officePhone } from "@/lib/quote/copy";
 import { COPY, formLabel, toUploadError, type UploadError } from "@/lib/upload/copy";
 import { ACCEPT_ATTR, MAX_UPLOAD_BYTES, SNIFF_BYTES, sniffType, type AcceptedType } from "@/lib/upload/filetype";
+import { SAMPLE_DOCS, type SampleDoc } from "@/lib/upload/samples";
 import { UPLOAD_PATH } from "@/lib/upload/session";
 import { LangToggle } from "./LangToggle";
 import { LinkGone } from "./LinkGone";
@@ -45,7 +46,15 @@ function sendFile(file: File, mimeType: AcceptedType, language: Language, onProg
   });
 }
 
-export function UploadPage(props: { officeName: string; officePhone: string | null; items: ClientChecklistItem[]; initialLang: Language; awaitingConfirmation: boolean }) {
+export function UploadPage(props: {
+  officeName: string;
+  officePhone: string | null;
+  items: ClientChecklistItem[];
+  initialLang: Language;
+  awaitingConfirmation: boolean;
+  /** demo mode only: offer the sample documents (lib/upload/samples.ts) */
+  samples?: boolean;
+}) {
   const [lang, setLang] = useState<Language>(props.initialLang);
   const [sent, setSent] = useState<Sent[]>([]);
   /** the last error, and which file it was about when one had started sending */
@@ -66,7 +75,24 @@ export function UploadPage(props: { officeName: string; officePhone: string | nu
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (file) await send(file);
+  }
+
+  /** Demo mode: fetch a committed sample photo and send it exactly like a file the visitor picked. */
+  async function onSample(doc: SampleDoc) {
+    setError(null);
+    let file: File;
+    try {
+      const res = await fetch(doc.src);
+      if (!res.ok) throw new Error("sample");
+      file = new File([await res.blob()], doc.fileName, { type: "image/jpeg" });
+    } catch {
+      return setError({ code: "network" });
+    }
+    await send(file);
+  }
+
+  async function send(file: File) {
     setError(null);
     if (file.size > MAX_UPLOAD_BYTES) return setError({ code: "too_large" });
     const type = sniffType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
@@ -116,6 +142,20 @@ export function UploadPage(props: { officeName: string; officePhone: string | nu
           <input ref={fileInput} data-testid="file-input" type="file" accept={ACCEPT_ATTR} className="hidden" onChange={onPick} />
           <p id="upload-hint" className="m-0 text-sm text-muted">{c.hint}</p>
         </div>
+
+        {props.samples && (
+          <section aria-labelledby="sample-h" className="grid gap-2 rounded-xl border border-dashed border-control px-3 py-3" data-testid="sample-docs">
+            <h2 id="sample-h" className="m-0 text-base font-semibold text-text">{c.sampleH}</h2>
+            <p className="m-0 text-sm text-muted">{c.sampleHint}</p>
+            <div className="flex flex-wrap gap-2">
+              {SAMPLE_DOCS.map((d) => (
+                <button key={d.form} type="button" className="min-h-11 rounded-xl border border-control bg-surface px-3 text-sm font-semibold text-text" onClick={() => onSample(d)}>
+                  {c.sampleButton(d.form)}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* role="alert" announces it once; no aria-live wrapper as well, or it is read twice. */}
         {error && (
