@@ -57,7 +57,7 @@ test("a valid link shows the office and the checklist, uploads a photo and a PDF
   await expect(page.getByRole("heading", { name: COPY.en.hello })).toBeVisible();
 
   const items = page.getByTestId("checklist-item");
-  await expect(items).toHaveCount(3); // the form marked not needed is left out
+  await expect(items).toHaveCount(5); // the form marked not needed (1098-E) is left out
   await expect(items.nth(0)).toContainText("W-2");
   await expect(items.nth(0)).toContainText("W-2 (wages from your employer)");
   await expect(items.nth(1)).toContainText("1099-NEC (pay for contract work)");
@@ -65,7 +65,9 @@ test("a valid link shows the office and the checklist, uploads a photo and a PDF
   await expect(items.nth(0)).toContainText(COPY.en.received);
   await expect(items.nth(1)).toContainText("1099-NEC");
   await expect(items.nth(1)).toContainText(COPY.en.needed);
-  await expect(page.getByText("1098")).toHaveCount(0);
+  await expect(items.nth(3)).toContainText("1098 (mortgage interest)");
+  await expect(items.nth(3)).toContainText(COPY.en.received);
+  await expect(page.getByText("1098-E")).toHaveCount(0);
 
   await expect(page.getByRole("button", { name: COPY.en.takePhoto })).toBeVisible();
   await expect(page.getByRole("button", { name: COPY.en.takePhoto })).toHaveAccessibleDescription(COPY.en.hint);
@@ -241,6 +243,9 @@ test("a new client signs up, lands on their own link, and their upload is receiv
   await page.goto("/u/new/demo");
   await expect(page.getByRole("heading", { name: COPY.en.newH })).toBeVisible();
   await expect(page.getByTestId("required-note")).toHaveText(COPY.en.required);
+  // Demo mode arrives filled in with the sample client (sample.spec.ts); empty it to see the checks.
+  await page.getByLabel(COPY.en.name).fill("");
+  await page.getByLabel(COPY.en.phone).fill("");
   await page.getByRole("button", { name: COPY.en.continue }).click();
   await expect(page.getByText(COPY.en.errName)).toBeVisible();
   await expect(page.getByText(COPY.en.errPhone)).toBeVisible();

@@ -174,7 +174,7 @@ export async function handleUpload(request: Request, deps: UploadDeps): Promise<
   const res = json(200, { received: true });
   if (deps.demo && token) {
     const prev = deps.demo.ticks(cookieValue(request.headers.get("cookie"), GOT_COOKIE), token);
-    const next = deps.demo.tick(prev, await deps.store.checklist(link.workItemId).catch(() => []));
+    const next = deps.demo.tick(prev, await deps.store.checklist(link.workItemId).catch(() => []), meta.data.fileName);
     res.headers.append("Set-Cookie", deps.demo.ticksCookie(next, token, request.url));
   }
   return res;

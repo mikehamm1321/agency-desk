@@ -7,12 +7,14 @@
 // - The six seeded demo links (demo-data.ts) are fixed in code, so every instance knows them by their hash already.
 // - A file is checked in full (handler.ts) and then discarded: nothing is written. Which checklist items a browser's
 //   files ticked is kept in a signed httpOnly cookie (GOT_COOKIE), so the page shows the ticks after a reload on any
-//   instance. The file does not say which item it is for, so the demo ticks the next item still to come, in order.
+//   instance. The file does not say which item it is for, so the demo ticks the next item still to come, in order;
+//   a sample document (samples.ts) ticks the next one for its own form.
 // Production never comes here: createUploadDeps uses this only in demo mode, and demoSigner() refuses elsewhere.
 import { createHash } from "node:crypto";
 import type { ChecklistItem } from "@agency/core/contracts";
 import { UPLOAD_LINK_MAX_DAYS } from "@agency/core/contracts";
 import { DEMO_OFFICE, DEMO_TOKENS, DEMO_WORK_ITEM_ID, demoChecklist } from "./demo-data.ts";
+import { sampleFormOf } from "./samples.ts";
 import { bytesUuid, demoSigner, uuidBytes } from "./demo-sign.ts";
 import { DAY_MS, transitExpiry, type ClientUploadSource, type PublicOffice, type ResolvedLink, type UploadStore } from "./store.ts";
 import { cookieSecure, UPLOAD_COOKIE_MAX_AGE } from "./session.ts";
@@ -54,8 +56,11 @@ export interface DemoUploads {
   issue(facts: DemoLinkFacts): string;
   /** The ticks for this link from the ticks cookie's value; none when it is missing, tampered or for another link. */
   ticks(cookieValue: string | null | undefined, token: string): DemoTicks;
-  /** Ticks one more file: the next item still to come, if any. */
-  tick(prev: DemoTicks, checklist: ChecklistItem[]): DemoTicks;
+  /**
+   * Ticks one more file: the next item still to come, if any. A sample document (samples.ts, sent under its own file
+   * name) ticks the first item still to come for its form instead, so a sample W-2 ticks a W-2.
+   */
+  tick(prev: DemoTicks, checklist: ChecklistItem[], fileName?: string): DemoTicks;
   /** The Set-Cookie for these ticks. */
   ticksCookie(ticks: DemoTicks, token: string, requestUrl: string): string;
 }
@@ -108,8 +113,11 @@ export function createDemoUploads(env: Env): DemoUploads {
       return { items, files: p.readUInt16BE(12) };
     },
 
-    tick(prev, checklist) {
-      const next = checklist.findIndex((c, i) => i < MAX_TICKS && OUTSTANDING.has(c.status) && !prev.items.includes(i));
+    tick(prev, checklist, fileName) {
+      const open = (c: ChecklistItem, i: number) => i < MAX_TICKS && OUTSTANDING.has(c.status) && !prev.items.includes(i);
+      const form = sampleFormOf(fileName);
+      const forForm = form ? checklist.findIndex((c, i) => open(c, i) && c.expected === form) : -1;
+      const next = forForm >= 0 ? forForm : checklist.findIndex(open);
       return { items: next < 0 ? prev.items : [...prev.items, next].sort((a, b) => a - b), files: Math.min(prev.files + 1, 0xffff) };
     },
 

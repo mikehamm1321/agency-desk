@@ -1,17 +1,37 @@
 import { connection } from "next/server";
+import { DEMO_TOKENS } from "@/lib/upload/demo-data";
+import { isDemoMode, SAMPLE_CLIENT } from "@/lib/upload/samples";
 
 // Home. In demo mode (AGENCY_DEMO=1) it lists the parts of the sample office; otherwise it says nothing is set up.
-const PARTS = [
+// The upload cards open the sample client's seeded link (/u/<token> sets the upload cookie and goes on to /u/s), with
+// a smaller link to the new-client sign-up beside each.
+type Part = { href: string; title: string; text: string; lang?: string; also?: { href: string; label: string } };
+
+const SAMPLE_LINK = `/u/${DEMO_TOKENS.valid}`;
+
+const PARTS: Part[] = [
   { href: "/desk/shell.html", title: "Office Desk", text: "The staff home: renewals, service, bills, quote requests and tax documents in one list, most overdue first." },
   { href: "/q/demo", title: "Quote calculator", text: "What a website visitor sees. English and Spanish. Prices are a ballpark computed on the server." },
   { href: "/q/demo?lang=es", title: "Calculadora de cotizaciones", text: "The same calculator in Spanish." },
-  { href: "/u/new/demo", title: "Tax document upload", text: "What a new tax client sees to send W-2s and 1099s from a phone." },
+  {
+    href: SAMPLE_LINK,
+    title: `Tax document upload, as the sample client ${SAMPLE_CLIENT.name}`,
+    text: "What a tax client sees to send W-2s and 1099s from a phone, with a checklist already started and sample documents to send with one tap.",
+    also: { href: "/u/new/demo", label: "New client sign-up" },
+  },
+  {
+    href: `${SAMPLE_LINK}?lang=es`,
+    title: `Subir documentos de impuestos, como la clienta de muestra ${SAMPLE_CLIENT.name}`,
+    text: "Lo mismo en español.",
+    lang: "es",
+    also: { href: "/u/new/demo?lang=es", label: "Registro de cliente nuevo" },
+  },
   { href: "/desk/tax", title: "Tax documents desk", text: "The preparer's check step, the CrossLink data sheet, and the hand-off that deletes our copy." },
 ];
 
 export default async function Home() {
   await connection();
-  const demo = process.env.AGENCY_DEMO === "1";
+  const demo = isDemoMode();
   return (
     <main className="mx-auto max-w-2xl px-4 py-16">
       <h1 className="text-2xl font-semibold text-ink">Agency Desk</h1>
@@ -23,11 +43,14 @@ export default async function Home() {
           </p>
           <ul className="mt-8 space-y-4">
             {PARTS.map((p) => (
-              <li key={p.href}>
+              <li key={p.href} lang={p.lang}>
                 <a className="block rounded border border-rule bg-surface p-4 hover:border-gold" href={p.href}>
                   <span className="font-semibold text-ink">{p.title}</span>
                   <span className="mt-1 block text-sm text-muted">{p.text}</span>
                 </a>
+                {p.also && (
+                  <a className="mt-1 inline-block px-1 py-2 text-sm text-muted underline hover:text-ink" href={p.also.href}>{p.also.label}</a>
+                )}
               </li>
             ))}
           </ul>

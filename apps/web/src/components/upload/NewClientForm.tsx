@@ -22,10 +22,17 @@ function problems(v: Record<Field, string>): Field[] {
   return out;
 }
 
-export function NewClientForm({ office, officeName, officePhone, initialLang }: { office: string; officeName: string; officePhone: string | null; initialLang: Language }) {
+export function NewClientForm({ office, officeName, officePhone, initialLang, sample }: {
+  office: string;
+  officeName: string;
+  officePhone: string | null;
+  initialLang: Language;
+  /** demo mode only: start filled in with the sample client, still editable */
+  sample?: { name: string; phone: string };
+}) {
   const [lang, setLang] = useState<Language>(initialLang);
   const [preferred, setPreferred] = useState<Language>(initialLang);
-  const [values, setValues] = useState<Record<Field, string>>({ name: "", phone: "", email: "" });
+  const [values, setValues] = useState<Record<Field, string>>({ name: sample?.name ?? "", phone: sample?.phone ?? "", email: "" });
   const [bad, setBad] = useState<Field[]>([]);
   const [error, setError] = useState<UploadError | null>(null);
   const [saving, setSaving] = useState(false);

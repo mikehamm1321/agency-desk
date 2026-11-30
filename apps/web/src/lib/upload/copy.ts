@@ -23,6 +23,10 @@ export interface UploadCopy {
   sending: string;
   fileLabel: (n: number, pdf: boolean) => string;
   doneNote: string;
+  /** demo mode only: the row of sample documents */
+  sampleH: string;
+  sampleHint: string;
+  sampleButton: (form: string) => string;
   /**
    * Every error says what to do next; `office` is the agency's name and `phone` its phone, when it has one. A page
    * shows the phone as a tel: link (components/quote/TelText.tsx).
@@ -69,6 +73,9 @@ export const COPY: Record<Language, UploadCopy> = {
     sending: "Sending…",
     fileLabel: (n, pdf) => (pdf ? `PDF ${n}` : `Photo ${n}`),
     doneNote: "Your tax preparer will check every number before anything is filed. The agency will tell you if it needs anything else.",
+    sampleH: "Try a sample document",
+    sampleHint: "Made-up forms for the demo. Tap one to send it like a real photo.",
+    sampleButton: (form) => `Sample ${form}`,
     errors: {
       link_gone: (office, phone) => `This link no longer works. Ask ${callEn(office, phone)} for a new one.`,
       wrong_type: () => "This file type is not accepted. Send a photo (JPEG, PNG or HEIC) or a PDF.",
@@ -116,6 +123,9 @@ export const COPY: Record<Language, UploadCopy> = {
     sending: "Enviando…",
     fileLabel: (n, pdf) => (pdf ? `PDF ${n}` : `Foto ${n}`),
     doneNote: "Su preparador de impuestos revisará cada número antes de presentar su declaración. La agencia le avisará si necesita algo más.",
+    sampleH: "Pruebe un documento de muestra",
+    sampleHint: "Formularios inventados para la demostración. Toque uno para enviarlo como una foto real.",
+    sampleButton: (form) => `${form} de muestra`,
     errors: {
       link_gone: (office, phone) => `Este enlace ya no funciona. Pídale uno nuevo a ${callEs(office, phone)}.`,
       wrong_type: () => "No aceptamos este tipo de archivo. Envíe una foto (JPEG, PNG o HEIC) o un PDF.",

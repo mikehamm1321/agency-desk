@@ -25,11 +25,17 @@ export const DEMO_TOKENS = {
   usedUp: "demoLinkUsedUp000000000000000000000000000aa",
 } as const;
 
+/**
+ * The seeded demo link's checklist: the sample client Rosa Ejemplo (samples.ts). Lived-in: two forms already in, three
+ * still to come (the three the sample documents match), one marked not needed (the page leaves it out).
+ */
 export function demoChecklist(updatedAt: string): ChecklistItem[] {
   return [
     { id: "0e7a3b52-1c4d-4e6f-8a9b-0c1d2e3f4a5b", expected: "W-2", from: "Valley Fresh Produce LLC", status: "received", updatedAt },
-    { id: "1f8b4c63-2d5e-4f70-9bac-1d2e3f4a5b6c", expected: "1099-NEC", from: "Coastal Landscape Services", status: "requested", updatedAt },
-    { id: "2a9c5d74-3e6f-4081-8cbd-2e3f4a5b6c7d", expected: "1099-INT", from: "Harbor Sample Bank", status: "expected", updatedAt },
-    { id: "3b0d6e85-4f70-4192-9dce-3f4a5b6c7d8e", expected: "1098", from: "Sample Home Loans", status: "not_needed", updatedAt },
+    { id: "1f8b4c63-2d5e-4f70-9bac-1d2e3f4a5b6c", expected: "1099-NEC", from: "Granite Arch Transport Co.", status: "requested", updatedAt },
+    { id: "2a9c5d74-3e6f-4081-8cbd-2e3f4a5b6c7d", expected: "1099-INT", from: "Juniper Hollow Community Bank", status: "expected", updatedAt },
+    { id: "3b0d6e85-4f70-4192-9dce-3f4a5b6c7d8e", expected: "1098-E", from: "Sample Student Loans", status: "not_needed", updatedAt },
+    { id: "4c1e7f96-5081-42a3-8edf-4a5b6c7d8e9f", expected: "1098", from: "Sample Home Loans", status: "received", updatedAt },
+    { id: "5d2f80a7-6192-43b4-9fe0-5b6c7d8e9fa0", expected: "W-2", from: "Harborlight Logistics LLC", status: "requested", updatedAt },
   ];
 }
