@@ -165,8 +165,10 @@ export async function handleDemoRead(request: Request, deps: DemoReadDeps): Prom
         } else if (!result) console.warn(JSON.stringify({ event: "demo_read_live_timeout" }));
         clearTimeout(timer);
         if (result && result.status === "read" && result.documents.some((d) => d.status === "needs_check")) return reply(result, true);
-      } catch {
-        // fall through to the recorded read
+      } catch (e) {
+        // fall through to the recorded read; say why without any document content
+        const err = e as { constructor?: { name?: string }; message?: string };
+        console.warn(JSON.stringify({ event: "demo_read_live_error", name: err?.constructor?.name, message: String(err?.message ?? "").slice(0, 300) }));
       }
       why = "live_failed";
     } else {
