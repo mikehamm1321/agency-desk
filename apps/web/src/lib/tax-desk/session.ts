@@ -1,14 +1,18 @@
 // Server only. Who is at the desk and which store answers them. Until staff sign-in exists (Supabase Auth, two-step),
 // the role is a sample choice kept in a cookie and every role works on the in-memory sample season: the lead swaps
 // sessionFrom and storeFor for the real session and the Supabase store. The default role is the narrowest one.
+// The sample season is rebuilt on every request and the browser's own changes (a signed cookie, demo-changes.ts) are
+// replayed on it, so any serverless instance shows the same desk to that browser.
 import type { Language, StaffRole } from "@agency/core/contracts";
-import { mockStoreFor } from "./mock.ts";
+import { CHANGES_COOKIE, decodeChanges, type DemoChange } from "./demo-changes.ts";
+import { createMockTaxDeskStore, type MockTaxDeskStore } from "./mock.ts";
 import { TaxDeskError, type Actor, type TaxDeskStore } from "./types.ts";
 
 export const ROLE_COOKIE = "desk_role";
 export const LANG_COOKIE = "desk_lang";
-/** Which sample season this browser works on (tests set their own, so they never share changes). */
+/** A sample session name (older tests set one). The season's state now travels in CHANGES_COOKIE, per browser. */
 export const MOCK_COOKIE = "desk_mock";
+export { CHANGES_COOKIE };
 
 export const SAMPLE_STAFF: Record<StaffRole, Actor> = {
   owner: { staffId: "00000000-0000-4000-8000-000000000401", name: "Olivia Owner", role: "owner" },
@@ -22,6 +26,8 @@ export interface DeskSession {
   actor: Actor;
   lang: Language;
   mockKey: string;
+  /** This browser's sample changes, verified (demo mode only; empty anywhere else). */
+  changes: DemoChange[];
 }
 
 export type CookieSource = { get(name: string): { value: string } | undefined };
@@ -56,6 +62,7 @@ export function sessionFrom(cookies: CookieSource): DeskSession {
     actor: { ...SAMPLE_STAFF[isRole(role) ? role : "front_desk"] },
     lang,
     mockKey: /^[A-Za-z0-9_-]{8,64}$/.test(mock) ? mock : "default",
+    changes: sampleAllowed() ? decodeChanges(cookies.get(CHANGES_COOKIE)?.value) : [],
   };
 }
 
@@ -71,7 +78,9 @@ export function sampleAllowed(env: Env = process.env): boolean {
 }
 
 /** The store for this session, or TaxDeskError "not_configured" where the sample may not run. */
-export async function storeFor(session: DeskSession, env: Env = process.env): Promise<TaxDeskStore> {
+export async function storeFor(session: DeskSession, env: Env = process.env): Promise<TaxDeskStore & Pick<MockTaxDeskStore, "changes">> {
   if (!sampleAllowed(env)) throw new TaxDeskError("not_configured");
-  return mockStoreFor(session.mockKey);
+  const store = await createMockTaxDeskStore();
+  await store.replay(session.changes, (role) => ({ ...SAMPLE_STAFF[role] }));
+  return store;
 }

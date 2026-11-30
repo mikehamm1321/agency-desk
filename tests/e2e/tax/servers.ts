@@ -21,7 +21,7 @@ function freePort(): Promise<number> {
   });
 }
 
-async function startServer(demo: boolean): Promise<{ url: string; stop: () => void }> {
+export async function startServer(demo: boolean): Promise<{ url: string; stop: () => void }> {
   const port = await freePort();
   const env: Record<string, string | undefined> = { ...process.env, NODE_ENV: "production" };
   if (demo) env.AGENCY_DEMO = "1";

@@ -16,6 +16,8 @@ import { deskSummary, filingDeadline } from "../../../apps/web/src/lib/tax-desk/
 import { seedId } from "../../../apps/web/src/lib/tax-desk/seed.ts";
 import { SAMPLE_STAFF, sampleAllowed, sessionFrom, storeFor, cookiesFromHeader } from "../../../apps/web/src/lib/tax-desk/session.ts";
 import { deskRoute, json } from "../../../apps/web/src/lib/tax-desk/http.ts";
+import { CHANGES_COOKIE, decodeChanges, encodeChanges } from "../../../apps/web/src/lib/tax-desk/demo-changes.ts";
+import { DemoSigningOff } from "../../../apps/web/src/lib/upload/demo-sign.ts";
 import { sheetFile, sheetOf } from "../../../apps/web/src/lib/tax-desk/sheet.ts";
 import { TaxDeskError, type DocumentDetail } from "../../../apps/web/src/lib/tax-desk/types.ts";
 
@@ -365,6 +367,91 @@ test("on a production server without AGENCY_DEMO every route answers 503 not_con
     env.AGENCY_DEMO = "1";
     expect((await deskRoute(req("GET"), handler)).status).toBe(200);
     expect(ran).toBe(1);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete env[k]; else env[k] = v;
+  }
+});
+
+// AD-035: the demo keeps no state in a process. Every request builds the season afresh and replays this browser's
+// changes from its signed cookie, so a change made through one store (one instance) shows on any other.
+test("tax desk changes travel in the browser's signed cookie and show on another instance", async () => {
+  const cookieOf = (res: Response) => res.headers.get("set-cookie")?.match(new RegExp(`${CHANGES_COOKIE}=([^;]+)`))?.[1] ?? null;
+  let jar = "desk_role=preparer";
+  const call = async (path: string, run: Parameters<typeof deskRoute>[1], body = "{}") => {
+    const res = await deskRoute(new Request(`http://localhost/desk/tax/api/doc/${W2}${path}`, {
+      method: "POST", headers: { cookie: jar, "content-type": "application/json" }, body,
+    }), run);
+    const next = cookieOf(res);
+    if (next) jar = `desk_role=preparer; ${CHANGES_COOKIE}=${next}`;
+    return res;
+  };
+  // Each deskRoute call builds its own store: two calls are two instances with nothing shared but the cookie.
+  const fix = await call("/corrections", async ({ store, session }) => json(200, await store.saveCorrections(session.actor, W2, [{ path: "box2", confirm: true }])));
+  expect(fix.status).toBe(200);
+  const setCookie = fix.headers.get("set-cookie")!;
+  expect(setCookie).toMatch(/; Path=\/desk\/tax; HttpOnly; SameSite=Strict; Max-Age=43200$/);
+  expect(setCookie).not.toContain("6324");
+  const checked = await call("/checked", async ({ store, session }) => json(200, await store.markChecked(session.actor, W2)));
+  expect(checked.status).toBe(200);
+  const at = (await checked.json()).view.checkedAt;
+
+  // A third instance, as the front desk with the same browser's changes: the check is there, stamped as it was.
+  const elsewhere = await storeFor(sessionFrom(cookiesFromHeader(jar.replace("preparer", "front_desk"))));
+  const row = await elsewhere.status(front, W2);
+  expect(row!.view).toMatchObject({ status: "checked", checkedBy: preparer.staffId, checkedAt: at });
+  expect((await elsewhere.checklist(front, seedId(101))).find((c) => c.id === seedId(301))!.status).toBe("checked");
+
+  // A hand-off made on one more instance: gone everywhere after.
+  await call("/handoff", async ({ store, session }) => json(200, await store.handOff(session.actor, W2, "sheet")), '{"route":"sheet"}');
+  const after = await storeFor(sessionFrom(cookiesFromHeader(jar)));
+  expect(await after.status(front, W2)).toBeNull();
+  expect((await after.today(preparer)).some((r) => r.view.id === W2)).toBe(false);
+
+  // Another browser (no cookie) and a tampered cookie both get the untouched season.
+  const value = jar.split(`${CHANGES_COOKIE}=`)[1]!;
+  for (const cookie of ["desk_role=preparer", `desk_role=preparer; ${CHANGES_COOKIE}=${value.slice(0, -3)}AAA`, `desk_role=preparer; ${CHANGES_COOKIE}=x${value}`]) {
+    const s = await storeFor(sessionFrom(cookiesFromHeader(cookie)));
+    expect((await s.status(front, W2))!.view.status).toBe("needs_check");
+  }
+});
+
+test("a corrected value and a chosen form type replay the same on a fresh season", async () => {
+  const a = await fresh();
+  await a.saveCorrections(preparer, W2, [{ path: "box2", value: "1234.56" }]);
+  await a.chooseFormType(owner, ID_DOC, "ID");
+  const cookie = encodeChanges(a.changes);
+  const b = await storeFor(sessionFrom(cookiesFromHeader(`${CHANGES_COOKIE}=${cookie}`)));
+  expect(field(await b.document(preparer, W2), "box2")).toEqual(field(await a.document(preparer, W2), "box2"));
+  expect(field(await b.document(preparer, W2), "box2")?.value).toBe("1234.56");
+  expect((await b.status(front, ID_DOC))!.view.formType).toBe("ID");
+  expect(decodeChanges(cookie).map((c) => c.kind)).toEqual(["corrections", "form_type"]);
+  // Replay leaves the activity log to what the visitor does now.
+  expect((b as MockTaxDeskStore).activity.filter((e) => e.action !== "transit.opened")).toEqual([]);
+});
+
+test("an image address made on one instance opens on another, for the same staff member only", async () => {
+  const token = (await (await fresh()).document(preparer, W2))!.image!.url.split("/").pop()!;
+  expect(token).toMatch(/^[0-9a-f]{48}$/);
+  const other = await fresh();
+  expect((await other.image(preparer, token))!.mimeType).toBe("image/jpeg");
+  expect(await other.image(owner, token)).toBeNull();
+  expect(await other.image(preparer, token.slice(0, -2) + (token.endsWith("00") ? "11" : "00"))).toBeNull();
+});
+
+test("demo signing is off outside demo mode: no changes are read or written", async () => {
+  expect(() => encodeChanges([], { NODE_ENV: "production" })).toThrow(DemoSigningOff);
+  const a = await fresh();
+  await a.markChecked(preparer, SSA).catch(() => undefined);
+  await a.saveCorrections(preparer, W2, [{ path: "box2", confirm: true }]);
+  const cookie = encodeChanges(a.changes);
+  expect(decodeChanges(cookie, { NODE_ENV: "production" })).toEqual([]);
+  expect(decodeChanges(cookie, { NODE_ENV: "production", AGENCY_DEMO: "1" })).toHaveLength(1);
+  const saved = { NODE_ENV: process.env.NODE_ENV, AGENCY_DEMO: process.env.AGENCY_DEMO };
+  const env = process.env as Record<string, string | undefined>;
+  try {
+    env.NODE_ENV = "production";
+    delete env.AGENCY_DEMO;
+    expect(sessionFrom(cookiesFromHeader(`desk_role=owner; ${CHANGES_COOKIE}=${cookie}`)).changes).toEqual([]);
   } finally {
     for (const [k, v] of Object.entries(saved)) if (v === undefined) delete env[k]; else env[k] = v;
   }
