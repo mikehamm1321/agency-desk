@@ -16,6 +16,8 @@ step(run("irs-cache", "node", ["scripts/fetch-irs.mjs"]));
 step(run("typecheck", "pnpm", ["-s", "typecheck"]));
 step(run("lint", "pnpm", ["-s", "lint"]));
 
+// The db unit tests need the local PostgreSQL running; start it first so they run instead of skipping.
+if (existsSync(join(ROOT, "supabase/migrations"))) step(run("pg-start", "node", ["scripts/pg-test.mjs", "start"]));
 const vt = run("unit", "pnpm", ["-s", "exec", "vitest", "run", "--reporter=dot"]);
 const counts = vt.out.match(/Tests\s+(.+?)\s*\(/);
 step(vt, counts ? counts[1].trim() : "");
