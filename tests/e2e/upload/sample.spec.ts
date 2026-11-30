@@ -4,6 +4,7 @@ import { expect as plainExpect, test as plain } from "@playwright/test";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { COPY } from "../../../apps/web/src/lib/upload/copy.ts";
+import { DEMO_COPY } from "../../../apps/web/src/lib/upload/demo-copy.ts";
 import { createDemoUploads } from "../../../apps/web/src/lib/upload/demo.ts";
 import { demoChecklist, DEMO_TOKENS } from "../../../apps/web/src/lib/upload/demo-data.ts";
 import { isDemoMode, SAMPLE_CLIENT, SAMPLE_DOCS, sampleFormOf } from "../../../apps/web/src/lib/upload/samples.ts";
@@ -64,7 +65,7 @@ test("from home, one click opens the sample client's upload page; one more sends
   await expect(page.getByTestId("sample-docs")).toContainText(COPY.en.sampleH);
   const photo = page.waitForResponse((r) => new URL(r.url()).pathname === "/demo/w2.jpg");
   const sent = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/u/upload");
-  await page.getByRole("button", { name: COPY.en.sampleButton("W-2") }).click();
+  await page.getByRole("button", { name: `${DEMO_COPY.en.sampleSend}: ${DEMO_COPY.en.sampleTitle("W-2", "Harborlight Logistics LLC")}` }).click();
   // The committed photo, then the same upload path as a picked file (which runs every check).
   expect((await photo).status()).toBe(200);
   expect([(await sent).status(), await (await sent).json()]).toEqual([200, { received: true }]);
@@ -75,7 +76,7 @@ test("from home, one click opens the sample client's upload page; one more sends
   // The checklist ticks the W-2 line (the sample's own form) after a reload, and the 1099-NEC sample ticks its own.
   await page.reload();
   await expect(items.filter({ hasText: "Harborlight Logistics LLC" })).toContainText(COPY.en.received);
-  await page.getByRole("button", { name: COPY.en.sampleButton("1099-NEC") }).click();
+  await page.getByRole("button", { name: `${DEMO_COPY.en.sampleSend}: ${DEMO_COPY.en.sampleTitle("1099-NEC", "Granite Arch Transport Co.")}` }).click();
   await expect(page.getByTestId("sent-item").first()).toHaveAttribute("data-state", "received");
   await page.reload();
   await expect(items.filter({ hasText: "Granite Arch Transport Co." })).toContainText(COPY.en.received);
@@ -89,7 +90,7 @@ test("the Spanish card opens the sample client in Spanish, with Spanish sample b
   await page.getByRole("link", { name: `Subir documentos de impuestos, como la clienta de muestra ${SAMPLE_CLIENT.name}` }).click();
   await page.waitForURL(/\/u\/s\?lang=es$/);
   await expect(page.getByRole("heading", { name: COPY.es.sampleH })).toBeVisible();
-  await page.getByRole("button", { name: COPY.es.sampleButton("1099-INT") }).click();
+  await page.getByRole("button", { name: `${DEMO_COPY.es.sampleSend}: ${DEMO_COPY.es.sampleTitle("1099-INT", "Juniper Hollow Community Bank")}` }).click();
   await expect(page.getByTestId("sent-item").first()).toContainText(COPY.es.received);
 });
 
