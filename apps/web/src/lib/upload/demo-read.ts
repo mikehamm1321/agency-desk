@@ -147,7 +147,22 @@ export async function handleDemoRead(request: Request, deps: DemoReadDeps): Prom
       try {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), deps.liveTimeoutMs); });
-        const result = await Promise.race([extract(reader, { transport: deps.live(deps.apiKey), logger: deps.logger }), late]);
+        const inner = deps.live(deps.apiKey);
+        // Diagnostics without document content: an API error's class, HTTP status and the API's own message (about the
+        // request, never the file), and the pipeline's status and reason codes.
+        const transport = { ...inner, send: async (request: Parameters<typeof inner.send>[0]) => {
+          try { return await inner.send(request); } catch (e) {
+            const err = e as { constructor?: { name?: string }; status?: number; error?: { error?: { type?: string; message?: string } } };
+            console.warn(JSON.stringify({ event: "demo_read_api_error", name: err?.constructor?.name, status: err?.status,
+              type: err?.error?.error?.type, message: String(err?.error?.error?.message ?? "").slice(0, 300) }));
+            throw e;
+          }
+        } };
+        const result = await Promise.race([extract(reader, { transport, logger: deps.logger }), late]);
+        if (result && !(result.status === "read" && result.documents.some((d) => d.status === "needs_check"))) {
+          console.warn(JSON.stringify({ event: "demo_read_live_not_read", status: result.status, reason: result.reason ?? null,
+            documents: result.documents.map((d) => ({ status: d.status, reason: d.reason ?? null })) }));
+        } else if (!result) console.warn(JSON.stringify({ event: "demo_read_live_timeout" }));
         clearTimeout(timer);
         if (result && result.status === "read" && result.documents.some((d) => d.status === "needs_check")) return reply(result, true);
       } catch {
