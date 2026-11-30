@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { join } from "node:path";
 
 // Security headers on every response. The public calculator page (/q) and embed are the only pages meant to be
 // framed by the agency's own website; that allowance is added per route when AD-030 lands.
@@ -9,8 +10,21 @@ const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
+const TAX_DEMO_FILES = [
+  "../../pnpm-workspace.yaml",
+  "../../tests/fixtures/forms/samples/**/*",
+  "../../packages/extract/recordings/**/*",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The tax desk's demo (AGENCY_DEMO=1) reads the committed sample forms and the reader's recorded replies from the
+  // repository at run time; trace from the monorepo root and ship those files with the tax desk's functions.
+  outputFileTracingRoot: join(__dirname, "../../"),
+  outputFileTracingIncludes: {
+    "/desk/tax": TAX_DEMO_FILES,
+    "/desk/tax/**/*": TAX_DEMO_FILES,
+  },
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@agency/core", "@agency/extract", "@agency/crosslink", "@agency/db"],
   async headers() {
