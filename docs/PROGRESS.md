@@ -16,6 +16,15 @@ Current state only. History goes to `docs/progress/ARCHIVE-*.md`.
   Claude (about 15 s, every box exact, two reads agree, six checks pass). The reader now sends a union-free "wire"
   schema (`packages/extract/src/wire.ts`: blank = "", checkbox = checked/unchecked/blank), because structured outputs
   allow at most 16 nullable or union parameters; code converts back and validates with `readSchemaFor`.
+- **Supabase dev database (2026-12-01):** migrations 0001-0011 applied to the existing Supabase project
+  `receptionist-demos` (ref `nmzkxlaonotpltsabtmh`, org TruckDay, Free plan, us-west-1), shared on Michael's choice
+  because the Free plan allows two projects. Agency Desk's tables live beside the receptionist demo's (no name
+  clashes; every grant and policy names only our tables). Checked: postgres is not a superuser and has BYPASSRLS;
+  all 11 tables have RLS enabled and forced, none readable by anon. Security advisor: `storage_deletions` has no
+  policy (intended, service_role only) and `transit_payload` / `delete_transit` are callable by signed-in users
+  (intended, they check aal2 and role). **Test data only:** real client documents need their own production project
+  (Pro, backups). The app does not use it yet: AD-023 (staff login) and AD-041 (Supabase stores) are next, and need
+  the project's secret key and database URL in Vercel (Michael adds them; never pasted in chat).
 - **Nothing running.** The stale `.claude/worktrees/AD-037` worktree (merged) can be removed.
 - **Next, each blocked on Michael:**
   - Supabase projects (K2): AD-023 staff login with two-step sign-in; AD-041 real stores (transit bucket and records,
