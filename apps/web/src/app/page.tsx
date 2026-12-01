@@ -34,7 +34,7 @@ export default async function Home() {
   const demo = isDemoMode();
   return (
     <main className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="text-2xl font-semibold text-ink">Agency Desk</h1>
+      <h1 className="text-2xl font-semibold text-heading">Agency Desk</h1>
       {demo ? (
         <>
           <p className="mt-2 text-muted">
@@ -46,11 +46,11 @@ export default async function Home() {
             {PARTS.map((p) => (
               <li key={p.href} lang={p.lang}>
                 <a className="block rounded border border-rule bg-surface p-4 hover:border-gold" href={p.href}>
-                  <span className="font-semibold text-ink">{p.title}</span>
+                  <span className="font-semibold text-heading">{p.title}</span>
                   <span className="mt-1 block text-sm text-muted">{p.text}</span>
                 </a>
                 {p.also && (
-                  <a className="mt-1 inline-block px-1 py-2 text-sm text-muted underline hover:text-ink" href={p.also.href}>{p.also.label}</a>
+                  <a className="mt-1 inline-block px-1 py-2 text-sm text-muted underline hover:text-heading" href={p.also.href}>{p.also.label}</a>
                 )}
               </li>
             ))}

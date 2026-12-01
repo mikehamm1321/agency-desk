@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
-/* Design tokens taken from the Office Desk demo, so new pages and the legacy desk look like one product.
+/* --ink is the brand navy for fills (bars, primary buttons); in dark mode it stays dark, so text never uses it:
+   headings and titles use --heading, navy on light and near-white on dark.
+   Design tokens taken from the Office Desk demo, so new pages and the legacy desk look like one product.
    --rule is for decorative dividers only. --control is the border of anything a person operates (inputs, selects,
    chips, secondary buttons): at least 3:1 against --surface and --bg in both themes (WCAG 1.4.11), checked in
    tests/e2e/quote/lib.spec.ts. */
 :root {
-  --ink: #142850; --gold: #a97f1e; --bg: #f6f8fb; --surface: #ffffff; --rule: #d6dbe4; --control: #6b7488; --text: #1b2333; --muted: #5a6478;
+  --ink: #142850; --heading: #142850; --gold: #a97f1e; --bg: #f6f8fb; --surface: #ffffff; --rule: #d6dbe4; --control: #6b7488; --text: #1b2333; --muted: #5a6478;
   --block: #a8261b; --warn: #8f5600; --ok: #1d6b45; --info: #1f5e8c;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #0e1c3a; --gold: #d8b455; --bg: #0b1426; --surface: #12203d; --rule: #2a3a5e; --control: #6f7fa3; --text: #e6eaf2; --muted: #9aa6bd;
+    --ink: #0e1c3a; --heading: #e6eaf2; --gold: #d8b455; --bg: #0b1426; --surface: #12203d; --rule: #2a3a5e; --control: #6f7fa3; --text: #e6eaf2; --muted: #9aa6bd;
     --block: #f08a80; --warn: #f2b860; --ok: #7fd1a4; --info: #7db7e8;
     color-scheme: dark;
   }
 }
 @theme inline {
-  --color-ink: var(--ink); --color-gold: var(--gold); --color-bg: var(--bg); --color-surface: var(--surface);
+  --color-ink: var(--ink); --color-heading: var(--heading); --color-gold: var(--gold); --color-bg: var(--bg); --color-surface: var(--surface);
   --color-rule: var(--rule); --color-control: var(--control); --color-text: var(--text); --color-muted: var(--muted);
   --color-block: var(--block); --color-warn: var(--warn); --color-ok: var(--ok); --color-info: var(--info);
   --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

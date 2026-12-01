@@ -1,7 +1,7 @@
 /* The Tax documents desk. Built for laptops and tablets: two columns (photo beside the values) from 900px, one below. */
 .page { max-width: 1280px; margin: 0 auto; padding: 16px 20px 64px; color: var(--text); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
-.bar h1 { margin: 0; font-size: 22px; color: var(--ink); font-weight: 700; }
+.bar h1 { margin: 0; font-size: 22px; color: var(--heading); font-weight: 700; }
 .spacer { flex: 1; }
 .sample { width: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 .inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
@@ -10,14 +10,14 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 8px;
   border: 1px solid var(--ink); background: var(--ink); color: #fff; font: 600 15px/1.2 var(--font-sans); cursor: pointer; text-decoration: none; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.quiet { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.quiet { background: var(--surface); color: var(--heading); border-color: var(--rule); }
 .small { min-height: 34px; padding: 5px 10px; font-size: 14px; }
 .select, .input { min-height: 40px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--text); font: 15px/1.3 var(--font-sans); padding: 6px 10px; }
 .input { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; }
 textarea.input { resize: vertical; min-height: 64px; }
 
 .section { margin-top: 24px; }
-.section h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
+.section h2 { margin: 0 0 4px; font-size: 19px; color: var(--heading); }
 .sub { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 10px 0 14px; }
 .filters label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
@@ -27,7 +27,7 @@ textarea.input { resize: vertical; min-height: 64px; }
 .table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .table tr:last-child td { border-bottom: 0; }
-.groupRow td { background: var(--bg); font-weight: 700; color: var(--ink); font-size: 14px; }
+.groupRow td { background: var(--bg); font-weight: 700; color: var(--heading); font-size: 14px; }
 .nowrap { white-space: nowrap; }
 .muted { color: var(--muted); }
 .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); border: 1px solid var(--rule); white-space: nowrap; }
@@ -39,8 +39,8 @@ textarea.input { resize: vertical; min-height: 64px; }
 .split { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 16px; }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .photoCol { position: sticky; top: 12px; align-self: start; } }
 .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
-.panel h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
-.panel h3 { margin: 18px 0 8px; font-size: 16px; color: var(--ink); }
+.panel h2 { margin: 0 0 4px; font-size: 19px; color: var(--heading); }
+.panel h3 { margin: 18px 0 8px; font-size: 16px; color: var(--heading); }
 
 .photoTools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .photoBox { height: min(70vh, 760px); overflow: auto; border: 1px solid var(--rule); border-radius: 10px; background: #e9e4da; display: grid; place-items: center; }
@@ -67,7 +67,7 @@ textarea.input { resize: vertical; min-height: 64px; }
 .check input { width: 22px; height: 22px; margin: 0; flex: none; }
 .note { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
 .error { color: var(--block); font-weight: 600; margin: 8px 0 0; }
-.handoff { margin-top: 16px; border-color: var(--ink); }
+.handoff { margin-top: 16px; border-color: var(--heading); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .code { font: 600 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; word-break: break-all; }
-.back { display: inline-block; margin-top: 12px; color: var(--ink); font-weight: 600; }
+.back { display: inline-block; margin-top: 12px; color: var(--heading); font-weight: 600; }

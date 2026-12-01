@@ -241,6 +241,11 @@ test("a sample W-2 is sent, then the office's view shows every box the reader fo
   await expect(page.getByTestId("read-photo")).toHaveAttribute("src", "/demo/w2.jpg");
   await expect(page.getByTestId("open-desk")).toHaveAttribute("href", "/desk/tax");
   await expect(page.getByTestId("own-file-note")).toHaveCount(0);
+  // The checklist line for Harborlight's W-2 ticks at once, without a reload; the read panel stays.
+  const line = page.getByTestId("checklist-item").filter({ hasText: "Harborlight Logistics LLC" });
+  await expect(line).toHaveAttribute("data-received", "true");
+  await expect(line).toContainText(COPY.en.received);
+  await expect(panel).toHaveAttribute("data-status", "done");
 });
 
 test("in Spanish the 1099-NEC sample reads the same, with Spanish words", async ({ page }) => {

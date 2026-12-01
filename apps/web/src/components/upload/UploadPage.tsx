@@ -4,6 +4,7 @@
 // mode for the demo's own sample documents: after one is received, the "What the tax office sees" panel shows what
 // the reader found on it (/api/demo-read). A visitor's own file is never read in the demo.
 import type { Language } from "@agency/core/contracts";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { HtmlLang } from "@/components/quote/HtmlLang";
 import { TelText } from "@/components/quote/TelText";
@@ -93,6 +94,7 @@ export function UploadPage(props: {
   const [read, setRead] = useState<DemoReadState | null>(null);
   const [ownFile, setOwnFile] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const count = useRef(0);
   const photoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -162,7 +164,13 @@ export function UploadPage(props: {
     setSent((s) => [...s, { n, pdf, state: "sending", progress: 0 }]);
     const update = (patch: Partial<Sent>) => setSent((s) => s.map((x) => (x.n === n ? { ...x, ...patch } : x)));
     const result = await sendFile(file, type, lang, (progress) => update({ progress }));
-    if (result === null) { update({ state: "received", progress: 100 }); return true; }
+    if (result === null) {
+      update({ state: "received", progress: 100 });
+      // Demo mode: the server ticked the matching checklist line (in a signed cookie); re-render the list from it.
+      // Client state (what was sent, the read panel, the language) is kept by a refresh.
+      if (props.samples) router.refresh();
+      return true;
+    }
     setSent((s) => s.filter((x) => x.n !== n));
     if (result === "link_gone") { setGone(true); return false; }
     setError({ code: result, file: { n, pdf } });
